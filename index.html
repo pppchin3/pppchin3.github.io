@@ -265,7 +265,6 @@
   .panel-photo { grid-area: photo; padding: 14px 18px; }
   .panel-notes { grid-area: notes; display: flex; flex-direction: column; padding: 14px 18px; }
   .panel-photo .panel-head, .panel-notes .panel-head { margin-bottom: 10px; }
-  .panel-notes .panel-foot { margin-top: 9px; }
   .cal-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
@@ -340,11 +339,6 @@
   .panel-head .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
   .panel-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
   .panel-head .spacer { flex: 1; }
-  .panel-foot {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin-top: 11px; font-size: 13px; color: var(--ink-soft);
-  }
-  .panel-foot .spacer { flex: 1; }
   .photo-frame {
     position: relative; aspect-ratio: 2 / 1; border-radius: 14px; overflow: hidden;
     background: linear-gradient(140deg, var(--accent-soft), var(--bg-soft));
@@ -361,7 +355,6 @@
   .photo-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .photo-controls .btn.small { flex: 1 1 auto; min-height: 38px; }
   .photo-controls .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
-  .photo-status { margin: 7px 2px 0; font-size: 13px; color: var(--ink-soft); min-height: 1.45em; }
 
   .notes-area {
     display: block; width: 100%; flex: 1; min-height: 100px; resize: vertical;
@@ -544,7 +537,6 @@
         <button class="btn small" id="photoResetBtn" type="button" disabled>恢復預設插圖</button>
       </div>
       <input id="photoInput" type="file" accept="image/*" multiple hidden aria-label="選擇照片" />
-      <p class="photo-status" id="photoStatus" role="status"></p>
     </section>
 
     <section class="panel panel-notes" aria-labelledby="notesTitle">
@@ -553,11 +545,6 @@
         <h2 id="notesTitle">記事</h2>
       </div>
       <textarea class="notes-area" id="notesArea" rows="4" placeholder="隨手記在這裡，例如：明天要交的表、要提醒自己的事…打完會自動存好，下次打開還在。"></textarea>
-      <div class="panel-foot">
-        <span id="notesStatus">打字後會自動儲存。</span>
-        <span class="spacer"></span>
-        <span>記事存在這台電腦的瀏覽器裡；設定同步後可跨電腦使用。</span>
-      </div>
     </section>
   </div>
 
@@ -1362,26 +1349,17 @@
 
   /* ---------------- 記事（自動存 localStorage） ---------------- */
   var notesArea = document.getElementById("notesArea");
-  var notesStatus = document.getElementById("notesStatus");
   try {
     notesArea.value = window.localStorage.getItem(NOTES_KEY) || "";
-    if (notesArea.value) notesStatus.textContent = "已載入上次的記事，修改後會自動儲存。";
   } catch (e) { /* 讀不到就當空的 */ }
   var notesTimer = null;
   notesArea.addEventListener("input", function () {
     scheduleSyncUpload();
-    notesStatus.textContent = "儲存中…";
     clearTimeout(notesTimer);
     notesTimer = setTimeout(function () {
       try {
         window.localStorage.setItem(NOTES_KEY, notesArea.value);
-        var now = new Date();
-        var hh = ("0" + now.getHours()).slice(-2);
-        var mm = ("0" + now.getMinutes()).slice(-2);
-        notesStatus.textContent = "已自動儲存（" + hh + ":" + mm + "）";
-      } catch (e) {
-        notesStatus.textContent = "注意：這個瀏覽器目前無法儲存記事，重新整理後會消失。";
-      }
+      } catch (e) { /* 存不進去就略過 */ }
     }, 350);
   });
 
@@ -1742,7 +1720,6 @@
   /* ---------------- 照片框（自己換照片、3 分鐘輪播） ---------------- */
   var photoImg = document.getElementById("photoImg");
   var photoDefault = document.getElementById("photoDefault");
-  var photoStatus = document.getElementById("photoStatus");
   var photoInput = document.getElementById("photoInput");
   var photoPrevBtn = document.getElementById("photoPrevBtn");
   var photoNextBtn = document.getElementById("photoNextBtn");
@@ -1770,7 +1747,7 @@
       return false;
     }
   }
-  function renderPhoto(statusText) {
+  function renderPhoto() {
     var has = photos.length > 0;
     photoImg.hidden = !has;
     photoDefault.hidden = has;
@@ -1785,9 +1762,6 @@
     photoNextBtn.disabled = photos.length < 2;
     photoDeleteBtn.disabled = !has;
     photoResetBtn.disabled = !has;
-    photoStatus.textContent = statusText || (has
-      ? "第 " + (photoIndex + 1) + " / " + photos.length + " 張" + (photos.length > 1 ? "，每 3 分鐘自動換一張。" : "。再按「換照片」可以多放幾張輪播。")
-      : "還沒有照片，點「換照片」放你喜歡的照片（可以一次選多張）。");
   }
   function showPhoto(nextIndex, animate) {
     if (!photos.length) return;
@@ -1819,7 +1793,7 @@
       photos.splice(photoIndex, 1);
       if (photoIndex >= photos.length) photoIndex = Math.max(0, photos.length - 1);
       savePhotos();
-      renderPhoto(photos.length ? null : "照片刪掉了，現在顯示預設的狗狗插圖。");
+      renderPhoto();
       restartPhotoTimer();
     });
   });
@@ -1829,7 +1803,7 @@
       photos = [];
       photoIndex = 0;
       savePhotos();
-      renderPhoto("已恢復預設的狗狗插圖。");
+      renderPhoto();
       restartPhotoTimer();
     });
   });
@@ -1868,7 +1842,6 @@
     });
     photoInput.value = "";
     if (!files.length) return;
-    photoStatus.textContent = "照片處理中…";
     var added = [];
     var chain = Promise.resolve();
     files.forEach(function (file) {
@@ -1878,18 +1851,18 @@
     });
     chain.then(function () {
       if (!added.length) {
-        renderPhoto("這幾張照片讀不出來，換別張試試。");
+        renderPhoto();
         return;
       }
       var before = photos.length;
       photos = photos.concat(added);
       if (!savePhotos()) {
         photos = photos.slice(0, before);
-        renderPhoto("瀏覽器空間不夠，照片沒有存進去。可以先刪掉幾張舊照片，或一次少選幾張再試。");
+        renderPhoto();
         return;
       }
       photoIndex = before;
-      renderPhoto("已加入 " + added.length + " 張照片" + (photos.length > 1 ? "，每 3 分鐘自動換一張。" : "。"));
+      renderPhoto();
       restartPhotoTimer();
     });
   });

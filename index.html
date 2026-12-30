@@ -463,14 +463,14 @@
     align-self: center; font-size: 12px; line-height: 1.35;
     color: var(--ink-soft); opacity: .85; white-space: nowrap;
   }
-  /* 一般行程：一律白色色塊＋細邊框，不用顏色區分，文字換行完整顯示 */
+  /* 一般行程：預設白色色塊＋細邊框；新增時可選框框顏色（--ev-* 由程式帶入），文字換行完整顯示 */
   .cal-events { display: flex; flex-direction: column; gap: 3px; width: 100%; }
   .cal-chip {
     display: block; text-align: left; word-break: break-word;
     font-size: 12.5px; font-weight: 600; line-height: 1.4;
     padding: 2px 6px; border-radius: 6px;
-    background: var(--card); color: var(--ink);
-    border: 1px solid var(--line);
+    background: var(--ev-bg, var(--card)); color: var(--ev-ink, var(--ink));
+    border: 1px solid var(--ev-border, var(--line));
   }
   .cal-chip.more { background: var(--card); color: var(--ink-soft); border-style: dashed; }
   /* 國定假日（紅字）標籤：和行程一樣滿版色塊 */
@@ -499,8 +499,8 @@
     display: flex; align-items: center;
     min-height: 22px; margin: 0 -2px;
     font-size: 12px; font-weight: 700; line-height: 1.35;
-    padding: 2px 9px; background: var(--range-soft); color: var(--range-ink);
-    border: 1px solid var(--range-line); border-radius: 7px;
+    padding: 2px 9px; background: var(--ev-bg, var(--range-soft)); color: var(--ev-ink, var(--range-ink));
+    border: 1px solid var(--ev-border, var(--range-line)); border-radius: 7px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   /* 與左邊相鄰天相接：延伸到間距中點 */
@@ -528,28 +528,69 @@
     margin-top: 11px; font-size: 13px; color: var(--ink-soft);
   }
   .cal-foot .spacer { flex: 1; }
-  .day-edit-area {
-    display: block; width: 100%; min-height: 112px; resize: vertical;
-    padding: 12px 15px; font-size: 16px; line-height: 1.65;
-    border: 1px solid var(--line); border-radius: 13px; background: var(--bg); outline: none;
+  /* 單日行程：一筆一列，每筆各自選框框顏色，列底色即時預覽 */
+  .day-event-list { display: flex; flex-direction: column; gap: 10px; }
+  .day-event-row {
+    border: 1px solid var(--ev-border, var(--line));
+    background: var(--ev-bg, var(--bg));
+    border-radius: 14px; padding: 10px 12px;
   }
-  .day-edit-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .day-edit-area::placeholder { color: var(--ink-soft); }
+  .day-event-top { display: flex; align-items: center; gap: 8px; }
+  .day-event-input {
+    flex: 1; min-width: 0; min-height: 44px; padding: 0 12px;
+    font-size: 16px; border: 1px solid var(--line); border-radius: 11px;
+    background: var(--card); color: var(--ink); outline: none;
+  }
+  .day-event-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .day-event-input::placeholder { color: var(--ink-soft); }
+  .day-event-delete {
+    flex: 0 0 auto; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink-soft);
+    font-size: 18px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .day-event-delete:hover { background: var(--holiday-soft); color: var(--danger); }
+  .day-event-row .color-picker-row { margin-top: 8px; }
+  .day-event-add { width: 100%; margin-top: 10px; min-height: 46px; border-style: dashed; }
+  /* 框框顏色選擇：一排柔和色票，選中的有外圈＋勾勾 */
+  .color-picker-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .color-picker-label { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .color-picker { display: flex; gap: 7px; flex-wrap: wrap; }
+  .color-swatch {
+    width: 34px; height: 34px; padding: 0; border-radius: 50%; flex: 0 0 auto;
+    position: relative; background: var(--sw-bg, #fff);
+    border: 2px solid var(--sw-border, var(--line));
+    transition: transform .12s ease;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.selected { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--accent); }
+  .color-swatch.selected::after {
+    content: "✓"; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: var(--sw-ink, var(--ink));
+  }
+  .color-picker.small .color-swatch { width: 26px; height: 26px; }
+  .color-picker.small .color-swatch.selected::after { font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) {
+    .color-swatch { transition: none; }
+    .color-swatch:hover { transform: none; }
+  }
   /* 區間行程（例如一整週導護）編輯區 */
   .range-section { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line); }
   .range-section h4 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
   .range-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
   .range-item {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--range-soft); border: 1px solid var(--range-line);
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--ev-bg, var(--range-soft)); border: 1px solid var(--ev-border, var(--range-line));
     border-radius: 12px; padding: 9px 12px;
   }
+  .range-item-top { display: flex; align-items: center; gap: 10px; }
   .range-item .range-item-text { flex: 1; min-width: 0; }
-  .range-item .range-item-title { display: block; font-size: 15px; font-weight: 800; color: var(--range-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .range-item .range-item-dates { display: block; font-size: 13px; color: var(--range-ink); opacity: .85; }
+  .range-item .range-item-title { display: block; font-size: 15px; font-weight: 800; color: var(--ev-ink, var(--range-ink)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .range-item .range-item-dates { display: block; font-size: 13px; color: var(--ev-ink, var(--range-ink)); opacity: .85; }
   .range-delete-btn {
     flex: 0 0 auto; min-height: 38px; padding: 0 13px; border-radius: 10px;
-    border: 1px solid var(--range-line); background: var(--card); color: var(--danger);
+    border: 1px solid var(--ev-border, var(--range-line)); background: var(--card); color: var(--danger);
     font-size: 13.5px; font-weight: 700;
   }
   .range-delete-btn.confirming { background: var(--danger); border-color: var(--danger); color: #fff; }
@@ -564,9 +605,10 @@
   .range-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
   .range-add-btn {
     width: 100%; margin-top: 14px; min-height: 48px;
-    background: var(--range-soft); border-color: var(--range-line); color: var(--range-ink);
+    background: var(--ev-bg, var(--range-soft)); border-color: var(--ev-border, var(--range-line));
+    color: var(--ev-ink, var(--range-ink));
   }
-  .range-add-btn:hover { background: var(--range-soft); filter: brightness(.98); }
+  .range-add-btn:hover { background: var(--ev-bg, var(--range-soft)); filter: brightness(.98); }
   .range-status { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-soft); min-height: 1.4em; }
   .range-status.error { color: var(--danger); font-weight: 600; }
   .modal-actions .spacer { flex: 1; }
@@ -929,8 +971,9 @@
 <div class="overlay" id="dayEditOverlay" role="dialog" aria-modal="true" aria-labelledby="dayEditTitle">
   <div class="modal">
     <h3 id="dayEditTitle">行程</h3>
-    <p class="sub">一行一件事就可以，存好後會顯示在月曆格子裡。</p>
-    <textarea class="day-edit-area" id="dayEditArea" rows="6" placeholder="例如：&#10;09:00 教務會議&#10;下午交研習表件"></textarea>
+    <p class="sub">一筆一件事，框框顏色可以一筆一筆選，存好後會顯示在月曆格子裡。</p>
+    <div class="day-event-list" id="dayEventList"></div>
+    <button class="btn day-event-add" type="button" id="dayEventAddBtn">＋ 新增一筆行程</button>
     <div class="range-section">
       <h4>區間行程</h4>
       <div id="rangeList"></div>
@@ -947,6 +990,10 @@
           <label for="rangeEndInput">結束日期</label>
           <input class="range-input" id="rangeEndInput" type="date" aria-label="區間行程結束日期" />
         </div>
+      </div>
+      <div class="color-picker-row">
+        <span class="color-picker-label" id="rangeColorLabel">框框顏色</span>
+        <div class="color-picker" id="rangeColorPicker" role="group" aria-labelledby="rangeColorLabel"></div>
       </div>
       <button class="btn range-add-btn" type="button" id="rangeAddBtn">新增區間行程</button>
       <p class="range-status" id="rangeStatus" role="status"></p>
@@ -1762,7 +1809,6 @@
   var calMonthTitle = document.getElementById("calMonthTitle");
   var calStatus = document.getElementById("calStatus");
   var dayEditOverlay = document.getElementById("dayEditOverlay");
-  var dayEditArea = document.getElementById("dayEditArea");
   var dayEditClearBtn = document.getElementById("dayEditClear");
   var calNow = new Date();
   var calViewYear = calNow.getFullYear();
@@ -1782,6 +1828,128 @@
       else window.localStorage.removeItem(CAL_KEY_PREFIX + key);
       return true;
     } catch (e) { return false; }
+  }
+
+  /* 行程框框顏色：新增行程時可選的一排柔和色票。
+     單日行程預設白色、區間行程預設淡橘；既有行程沒有顏色資料時用預設。
+     顏色以 id 儲存（單日另存一張日期->顏色對照表，區間存在該筆的 color 欄位），
+     都納入 GitHub 同步；舊資料沒有這些欄位也能正常讀取。 */
+  var EVENT_COLORS = [
+    { id: "white", name: "白色", bg: "var(--card)", border: "var(--line)", ink: "var(--ink)",
+      swBg: "#ffffff", swBorder: "#c9d4df", swInk: "#5b6b7a" },
+    { id: "pink", name: "粉紅", bg: "#fde3ec", border: "#f0a6c2", ink: "#7a2440",
+      swBg: "#f9c6d8", swBorder: "#f0a6c2", swInk: "#7a2440" },
+    { id: "orange", name: "橘色", bg: "#fbd9ae", border: "#eda75c", ink: "#7a4413",
+      swBg: "#fbd9ae", swBorder: "#eda75c", swInk: "#7a4413" },
+    { id: "yellow", name: "黃色", bg: "#fdf0bf", border: "#e8cf74", ink: "#6d5510",
+      swBg: "#fdf0bf", swBorder: "#e8cf74", swInk: "#6d5510" },
+    { id: "green", name: "綠色", bg: "#d9f2df", border: "#8fcf9f", ink: "#1e5c33",
+      swBg: "#c3eacf", swBorder: "#8fcf9f", swInk: "#1e5c33" },
+    { id: "blue", name: "藍色", bg: "#dcecfb", border: "#97bfea", ink: "#1d4e7a",
+      swBg: "#c2dcf7", swBorder: "#97bfea", swInk: "#1d4e7a" },
+    { id: "purple", name: "紫色", bg: "#e9defc", border: "#bda2ea", ink: "#4b2e83",
+      swBg: "#d8c8f7", swBorder: "#bda2ea", swInk: "#4b2e83" },
+    { id: "gray", name: "灰色", bg: "#e8ecf0", border: "#bcc7d1", ink: "#3d4a57",
+      swBg: "#dde4ea", swBorder: "#bcc7d1", swInk: "#3d4a57" }
+  ];
+  function colorById(id) {
+    for (var i = 0; i < EVENT_COLORS.length; i++) {
+      if (EVENT_COLORS[i].id === id) return EVENT_COLORS[i];
+    }
+    return null;
+  }
+  function cleanColorId(id, fallback) {
+    return colorById(id) ? id : fallback;
+  }
+  /* 把顏色帶到色塊／色帶上（CSS 變數，樣式表用 var(--ev-*) 取用） */
+  function applyEventColor(el, id, fallback) {
+    var c = colorById(cleanColorId(id, fallback));
+    el.style.setProperty("--ev-bg", c.bg);
+    el.style.setProperty("--ev-border", c.border);
+    el.style.setProperty("--ev-ink", c.ink);
+  }
+  /* 產生一排色票按鈕；點選後更新選中狀態並呼叫 onPick(colorId) */
+  function buildColorPicker(container, selectedId, onPick, small, labelPrefix) {
+    container.innerHTML = "";
+    container.classList.toggle("small", !!small);
+    var buttons = [];
+    function mark(id) {
+      buttons.forEach(function (b) {
+        var on = b.getAttribute("data-color") === id;
+        b.classList.toggle("selected", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    EVENT_COLORS.forEach(function (c) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "color-swatch";
+      btn.setAttribute("data-color", c.id);
+      btn.setAttribute("aria-label", (labelPrefix || "框框顏色") + "：" + c.name);
+      btn.title = c.name;
+      btn.style.setProperty("--sw-bg", c.swBg);
+      btn.style.setProperty("--sw-border", c.swBorder);
+      btn.style.setProperty("--sw-ink", c.swInk);
+      btn.addEventListener("click", function () {
+        mark(c.id);
+        onPick(c.id);
+      });
+      buttons.push(btn);
+      container.appendChild(btn);
+    });
+    mark(selectedId);
+  }
+  /* 單日行程顏色：每筆行程各自一個顏色。
+     行程文字維持原本格式（一行一筆），顏色另存一張
+     日期 -> [顏色 id, ...] 對照表，依行程順序對應（全白就不存）。
+     這樣舊版頁面也讀得到行程文字，舊資料沒有顏色就全部預設白色。
+     key 刻意不用 CAL_KEY_PREFIX 開頭，避免單日行程的收集／覆寫掃到它。 */
+  var DAY_COLORS_KEY = "personal-homepage-daycolors-v1";
+  function dayLines(text) {
+    return String(text || "").split("\n").map(function (t) { return t.trim(); })
+      .filter(function (t) { return t; });
+  }
+  function cleanDayColors(map, calendar) {
+    var out = {};
+    if (!map || typeof map !== "object" || Array.isArray(map)) return out;
+    Object.keys(map).sort().forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var v = map[k];
+      var count;
+      if (calendar) {
+        count = dayLines(calendar[k]).length;
+        if (!count) return; /* 沒有行程的日期不留顏色 */
+      } else {
+        count = Array.isArray(v) ? v.length : 1;
+      }
+      var ids = [];
+      for (var i = 0; i < count; i++) {
+        /* 相容整天共用一色的舊寫法（單一顏色 id 字串） */
+        ids.push(cleanColorId(Array.isArray(v) ? v[i] : v, "white"));
+      }
+      if (ids.some(function (id) { return id !== "white"; })) out[k] = ids;
+    });
+    return out;
+  }
+  function loadDayColors() {
+    try {
+      var raw = window.localStorage.getItem(DAY_COLORS_KEY);
+      return raw ? cleanDayColors(JSON.parse(raw)) : {};
+    } catch (e) { return {}; }
+  }
+  function saveDayColors(map) {
+    try {
+      window.localStorage.setItem(DAY_COLORS_KEY, JSON.stringify(cleanDayColors(map)));
+      return true;
+    } catch (e) { return false; }
+  }
+  /* 存某一天每筆行程的顏色（ids 依行程順序；全白或空就移除） */
+  function saveDayEventColors(key, ids) {
+    var map = loadDayColors();
+    var cleaned = (ids || []).map(function (id) { return cleanColorId(id, "white"); });
+    if (cleaned.some(function (id) { return id !== "white"; })) map[key] = cleaned;
+    else delete map[key];
+    return saveDayColors(map);
   }
 
   /* 區間行程（例如 12/28–12/31 導護）：新增一次，整段每一天都標示。
@@ -1809,7 +1977,8 @@
       var id = (typeof r.id === "string" && r.id) ? r.id : uid();
       if (seen[id]) id = uid();
       seen[id] = true;
-      out.push({ id: id, title: title, start: r.start, end: r.end });
+      /* 舊區間行程沒有 color 欄位：預設淡橘 */
+      out.push({ id: id, title: title, start: r.start, end: r.end, color: cleanColorId(r.color, "orange") });
     });
     out.sort(function (a, b) {
       if (a.start !== b.start) return a.start < b.start ? -1 : 1;
@@ -2030,6 +2199,7 @@
     var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
     var cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
     var allRanges = loadRanges();
+    var dayColors = loadDayColors();
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     for (var i = 0; i < cellCount; i++) {
       var date = new Date(calViewYear, calViewMonth, i - firstWeekday + 1);
@@ -2088,6 +2258,7 @@
           if (!isEnd && weekday !== 6) classes += " cont-right";
           if (!isEnd && weekday === 6) classes += " cont-next";
           label.className = classes;
+          applyEventColor(label, r.color, "orange");
           label.textContent = (isStart || weekday === 0) ? r.title : "\u00a0";
           label.title = r.title + "（" + fmtRangeDates(r) + "）";
           rangeWrap.appendChild(label);
@@ -2117,9 +2288,10 @@
         if (lines.length) {
           var evWrap = document.createElement("span");
           evWrap.className = "cal-events";
-          lines.slice(0, 4).forEach(function (line) {
+          lines.slice(0, 4).forEach(function (line, lineIdx) {
             var chip = document.createElement("span");
             chip.className = "cal-chip";
+            applyEventColor(chip, (dayColors[key] || [])[lineIdx], "white");
             chip.textContent = line;
             evWrap.appendChild(chip);
           });
@@ -2144,6 +2316,105 @@
   var rangeStartInput = document.getElementById("rangeStartInput");
   var rangeEndInput = document.getElementById("rangeEndInput");
   var rangeStatusEl = document.getElementById("rangeStatus");
+  var dayEventListEl = document.getElementById("dayEventList");
+  var rangeColorPickerEl = document.getElementById("rangeColorPicker");
+  var rangeAddBtnEl = document.getElementById("rangeAddBtn");
+  var rangeAddColor = "orange"; /* 新增區間行程的框框顏色（預設淡橘） */
+  /* 單日行程編輯：一筆一列，每列有自己的輸入框與框框顏色色票 */
+  function addDayEventRow(text, colorId, focusIt) {
+    var row = document.createElement("div");
+    row.className = "day-event-row";
+    row.setAttribute("data-color", cleanColorId(colorId, "white"));
+    applyEventColor(row, colorId, "white");
+    var top = document.createElement("div");
+    top.className = "day-event-top";
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = "day-event-input";
+    input.value = text || "";
+    input.maxLength = 80;
+    input.autocomplete = "off";
+    input.placeholder = dayEventListEl.children.length ? "再加一筆行程" : "例如：09:00 教務會議";
+    input.setAttribute("aria-label", "行程內容");
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addDayEventRow("", "white", true);
+      }
+    });
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "day-event-delete";
+    del.textContent = "×";
+    del.title = "刪除這一筆";
+    del.setAttribute("aria-label", "刪除這一筆行程");
+    del.addEventListener("click", function () {
+      if (dayEventListEl.children.length > 1) {
+        row.parentNode.removeChild(row);
+      } else {
+        input.value = "";
+        row.setAttribute("data-color", "white");
+        applyEventColor(row, "white", "white");
+        buildRowPicker();
+        input.focus();
+      }
+    });
+    top.appendChild(input);
+    top.appendChild(del);
+    row.appendChild(top);
+    var pickerRow = document.createElement("div");
+    pickerRow.className = "color-picker-row";
+    var pickerLabel = document.createElement("span");
+    pickerLabel.className = "color-picker-label";
+    pickerLabel.textContent = "框框顏色";
+    var picker = document.createElement("div");
+    picker.className = "color-picker";
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "這一筆行程的框框顏色");
+    function buildRowPicker() {
+      buildColorPicker(picker, row.getAttribute("data-color"), function (picked) {
+        row.setAttribute("data-color", picked);
+        applyEventColor(row, picked, "white");
+      }, true, text ? "「" + text + "」的框框顏色" : "新行程的框框顏色");
+    }
+    buildRowPicker();
+    pickerRow.appendChild(pickerLabel);
+    pickerRow.appendChild(picker);
+    row.appendChild(pickerRow);
+    dayEventListEl.appendChild(row);
+    if (focusIt) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+    return row;
+  }
+  /* 讀出編輯區每一筆（空白的略過），文字與顏色依順序對應 */
+  function collectDayEventRows() {
+    var events = [];
+    Array.prototype.forEach.call(dayEventListEl.children, function (row) {
+      var input = row.querySelector(".day-event-input");
+      var text = input ? input.value.trim() : "";
+      if (text) events.push({ text: text, color: cleanColorId(row.getAttribute("data-color"), "white") });
+    });
+    return events;
+  }
+  document.getElementById("dayEventAddBtn").addEventListener("click", function () {
+    addDayEventRow("", "white", true);
+  });
+  /* 選色時即時預覽：區間行程名稱輸入框／新增按鈕跟著變色 */
+  function tintRangeAdd() {
+    applyEventColor(rangeAddBtnEl, rangeAddColor, "orange");
+    var c = colorById(rangeAddColor);
+    if (!c || c.id === "white") {
+      rangeTitleInput.style.background = "";
+      rangeTitleInput.style.borderColor = "";
+      rangeTitleInput.style.color = "";
+    } else {
+      rangeTitleInput.style.background = c.bg;
+      rangeTitleInput.style.borderColor = c.border;
+      rangeTitleInput.style.color = c.ink;
+    }
+  }
   function setRangeStatus(text, isError) {
     rangeStatusEl.textContent = text || "";
     rangeStatusEl.classList.toggle("error", !!isError);
@@ -2158,6 +2429,9 @@
     covering.forEach(function (r) {
       var item = document.createElement("div");
       item.className = "range-item";
+      applyEventColor(item, r.color, "orange");
+      var top = document.createElement("div");
+      top.className = "range-item-top";
       var text = document.createElement("span");
       text.className = "range-item-text";
       var title = document.createElement("span");
@@ -2194,8 +2468,39 @@
         renderCalendar();
         scheduleSyncUpload();
       });
-      item.appendChild(text);
-      item.appendChild(del);
+      top.appendChild(text);
+      top.appendChild(del);
+      item.appendChild(top);
+      /* 已有的區間行程也能直接換框框顏色 */
+      var pickerRow = document.createElement("div");
+      pickerRow.className = "color-picker-row";
+      pickerRow.style.marginTop = "0";
+      var pickerLabel = document.createElement("span");
+      pickerLabel.className = "color-picker-label";
+      pickerLabel.textContent = "框框顏色";
+      var picker = document.createElement("div");
+      picker.className = "color-picker";
+      picker.setAttribute("role", "group");
+      picker.setAttribute("aria-label", "「" + r.title + "」的框框顏色");
+      buildColorPicker(picker, cleanColorId(r.color, "orange"), function (colorId) {
+        var ranges = loadRanges();
+        var found = false;
+        ranges.forEach(function (x) {
+          if (x.id === r.id) { x.color = colorId; found = true; }
+        });
+        if (!found || !saveRanges(ranges)) {
+          setRangeStatus("注意：這個瀏覽器目前無法儲存，重新整理後會恢復。", true);
+          return;
+        }
+        r.color = colorId;
+        applyEventColor(item, colorId, "orange");
+        setRangeStatus("「" + r.title + "」已改成" + colorById(colorId).name + "。");
+        renderCalendar();
+        scheduleSyncUpload();
+      }, true, "「" + r.title + "」的框框顏色");
+      pickerRow.appendChild(pickerLabel);
+      pickerRow.appendChild(picker);
+      item.appendChild(pickerRow);
       list.appendChild(item);
     });
     rangeListEl.appendChild(list);
@@ -2230,7 +2535,7 @@
       setRangeStatus("已經有一個一模一樣的區間行程了，不用重複新增。", true);
       return;
     }
-    var added = { id: uid(), title: title, start: start, end: end };
+    var added = { id: uid(), title: title, start: start, end: end, color: rangeAddColor };
     ranges.push(added);
     if (!saveRanges(ranges)) {
       setRangeStatus("注意：這個瀏覽器目前無法儲存，重新整理後會消失。", true);
@@ -2264,18 +2569,34 @@
     document.getElementById("dayEditTitle").textContent =
       date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日・" + weekdays[date.getDay()] +
       (marksText ? "・" + marksText : "");
-    dayEditArea.value = calLoadEntry(key);
-    dayEditClearBtn.hidden = !dayEditArea.value;
+    var lines = dayLines(calLoadEntry(key));
+    var colors = loadDayColors()[key] || [];
+    dayEditClearBtn.hidden = !lines.length;
+    dayEventListEl.innerHTML = "";
+    if (lines.length) {
+      lines.forEach(function (line, idx) { addDayEventRow(line, colors[idx], false); });
+    } else {
+      addDayEventRow("", "white", false);
+    }
     rangeTitleInput.value = "";
     rangeStartInput.value = key;
     rangeEndInput.value = key;
+    rangeAddColor = "orange";
+    buildColorPicker(rangeColorPickerEl, rangeAddColor, function (colorId) {
+      rangeAddColor = colorId;
+      tintRangeAdd();
+    }, true, "區間行程的框框顏色");
+    tintRangeAdd();
     setRangeStatus("");
     renderRangeList();
     renderCalendar();
     dayEditOverlay.classList.add("open");
     setTimeout(function () {
-      dayEditArea.focus();
-      dayEditArea.setSelectionRange(dayEditArea.value.length, dayEditArea.value.length);
+      var firstInput = dayEventListEl.querySelector(".day-event-input");
+      if (firstInput) {
+        firstInput.focus();
+        firstInput.setSelectionRange(firstInput.value.length, firstInput.value.length);
+      }
     }, 30);
   }
   function closeDayEditor() {
@@ -2291,8 +2612,13 @@
   });
   document.getElementById("dayEditSave").addEventListener("click", function () {
     if (!editingKey) return;
-    var text = dayEditArea.value.replace(/\s+$/, "");
-    if (!calSaveEntry(editingKey, text)) {
+    var events = collectDayEventRows();
+    var text = events.map(function (ev) { return ev.text; }).join("\n");
+    var savedText = calSaveEntry(editingKey, text);
+    /* 每筆行程的框框顏色依順序存；沒有行程就不留顏色 */
+    var savedColor = saveDayEventColors(editingKey,
+      events.map(function (ev) { return ev.color; }));
+    if (!savedText || !savedColor) {
       calStatus.textContent = "注意：這個瀏覽器目前無法儲存行程，重新整理後會消失。";
     } else {
       calStatus.textContent = text ? "行程已儲存。" : "這天的行程已清除。";
@@ -2303,7 +2629,9 @@
   });
   dayEditClearBtn.addEventListener("click", function () {
     if (!editingKey) return;
-    if (!calSaveEntry(editingKey, "")) {
+    var clearedText = calSaveEntry(editingKey, "");
+    var clearedColor = saveDayEventColors(editingKey, []);
+    if (!clearedText || !clearedColor) {
       calStatus.textContent = "注意：這個瀏覽器目前無法儲存行程，重新整理後會消失。";
     } else {
       calStatus.textContent = "這天的行程已清除。";
@@ -2915,16 +3243,66 @@
     } catch (e) { /* 讀不到就當空的 */ }
     var storedNotes = "";
     try { storedNotes = window.localStorage.getItem(NOTES_KEY) || ""; } catch (e) { /* 保留相容用 */ }
-    return { calendar: calendar, notes: storedNotes, watchlist: watchlist.slice(), ranges: loadRanges() };
+    return {
+      calendar: calendar,
+      calendarColors: cleanDayColors(loadDayColors(), calendar),
+      notes: storedNotes, watchlist: watchlist.slice(), ranges: loadRanges()
+    };
   }
   function normalizeData(data) {
     var calendar = {};
+    var extractedColors = {};
     var src = (data && data.calendar) || {};
     Object.keys(src).sort().forEach(function (k) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof src[k] === "string" && src[k]) calendar[k] = src[k];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var v = src[k];
+      /* 相容各種格式：單日行程可能是純文字（一行一筆）、字串陣列、
+         [{ text, color }, ...] 物件陣列，或 { text/lines, color } 物件。
+         統一轉成文字（一行一筆）＋每筆各自的顏色陣列。 */
+      var lines = [], colors = [];
+      function pushLines(rawText, colorId) {
+        dayLines(rawText).forEach(function (line) {
+          lines.push(line);
+          colors.push(cleanColorId(colorId, "white"));
+        });
+      }
+      if (typeof v === "string") {
+        pushLines(v, "white");
+      } else if (Array.isArray(v)) {
+        v.forEach(function (item) {
+          if (typeof item === "string") pushLines(item, "white");
+          else if (item && typeof item === "object" && typeof item.text === "string") {
+            pushLines(item.text, item.color);
+          }
+        });
+      } else if (v && typeof v === "object") {
+        if (typeof v.text === "string") pushLines(v.text, v.color);
+        else if (Array.isArray(v.lines)) {
+          v.lines.forEach(function (line) {
+            if (typeof line === "string") pushLines(line, v.color);
+          });
+        }
+      }
+      if (lines.length) {
+        calendar[k] = lines.join("\n");
+        if (colors.some(function (id) { return id !== "white"; })) extractedColors[k] = colors;
+      }
     });
+    /* 顏色對照表：新資料有 calendarColors 就用它；舊資料沒有就回傳 null（未知），
+       合併時保留本機顏色，不會把已選的顏色洗掉 */
+    var rawColors = data && (data.calendarColors || data.dayColors || data.colors);
+    var calendarColors = null;
+    if (rawColors && typeof rawColors === "object" && !Array.isArray(rawColors)) {
+      var combined = {};
+      Object.keys(extractedColors).forEach(function (k) { combined[k] = extractedColors[k]; });
+      Object.keys(rawColors).forEach(function (k) { combined[k] = rawColors[k]; });
+      calendarColors = cleanDayColors(combined, calendar);
+    } else if (Object.keys(extractedColors).length) {
+      calendarColors = cleanDayColors(extractedColors, calendar);
+    }
     return {
       calendar: calendar,
+      calendarColors: calendarColors,
       notes: (data && typeof data.notes === "string") ? data.notes : "",
       /* 舊資料沒有 watchlist 欄位時回傳 null，代表「未知」，合併時保留本機自選 */
       watchlist: (data && Array.isArray(data.watchlist)) ? cleanWatchlist(data.watchlist) : null,
@@ -2955,8 +3333,33 @@
       c.ranges.forEach(function (r) { byId[r.id] = r; });
       ranges = cleanRanges(Object.keys(byId).map(function (id) { return byId[id]; }));
     }
+    /* 單日顏色：雲端是舊格式（沒有顏色欄位）就保留本機；
+       雲端較新（strict）以雲端為準，本機獨有的日期才保留本機顏色；
+       第一次同步則兩邊合併、同一天以雲端為準 */
+    var calendarColors;
+    if (c.calendarColors === null) {
+      calendarColors = l.calendarColors || {};
+    } else if (strictNotes) {
+      calendarColors = {};
+      Object.keys(l.calendarColors || {}).forEach(function (k) {
+        if (!c.calendar[k]) calendarColors[k] = l.calendarColors[k];
+      });
+      Object.keys(c.calendarColors).forEach(function (k) {
+        calendarColors[k] = c.calendarColors[k];
+      });
+    } else {
+      calendarColors = {};
+      Object.keys(l.calendarColors || {}).forEach(function (k) {
+        calendarColors[k] = l.calendarColors[k];
+      });
+      Object.keys(c.calendarColors).forEach(function (k) {
+        calendarColors[k] = c.calendarColors[k];
+      });
+    }
+    calendarColors = cleanDayColors(calendarColors, calendar);
     return {
       calendar: calendar,
+      calendarColors: calendarColors,
       notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes),
       watchlist: c.watchlist !== null ? c.watchlist : l.watchlist,
       ranges: ranges
@@ -2975,6 +3378,9 @@
         window.localStorage.setItem(CAL_KEY_PREFIX + dateKey, normalized.calendar[dateKey]);
       });
       window.localStorage.setItem(NOTES_KEY, normalized.notes);
+      if (normalized.calendarColors !== null) {
+        window.localStorage.setItem(DAY_COLORS_KEY, JSON.stringify(normalized.calendarColors));
+      }
       if (normalized.ranges !== null) {
         window.localStorage.setItem(RANGES_KEY, JSON.stringify(normalized.ranges));
       }
@@ -3059,6 +3465,9 @@
       version: 1,
       updatedAt: updatedAt,
       calendar: normalized.calendar,
+      calendarColors: normalized.calendarColors !== null
+        ? normalized.calendarColors
+        : cleanDayColors(loadDayColors(), normalized.calendar),
       notes: normalized.notes,
       watchlist: normalized.watchlist !== null ? normalized.watchlist : watchlist.slice(),
       ranges: normalized.ranges !== null ? normalized.ranges : loadRanges()

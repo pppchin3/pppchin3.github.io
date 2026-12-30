@@ -29,9 +29,12 @@
     --holiday-ink: #c23a30;
     --festival-soft: #fdf0d5;
     --festival-ink: #96660d;
-    --range-soft: #d9f2e7;
-    --range-ink: #076b4a;
-    --range-line: #9fd8c0;
+    --range-soft: #fbd9ae;
+    --range-ink: #7a4413;
+    --range-line: #eda75c;
+    --sat: #4c9455;
+    --today-bg: #1c2733;
+    --today-ink: #ffffff;
     --shadow: 0 1px 2px rgba(30, 60, 90, .05), 0 6px 18px rgba(30, 60, 90, .06);
     --shadow-hover: 0 2px 4px rgba(30, 60, 90, .07), 0 12px 26px rgba(30, 60, 90, .12);
     --radius: 16px;
@@ -55,9 +58,12 @@
       --holiday-ink: #ffaba2;
       --festival-soft: #3d331e;
       --festival-ink: #f2c96d;
-      --range-soft: #173d30;
-      --range-ink: #7fe3bb;
-      --range-line: #256b52;
+      --range-soft: #5a3d1e;
+      --range-ink: #f5c48d;
+      --range-line: #8a5f2a;
+      --sat: #82c98d;
+      --today-bg: #e8eef4;
+      --today-ink: #141a21;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
       --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.4);
     }
@@ -160,13 +166,12 @@
   .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
   .btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
 
-  /* ---------- 左側快速跳轉（固定在左邊，永遠顯示文字） ---------- */
+  /* ---------- 左側快速跳轉（固定在左邊，低調純文字、沒有外框） ---------- */
   .side-nav {
     position: fixed; left: 12px; top: 50%; transform: translateY(-50%);
     z-index: 40; display: flex; flex-direction: column; gap: 2px;
     max-height: calc(100dvh - 24px); overflow-y: auto; scrollbar-width: none;
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    box-shadow: var(--shadow-hover); padding: 8px 6px;
+    background: transparent; border: 0; box-shadow: none; padding: 0;
   }
   .side-nav::-webkit-scrollbar { display: none; }
   /* 螢幕夠寬時停在內容左邊的空白處，不蓋到卡片 */
@@ -175,15 +180,15 @@
   }
   .side-nav-btn {
     display: flex; align-items: center; gap: 8px;
-    min-height: 38px; padding: 0 12px; border: 0; border-radius: 11px;
-    background: transparent; color: var(--ink-soft);
-    font-size: 14px; font-weight: 600; white-space: nowrap; text-align: left;
-    transition: background .15s ease, color .15s ease;
+    min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--ink-soft); opacity: .82;
+    font-size: 13.5px; font-weight: 600; white-space: nowrap; text-align: left;
+    transition: background .15s ease, color .15s ease, opacity .15s ease;
   }
-  .side-nav-btn .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .side-nav-btn .dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; opacity: .75; }
   .side-nav-btn .side-nav-label { display: block; }
-  .side-nav-btn:hover { background: var(--accent-soft); color: var(--accent); }
-  .side-nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+  .side-nav-btn:hover { background: var(--accent-soft); color: var(--accent); opacity: 1; }
+  .side-nav-btn.active { color: var(--accent); font-weight: 800; opacity: 1; }
   @media (prefers-color-scheme: dark) {
     .side-nav-btn:hover, .side-nav-btn.active { color: #a9cbf2; }
   }
@@ -199,7 +204,7 @@
     }
   }
   @media (max-width: 900px) and (min-width: 641px) {
-    .side-nav { left: 8px; padding: 7px 5px; border-radius: 14px; }
+    .side-nav { left: 8px; }
     .side-nav-btn { font-size: 12.5px; min-height: 36px; padding: 0 9px; gap: 6px; border-radius: 10px; }
     .side-nav-btn .dot { width: 7px; height: 7px; }
     body .wrap {
@@ -210,7 +215,7 @@
   }
   /* 手機：文字縮小、長名稱自動換兩行，側欄收窄；內容同樣往右讓位，不被擋住 */
   @media (max-width: 640px) {
-    .side-nav { left: 6px; width: 62px; padding: 6px 4px; gap: 2px; border-radius: 14px; }
+    .side-nav { left: 6px; width: 62px; gap: 2px; }
     .side-nav-btn {
       width: 100%; min-height: 36px; padding: 5px; gap: 0;
       border-radius: 10px; justify-content: center;
@@ -359,9 +364,41 @@
     box-shadow: var(--shadow); padding: 18px 20px;
   }
   .panel-cal { grid-area: cal; }
-  .panel-photo { grid-area: photo; padding: 14px 18px; }
+  .panel-photo { grid-area: photo; padding: 14px 18px; display: flex; flex-direction: column; }
   .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 14px 18px; }
-  .panel-photo .panel-head, .panel-stock .panel-head { margin-bottom: 10px; }
+  /* 股市與 NBA 是兩個獨立區塊，上下各占一半，中間有分隔線 */
+  .stock-section { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .nba-section {
+    flex: 1 0 auto; display: flex; flex-direction: column; min-height: 196px;
+    border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;
+  }
+  .nba-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .nba-pending { margin: 0; text-align: center; color: var(--ink-soft); font-size: 14px; }
+  .nba-status-row { display: flex; justify-content: center; }
+  .nba-status-pill {
+    font-size: 12px; font-weight: 800; letter-spacing: .04em;
+    padding: 2px 11px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .nba-status-pill.live { background: var(--holiday-soft); color: var(--holiday-ink); }
+  @media (prefers-color-scheme: dark) { .nba-status-pill { color: #a9cbf2; } }
+  .nba-score-row {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+  }
+  .nba-team { flex: 1; min-width: 0; text-align: center; }
+  .nba-team .nba-team-name { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nba-team .nba-team-abbr { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; color: var(--ink-soft); }
+  .nba-team.lakers .nba-team-name { color: #552583; }
+  @media (prefers-color-scheme: dark) { .nba-team.lakers .nba-team-name { color: #c9a7eb; } }
+  .nba-score { font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .nba-score .nba-colon { color: var(--ink-soft); margin: 0 4px; font-weight: 600; }
+  .nba-score .win { color: var(--ink); }
+  .nba-score .lose { color: var(--ink-soft); }
+  .nba-sub { margin: 0; text-align: center; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+  .nba-sub strong { color: var(--ink); }
+  .panel-photo .panel-head { margin-bottom: 10px; }
+  .panel-stock .panel-head { margin-bottom: 8px; }
+  .panel-stock .panel-head h2 { font-size: 16.5px; }
   .cal-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
@@ -384,63 +421,96 @@
   .cal-today-btn { min-height: 42px; padding: 0 15px; font-size: 14.5px; border-radius: 12px; }
   .cal-hint { margin-left: auto; font-size: 13.5px; color: var(--ink-soft); }
   .cal-weekdays, .cal-grid {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
   }
   .cal-weekdays { margin-bottom: 6px; }
   .cal-weekdays span {
-    text-align: center; font-size: 13px; font-weight: 700;
-    letter-spacing: .1em; color: var(--ink-soft); padding: 2px 0;
+    text-align: center; font-size: 14px; font-weight: 700;
+    letter-spacing: .06em; color: var(--ink-soft); padding: 2px 0;
   }
-  .cal-weekdays span.weekend, .cal-day.weekend .cal-day-num { color: var(--danger); }
+  .cal-weekdays span.sun { color: var(--danger); }
+  .cal-weekdays span.sat { color: var(--sat); }
   @media (prefers-color-scheme: dark) {
-    .cal-weekdays span.weekend, .cal-day.weekend .cal-day-num { color: #ff9d94; }
+    .cal-weekdays span.sun { color: #ff9d94; }
   }
+  /* 月曆格子（像手機行事曆）：日期置中加粗、下方農曆小字、
+     每欄淡淡的底色、行程是滿版彩色色塊 */
   .cal-day {
     position: relative;
-    min-height: 94px; padding: 7px 8px 8px; text-align: left;
-    border: 1px solid var(--line); border-radius: 12px;
+    min-height: 128px; padding: 7px 6px 8px; text-align: center;
+    border: 1px solid transparent; border-radius: 12px;
     background: var(--bg); color: var(--ink);
     display: flex; flex-direction: column; align-items: stretch; gap: 3px;
     /* 色帶要延伸到格子外跨過間距，不能裁切 */
     overflow: visible; min-width: 0;
     transition: border-color .15s ease, background .15s ease;
   }
-  .cal-day:hover { border-color: var(--accent); background: var(--card-hover); }
-  .cal-day.other-month { opacity: .45; }
-  .cal-day.today { background: var(--accent-soft); border-color: var(--accent); }
+  .cal-day.wd0 { background: #fdf2f1; }
+  .cal-day.wd1 { background: #fdf8ec; }
+  .cal-day.wd2 { background: #f3f1fb; }
+  .cal-day.wd3 { background: #eef7ef; }
+  .cal-day.wd4 { background: #edf5fb; }
+  .cal-day.wd5 { background: #f7f3ea; }
+  .cal-day.wd6 { background: #f1f7ec; }
+  @media (prefers-color-scheme: dark) {
+    .cal-day.wd0 { background: #2b2326; }
+    .cal-day.wd1 { background: #2a2721; }
+    .cal-day.wd2 { background: #26242e; }
+    .cal-day.wd3 { background: #212b24; }
+    .cal-day.wd4 { background: #212a33; }
+    .cal-day.wd5 { background: #2a2620; }
+    .cal-day.wd6 { background: #232b21; }
+  }
+  .cal-day:hover { border-color: var(--accent); }
+  .cal-day.other-month { opacity: .42; }
+  .cal-day.today { border-color: var(--ink); }
   .cal-day.selected { box-shadow: 0 0 0 2px var(--accent); }
   .cal-day-num {
-    align-self: flex-start; min-width: 26px; height: 26px; padding: 0 5px;
+    align-self: center; min-width: 30px; height: 30px; padding: 0 6px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 800; border-radius: 999px; line-height: 1;
+    font-size: 17px; font-weight: 800; border-radius: 9px; line-height: 1;
   }
-  .cal-day.today .cal-day-num { background: var(--accent); color: var(--accent-ink); }
-  .cal-day-event {
-    font-size: 12.5px; line-height: 1.45; color: var(--ink);
-    white-space: pre-line; word-break: break-word; overflow: hidden;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  .cal-day.sun .cal-day-num { color: var(--danger); }
+  .cal-day.sat .cal-day-num { color: var(--sat); }
+  @media (prefers-color-scheme: dark) {
+    .cal-day.sun .cal-day-num { color: #ff9d94; }
   }
-  .cal-day.has-tags .cal-day-event { -webkit-line-clamp: 2; }
-  /* 假日（紅字＋淡紅底）與節日（黃標籤） */
-  .cal-day.holiday { background: var(--holiday-bg); }
-  .cal-day.holiday.today { background: var(--accent-soft); }
+  /* 今天：黑底白字（深色模式反白） */
+  .cal-day.today .cal-day-num { background: var(--today-bg); color: var(--today-ink); }
+  .cal-day-lunar {
+    align-self: center; font-size: 12px; line-height: 1.35;
+    color: var(--ink-soft); opacity: .85; white-space: nowrap;
+  }
+  /* 行程色塊：每行一塊柔和顏色，文字換行完整顯示 */
+  .cal-events { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .cal-chip {
+    display: block; text-align: left; word-break: break-word;
+    font-size: 12.5px; font-weight: 600; line-height: 1.4;
+    padding: 2px 6px; border-radius: 6px;
+  }
+  .cal-chip.more { background: var(--bg-soft); color: var(--ink-soft); }
+  /* 假日（紅字）與節日標籤：和行程一樣滿版色塊 */
   .cal-day.holiday:not(.today) .cal-day-num { color: var(--danger); }
   @media (prefers-color-scheme: dark) {
     .cal-day.holiday:not(.today) .cal-day-num { color: #ff9d94; }
   }
-  .cal-day-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .cal-day-tags { display: flex; flex-direction: column; gap: 3px; width: 100%; }
   .cal-day-tag {
-    font-size: 11px; font-weight: 700; line-height: 1.4;
-    padding: 1px 7px; border-radius: 999px; word-break: break-all;
+    display: block; text-align: left; word-break: break-word;
+    font-size: 12px; font-weight: 700; line-height: 1.4;
+    padding: 2px 6px; border-radius: 6px;
   }
   .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
   .cal-day-tag.fest { background: var(--festival-soft); color: var(--festival-ink); }
   .cal-day-tag.range { background: var(--range-soft); color: var(--range-ink); }
-  /* 區間行程：不間斷的連續色帶。色帶固定在格子底部（同一列等高所以對齊），
-     往左右延伸到格子邊緣並跨過格子間距與相鄰天接起來；名稱只寫在每週段落的第一天，
-     中間的天只有色帶、沒有分開的標籤和箭頭。跨週時週六齊右緣、週日齊左緣。 */
+  .cal-legend .cal-day-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; }
+  /* 區間行程：不間斷的連續色帶，固定在農曆下方同一高度（同一列對齊），
+     往左右延伸跨過格子間距與相鄰天接起來；名稱只寫在每週段落的第一天，
+     中間的天只有色帶。跨週時週六齊右緣、週日齊左緣。
+     下面的標籤與行程用 spacer 留出色帶的高度，不會被蓋住。 */
+  .cal-range-spacer { height: calc(var(--band-rows, 1) * 25px); flex: 0 0 auto; }
   .cal-day-ranges {
-    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1;
+    position: absolute; left: 6px; right: 6px; top: 63px; z-index: 1;
     display: flex; flex-direction: column; gap: 3px; min-width: 0;
   }
   .cal-range {
@@ -448,25 +518,25 @@
     min-height: 22px; margin: 0 -2px;
     font-size: 12px; font-weight: 700; line-height: 1.35;
     padding: 2px 9px; background: var(--range-soft); color: var(--range-ink);
-    border: 1px solid var(--range-line); border-radius: 999px;
+    border: 1px solid var(--range-line); border-radius: 7px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  /* 與左邊相鄰天相接：延伸 12px（內距 8＋邊框 1＋間距一半 3）到間距中點 */
+  /* 與左邊相鄰天相接：延伸到間距中點 */
   .cal-range.cont-left {
-    margin-left: -12px; border-left: 0;
+    margin-left: -11px; border-left: 0;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
   }
   .cal-range.cont-right {
-    margin-right: -12px; border-right: 0;
+    margin-right: -11px; border-right: 0;
     border-top-right-radius: 0; border-bottom-right-radius: 0;
   }
   /* 跨週延續：齊格子外緣，不圓角 */
   .cal-range.cont-prev {
-    margin-left: -9px; border-left: 0;
+    margin-left: -8px; border-left: 0;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
   }
   .cal-range.cont-next {
-    margin-right: -9px; border-right: 0;
+    margin-right: -8px; border-right: 0;
     border-top-right-radius: 0; border-bottom-right-radius: 0;
   }
   .cal-legend { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12.5px; color: var(--ink-soft); }
@@ -524,7 +594,7 @@
   .panel-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
   .panel-head .spacer { flex: 1; }
   .photo-frame {
-    position: relative; aspect-ratio: 2 / 1; border-radius: 14px; overflow: hidden;
+    position: relative; flex: 1; min-height: 190px; border-radius: 14px; overflow: hidden;
     background: linear-gradient(140deg, var(--accent-soft), var(--bg-soft));
     display: flex; align-items: center; justify-content: center;
   }
@@ -569,44 +639,44 @@
   @media (prefers-color-scheme: dark) { .stock-refresh-btn { color: #a9cbf2; } }
   @media (prefers-reduced-motion: reduce) { .stock-refresh-btn { transition: none; } }
   .stock-index {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
-    padding: 12px 16px; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 7px 13px; margin-bottom: 2px;
   }
-  .stock-index .stock-name { font-size: 16px; font-weight: 800; }
-  .stock-index .stock-price { margin-left: auto; font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .stock-index .stock-change { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stock-index .stock-name { font-size: 14.5px; font-weight: 800; }
+  .stock-index .stock-price { margin-left: auto; font-size: 20px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stock-index .stock-change { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stock-list { display: flex; flex-direction: column; }
   .stock-row {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto 30px;
-    align-items: center; gap: 12px; padding: 10px 2px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto 26px;
+    align-items: center; gap: 10px; padding: 6px 2px;
   }
   .stock-row + .stock-row { border-top: 1px dashed var(--line); }
-  .stock-row .stock-name { min-width: 0; font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stock-row .stock-name { min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .stock-row .stock-code { color: var(--ink-soft); font-size: 13px; font-weight: 600; margin-left: 6px; }
-  .stock-row .stock-price { font-size: 17px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .stock-row .stock-change { font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 128px; }
+  .stock-row .stock-price { font-size: 15px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stock-row .stock-change { font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 112px; }
   .stock-change.up, .stock-price.up { color: var(--up); }
   .stock-change.down, .stock-price.down { color: var(--down); }
   .stock-change.flat, .stock-price.flat { color: var(--ink-soft); }
   .stock-pending { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
   .stock-delete-btn {
-    width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    width: 26px; height: 26px; padding: 0; border-radius: 50%;
     border: 1px solid transparent; background: transparent; color: var(--ink-soft);
     font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
   }
   .stock-delete-btn:hover { background: var(--holiday-soft); color: var(--danger); border-color: var(--line); }
   .stock-empty { color: var(--ink-soft); font-size: 14.5px; padding: 14px 2px; }
-  .stock-add { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .stock-add { display: flex; gap: 8px; margin-top: auto; padding-top: 9px; }
   .stock-add-input {
-    flex: 1; min-width: 0; min-height: 44px; padding: 0 14px;
-    font-size: 15px; border: 1px solid var(--line); border-radius: 12px;
+    flex: 1; min-width: 0; min-height: 38px; padding: 0 12px;
+    font-size: 14px; border: 1px solid var(--line); border-radius: 12px;
     background: var(--bg); outline: none;
   }
   .stock-add-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .stock-add-input::placeholder { color: var(--ink-soft); }
-  .stock-add .btn.small { min-height: 44px; }
-  .stock-status { margin: 8px 2px 0; font-size: 13px; color: var(--ink-soft); min-height: 1.4em; }
+  .stock-add .btn.small { min-height: 38px; }
+  .stock-status { margin: 6px 2px 0; font-size: 12.5px; color: var(--ink-soft); min-height: 1.4em; }
 
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
@@ -635,15 +705,17 @@
     .cal-today-btn { min-height: 38px; padding: 0 11px; font-size: 13.5px; }
     .cal-month { font-size: 16.5px; margin: 0 2px; }
     .cal-hint { display: none; }
-    .cal-weekdays, .cal-grid { gap: 4px; }
-    .cal-day { min-height: 74px; padding: 5px 5px 6px; border-radius: 10px; gap: 2px; }
-    .cal-day-num { min-width: 22px; height: 22px; font-size: 13.5px; padding: 0 4px; }
-    .cal-day-event { font-size: 10.5px; line-height: 1.35; -webkit-line-clamp: 2; }
-    .cal-day.has-tags .cal-day-event { -webkit-line-clamp: 1; }
+    .cal-weekdays, .cal-grid { gap: 3px; }
+    .cal-weekdays span { font-size: 12px; letter-spacing: 0; }
+    .cal-day { min-height: 98px; padding: 5px 4px 6px; border-radius: 10px; gap: 2px; }
+    .cal-day-num { min-width: 24px; height: 24px; font-size: 14.5px; padding: 0 4px; border-radius: 7px; }
+    .cal-day-lunar { font-size: 10.5px; }
+    .cal-chip { font-size: 10.5px; line-height: 1.35; padding: 1px 4px; border-radius: 5px; }
     .cal-day-tags { gap: 2px; }
-    .cal-day-tag { font-size: 9px; padding: 0 3px; line-height: 1.5; }
-    /* 手機色帶：格子內距 5、間距 4，延伸量跟著縮小，仍跨過間距相接 */
-    .cal-day-ranges { left: 5px; right: 5px; bottom: 6px; }
+    .cal-day-tag { font-size: 10px; padding: 1px 4px; line-height: 1.4; border-radius: 5px; }
+    /* 手機色帶：位置跟著日期＋農曆高度上移，延伸量縮小，仍跨過間距相接 */
+    .cal-range-spacer { height: calc(var(--band-rows, 1) * 23px); }
+    .cal-day-ranges { left: 4px; right: 4px; top: 50px; }
     .cal-range { font-size: 10px; min-height: 20px; padding: 1px 6px; line-height: 1.4; }
     .cal-range.cont-left { margin-left: -8px; }
     .cal-range.cont-right { margin-right: -8px; }
@@ -656,7 +728,8 @@
     .stock-row { gap: 8px; padding: 9px 0; }
     .stock-row .stock-change { min-width: 0; font-size: 13px; }
     .stock-row .stock-price { font-size: 16px; }
-    .stock-index .stock-price { font-size: 23px; }
+    .stock-index .stock-price { font-size: 19px; }
+    .nba-score { font-size: 27px; }
     .photo-controls .btn.small { padding: 0 10px; }
   }
   @media (max-width: 380px) {
@@ -729,7 +802,7 @@
         <span class="cal-hint">點某一天輸入行程，或新增一整段的區間行程。</span>
       </div>
       <div class="cal-weekdays" aria-hidden="true">
-        <span class="weekend">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="weekend">六</span>
+        <span class="sun">週日</span><span>週一</span><span>週二</span><span>週三</span><span>週四</span><span>週五</span><span class="sat">週六</span>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-foot">
@@ -816,6 +889,7 @@
     </section>
 
     <section class="panel panel-stock" id="jump-stock" aria-labelledby="stockTitle">
+     <div class="stock-section">
       <div class="panel-head">
         <span class="dot" style="background:#e4574d"></span>
         <h2 id="stockTitle">股市</h2>
@@ -837,6 +911,21 @@
         <button class="btn small primary" type="submit">新增</button>
       </form>
       <p class="stock-status" id="stockStatus" role="status"></p>
+     </div>
+     <div class="nba-section" id="jump-nba" aria-labelledby="nbaTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#552583"></span>
+        <h2 id="nbaTitle">NBA 湖人隊</h2>
+        <span class="spacer"></span>
+        <span class="stock-updated" id="nbaUpdated">讀取中</span>
+        <button class="stock-refresh-btn" id="nbaRefreshBtn" type="button" aria-label="立即更新湖人比分" title="立即更新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
+        </button>
+      </div>
+      <div class="nba-body" id="nbaBody" role="status">
+        <p class="nba-pending">讀取湖人比分中…</p>
+      </div>
+     </div>
     </section>
   </div>
 
@@ -1294,9 +1383,9 @@
   };
   var weatherLoaded = false;
   var weatherRetryTimer = null;
-  function fetchJson(url) {
+  function fetchJson(url, timeoutMs) {
     var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs || 8000) : null;
     var opts = controller ? { signal: controller.signal } : undefined;
     return fetch(url, opts).then(function (res) {
       if (timer) clearTimeout(timer);
@@ -1517,6 +1606,7 @@
       items.push({ label: "行事曆", color: "#4285f4", el: document.getElementById("jump-calendar") });
       items.push({ label: "照片", color: "#f2b33d", el: document.getElementById("jump-photo") });
       items.push({ label: "股市", color: "#e4574d", el: document.getElementById("jump-stock") });
+      items.push({ label: "湖人", color: "#552583", el: document.getElementById("jump-nba") });
     }
     groupOrder().forEach(function (group, groupIdx) {
       var hasItems = links.some(function (l) { return l.group === group; });
@@ -1878,6 +1968,90 @@
     return names + (anyOff ? "（放假）" : "");
   }
 
+  /* 農曆小字（初一、十五、廿二…）與節氣：節氣當天顯示節氣名（如冬至、大雪），
+     農曆初一顯示月份名（如十一月），其餘顯示農曆日。
+     農曆用瀏覽器內建 chinese 曆換算；節氣用太陽黃經推算交節日（台灣時間）。 */
+  var lunarFmt = null;
+  try {
+    lunarFmt = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", { month: "long", day: "numeric" });
+    lunarFmt.format(new Date());
+  } catch (e) { lunarFmt = null; }
+  var LUNAR_DAY_NAMES = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+    "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
+  var SOLAR_TERM_NAMES = ["春分", "清明", "穀雨", "立夏", "小滿", "芒種", "夏至", "小暑", "大暑", "立秋", "處暑", "白露",
+    "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "驚蟄"];
+  var solarTermCache = {};
+  function sunLongitude(jd) {
+    var T = (jd - 2451545) / 36525;
+    var L0 = 280.46646 + T * (36000.76983 + 0.0003032 * T);
+    var M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) * Math.PI / 180;
+    var C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(M)
+      + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+    var om = (125.04 - 1934.136 * T) * Math.PI / 180;
+    return ((L0 + C - 0.00569 - 0.00478 * Math.sin(om)) % 360 + 360) % 360;
+  }
+  function solarTermsOfYear(year) {
+    if (solarTermCache[year]) return solarTermCache[year];
+    var map = {};
+    var jd0 = Date.UTC(year, 0, 1) / 86400000 + 2440587.5;
+    for (var k = 0; k < 24; k++) {
+      var target = k * 15, prev = sunLongitude(jd0), found = null;
+      for (var d = 0.25; d < 370; d += 0.25) {
+        var jd = jd0 + d, lon = sunLongitude(jd);
+        var diff = ((lon - target) % 360 + 360) % 360;
+        var pdiff = ((prev - target) % 360 + 360) % 360;
+        if (pdiff > 350 && diff < 10) {
+          var lo = jd - 0.25, hi = jd;
+          for (var i = 0; i < 40; i++) {
+            var mid = (lo + hi) / 2;
+            if (((sunLongitude(mid) - target) % 360 + 360) % 360 > 180) lo = mid; else hi = mid;
+          }
+          found = (lo + hi) / 2;
+          break;
+        }
+        prev = lon;
+      }
+      if (found !== null) {
+        var tw = new Date((found - 2440587.5) * 86400000 + 8 * 3600000);
+        map[calDateKey(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate())] = SOLAR_TERM_NAMES[k];
+      }
+    }
+    solarTermCache[year] = map;
+    return map;
+  }
+  function lunarLabel(date, key) {
+    var term = solarTermsOfYear(date.getFullYear())[key];
+    if (term) return term;
+    if (!lunarFmt) return "";
+    try {
+      var parts = lunarFmt.formatToParts(date), month = "", day = 0;
+      parts.forEach(function (pt) {
+        if (pt.type === "month") month = pt.value;
+        if (pt.type === "day") day = parseInt(pt.value, 10);
+      });
+      if (day === 1) {
+        if (month === "冬月") month = "十一月";
+        if (month === "臘月") month = "十二月";
+        return month;
+      }
+      return LUNAR_DAY_NAMES[day] || "";
+    } catch (e) { return ""; }
+  }
+  /* 行程色塊顏色（柔和粉彩＋深色字，深淺模式都看得清楚）：
+     依行程文字決定顏色，同一則行程每次都同色 */
+  var CHIP_COLORS = [
+    ["#bfe0f7", "#17456e"], ["#dccdf5", "#46306e"], ["#fbd9ae", "#7a4413"],
+    ["#c3e8c8", "#1e5c2e"], ["#f8cdd8", "#7c2740"], ["#b5e6e0", "#0f5a52"],
+    ["#f7e6a2", "#6e5410"], ["#d9dee6", "#3c4a5a"], ["#c9d9fb", "#274a86"],
+    ["#f5cfc0", "#7c3a22"]
+  ];
+  function chipColor(text, idx) {
+    var h = idx * 7;
+    for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+    return CHIP_COLORS[h % CHIP_COLORS.length];
+  }
+
   function renderCalendar() {
     calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
     calGrid.innerHTML = "";
@@ -1899,13 +2073,16 @@
       cell.type = "button";
       cell.className = "cal-day";
       if (m !== calViewMonth) cell.classList.add("other-month");
-      if (date.getDay() === 0 || date.getDay() === 6) cell.classList.add("weekend");
-      if (marks.length || dayRanges.length) cell.classList.add("has-tags");
+      cell.classList.add("wd" + date.getDay());
+      if (date.getDay() === 0) cell.classList.add("sun");
+      if (date.getDay() === 6) cell.classList.add("sat");
       if (marks.some(function (mk) { return mk[1]; })) cell.classList.add("holiday");
       if (key === todayKey) cell.classList.add("today");
       if (key === calSelectedKey) cell.classList.add("selected");
+      var lunar = lunarLabel(date, key);
       cell.setAttribute("aria-label",
         y + " 年 " + (m + 1) + " 月 " + d + " 日" + weekdays[date.getDay()] +
+        (lunar ? "，農曆" + lunar : "") +
         (key === todayKey ? "（今天）" : "") +
         (marks.length ? "，" + calMarksText(key) : "") +
         (dayRanges.length ? "，區間行程：" + dayRanges.map(function (r) {
@@ -1916,21 +2093,17 @@
       num.className = "cal-day-num";
       num.textContent = d;
       cell.appendChild(num);
-      if (marks.length) {
-        var tags = document.createElement("span");
-        tags.className = "cal-day-tags";
-        marks.forEach(function (mk) {
-          var tag = document.createElement("span");
-          tag.className = "cal-day-tag " + (mk[1] ? "off" : "fest");
-          tag.textContent = mk[0];
-          tags.appendChild(tag);
-        });
-        cell.appendChild(tags);
-      }
+      var lunarEl = document.createElement("span");
+      lunarEl.className = "cal-day-lunar";
+      lunarEl.textContent = lunar || "\u00a0";
+      cell.appendChild(lunarEl);
       if (dayRanges.length) {
-        /* 色帶固定在格子底部，先把底部空間留出來，行程文字才不會被色帶蓋住 */
+        /* 色帶固定在農曆下方；先留出等高空間，下面的標籤與行程才不會被蓋住 */
         var bandRows = Math.min(dayRanges.length, 3) + (dayRanges.length > 3 ? 1 : 0);
-        cell.style.paddingBottom = (8 + bandRows * 22 + (bandRows - 1) * 3 + 6) + "px";
+        cell.style.setProperty("--band-rows", bandRows);
+        var spacer = document.createElement("span");
+        spacer.className = "cal-range-spacer";
+        cell.appendChild(spacer);
         var rangeWrap = document.createElement("span");
         rangeWrap.className = "cal-day-ranges";
         var weekday = date.getDay();
@@ -1959,11 +2132,40 @@
         }
         cell.appendChild(rangeWrap);
       }
+      if (marks.length) {
+        var tags = document.createElement("span");
+        tags.className = "cal-day-tags";
+        marks.forEach(function (mk) {
+          var tag = document.createElement("span");
+          tag.className = "cal-day-tag " + (mk[1] ? "off" : "fest");
+          tag.textContent = mk[0];
+          tags.appendChild(tag);
+        });
+        cell.appendChild(tags);
+      }
       if (entry) {
-        var ev = document.createElement("span");
-        ev.className = "cal-day-event";
-        ev.textContent = entry;
-        cell.appendChild(ev);
+        var lines = entry.split("\n").map(function (t) { return t.trim(); })
+          .filter(function (t) { return t; });
+        if (lines.length) {
+          var evWrap = document.createElement("span");
+          evWrap.className = "cal-events";
+          lines.slice(0, 4).forEach(function (line, li) {
+            var chip = document.createElement("span");
+            chip.className = "cal-chip";
+            var c = chipColor(line, li);
+            chip.style.background = c[0];
+            chip.style.color = c[1];
+            chip.textContent = line;
+            evWrap.appendChild(chip);
+          });
+          if (lines.length > 4) {
+            var moreChip = document.createElement("span");
+            moreChip.className = "cal-chip more";
+            moreChip.textContent = "還有 " + (lines.length - 4) + " 行…";
+            evWrap.appendChild(moreChip);
+          }
+          cell.appendChild(evWrap);
+        }
       }
       (function (k, dt) {
         cell.addEventListener("click", function () { openDayEditor(k, dt); });
@@ -2207,7 +2409,6 @@
   var stockRefreshBtn = document.getElementById("stockRefreshBtn");
   var stockQuotes = {}; /* code 或 ^TWII -> {price, change, pct, name, time, fallbackDate} 或 {error:true} */
   var stockLoading = false;
-  var stockDirectBlocked = false; /* Yahoo 直連被 CORS 擋過就不再每分鐘重試直連 */
 
   function fmtPrice(n) {
     return n.toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2321,25 +2522,53 @@
       encodeURIComponent(symbol) + "?interval=1d&range=1d";
   }
   function fetchYahooSymbol(symbol) {
-    var attempts = [];
-    if (!stockDirectBlocked) {
-      attempts.push(function () { return fetchJson(yahooChartUrl("query1", symbol)); });
-      attempts.push(function () { return fetchJson(yahooChartUrl("query2", symbol)); });
-    }
-    attempts.push(function () {
-      return fetchJson("https://api.allorigins.win/raw?url=" +
-        encodeURIComponent(yahooChartUrl("query2", symbol)));
-    });
-    function tryAttempt(i) {
-      if (i >= attempts.length) return Promise.reject(new Error("yahoo unavailable"));
-      return attempts[i]().then(parseYahoo).catch(function () { return tryAttempt(i + 1); });
-    }
-    return tryAttempt(0).catch(function (err) {
-      stockDirectBlocked = true;
-      throw err;
-    });
+    /* Yahoo 直連沒有 CORS 一定失敗，只經 allorigins 試一次，4 秒逾時 */
+    return fetchJson("https://api.allorigins.win/raw?url=" +
+      encodeURIComponent(yahooChartUrl("query2", symbol)), 4000).then(parseYahoo);
   }
-  /* 備援：FinMind 最近收盤（含漲跌 spread），有 CORS、免金鑰 */
+  /* 證交所公開 API：STOCK_DAY_ALL 全部上市股最近收盤＋MI_INDEX 加權指數 */
+  var twseCache = { at: 0, promise: null };
+  function rocDateToIso(roc) {
+    var m = String(roc || "").match(/^(\d{3})(\d{2})(\d{2})$/);
+    return m ? (+m[1] + 1911) + "-" + m[2] + "-" + m[3] : "";
+  }
+  function fetchTwseAll() {
+    if (twseCache.promise && Date.now() - twseCache.at < 50000) return twseCache.promise;
+    twseCache.at = Date.now();
+    twseCache.promise = Promise.all([
+      fetchJson("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", 10000),
+      fetchJson("https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX", 10000)
+    ]).then(function (res) {
+      var map = {};
+      (Array.isArray(res[0]) ? res[0] : []).forEach(function (r) {
+        var price = parseFloat(r.ClosingPrice), change = parseFloat(r.Change);
+        if (!r.Code || isNaN(price)) return;
+        if (isNaN(change)) change = 0;
+        var prev = price - change;
+        map[r.Code] = {
+          price: price, change: change, pct: prev > 0 ? (change / prev) * 100 : 0,
+          name: r.Name || "", time: null, fallbackDate: rocDateToIso(r.Date)
+        };
+      });
+      (Array.isArray(res[1]) ? res[1] : []).forEach(function (r) {
+        if (String(r["指數"] || "").indexOf("發行量加權") === -1) return;
+        var price = parseFloat(String(r["收盤指數"]).replace(/,/g, ""));
+        var pts = parseFloat(String(r["漲跌點數"]).replace(/,/g, ""));
+        var pct = parseFloat(r["漲跌百分比"]);
+        if (isNaN(price)) return;
+        var sign = r["漲跌"] === "-" ? -1 : 1;
+        map["^TWII"] = {
+          price: price, change: isNaN(pts) ? 0 : sign * pts,
+          pct: isNaN(pct) ? 0 : sign * pct,
+          name: "加權指數", time: null, fallbackDate: rocDateToIso(r["日期"])
+        };
+      });
+      if (!map["^TWII"] && !Object.keys(map).length) throw new Error("twse empty");
+      return map;
+    }).catch(function (err) { twseCache.promise = null; throw err; });
+    return twseCache.promise;
+  }
+  /* 備援：FinMind 最近收盤（含漲跌 spread），有 CORS、免金鑰（上櫃股靠這個） */
   function fetchFinMind(code) {
     var start = new Date(Date.now() - 14 * 86400000);
     var startStr = start.getFullYear() + "-" + ("0" + (start.getMonth() + 1)).slice(-2) +
@@ -2360,12 +2589,21 @@
     });
   }
   function fetchQuote(code) {
-    var symbols = code === "^TWII" ? ["^TWII"] : [code + ".TW", code + ".TWO"];
-    var chain = Promise.reject(new Error("start"));
-    symbols.forEach(function (symbol) {
-      chain = chain.catch(function () { return fetchYahooSymbol(symbol); });
-    });
-    return chain.catch(function () { return fetchFinMind(code); });
+    function fromTwse() {
+      return fetchTwseAll().then(function (map) {
+        if (map[code]) return map[code];
+        throw new Error("not in twse");
+      });
+    }
+    /* 盤中先試 Yahoo 即時價（快速逾時），失敗立刻改證交所最近收盤；
+       非盤中直接證交所，抓不到（上櫃）再 FinMind */
+    if (isMarketOpen()) {
+      var symbol = code === "^TWII" ? "^TWII" : code + ".TW";
+      return fetchYahooSymbol(symbol)
+        .catch(function () { return fromTwse(); })
+        .catch(function () { return fetchFinMind(code); });
+    }
+    return fromTwse().catch(function () { return fetchFinMind(code); });
   }
 
   function loadStocks() {
@@ -2394,10 +2632,10 @@
       if (anyOk && anyFallback && !latestTime) {
         var md = fallbackDate ? fallbackDate.slice(5).replace("-", "/") : "";
         stockUpdatedEl.textContent = "最近收盤" + (md ? "（" + md + "）" : "");
-        stockStatusEl.textContent = "即時來源目前無法取得，先顯示最近收盤價，稍後會自動再試。";
+        stockStatusEl.textContent = "顯示證交所最近收盤價；盤中會自動更新即時價。";
       } else if (anyOk) {
         stockUpdatedEl.textContent = "更新 " + hhmm;
-        if (stockStatusEl.textContent.indexOf("即時來源") === 0) stockStatusEl.textContent = "";
+        if (stockStatusEl.textContent.indexOf("顯示證交所") === 0) stockStatusEl.textContent = "";
       } else {
         stockUpdatedEl.textContent = "無法取得";
         stockStatusEl.textContent = "股市資料暫時無法取得，稍後會自動再試，也可以按右上更新鈕。";
@@ -2459,6 +2697,194 @@
   setInterval(function () { if (isMarketOpen()) loadStocks(); }, 60000);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && isMarketOpen()) loadStocks();
+  });
+
+  /* ---------------- NBA 湖人隊比分（ESPN 公開 API，有 CORS、免金鑰） ----------------
+     賽程表找最近一場／下一場；進行中再用 scoreboard 抓即時比分與節數。 */
+  var NBA_TEAM_ZH = {
+    ATL: "老鷹", BOS: "塞爾提克", BKN: "籃網", CHA: "黃蜂", CHI: "公牛",
+    CLE: "騎士", DAL: "獨行俠", DEN: "金塊", DET: "活塞", GS: "勇士",
+    HOU: "火箭", IND: "溜馬", LAC: "快艇", LAL: "湖人", MEM: "灰熊",
+    MIA: "熱火", MIL: "公鹿", MIN: "灰狼", NO: "鵜鶘", NY: "尼克",
+    OKC: "雷霆", ORL: "魔術", PHI: "76人", PHX: "太陽", POR: "拓荒者",
+    SAC: "國王", SA: "馬刺", TOR: "暴龍", UTAH: "爵士", WSH: "巫師"
+  };
+  var nbaBodyEl = document.getElementById("nbaBody");
+  var nbaUpdatedEl = document.getElementById("nbaUpdated");
+  var nbaRefreshBtn = document.getElementById("nbaRefreshBtn");
+  var nbaLoading = false;
+  function nbaTeamZh(abbr) { return NBA_TEAM_ZH[abbr] || abbr; }
+  function nbaFmtTaipei(iso) {
+    try {
+      var d = new Date(iso);
+      var parts = new Intl.DateTimeFormat("zh-TW", {
+        timeZone: "Asia/Taipei", month: "numeric", day: "numeric",
+        weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(d);
+      var map = {};
+      parts.forEach(function (pt) { map[pt.type] = pt.value; });
+      return map.month + "/" + map.day + "（" + String(map.weekday).replace("週", "") + "）" +
+        ("0" + (+map.hour % 24)).slice(-2) + ":" + map.minute;
+    } catch (e) { return ""; }
+  }
+  function nbaEtDateKey(iso) {
+    /* ESPN scoreboard 的 dates 用美東日期 */
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date(iso));
+      var map = {};
+      parts.forEach(function (pt) { map[pt.type] = pt.value; });
+      return map.year + map.month + map.day;
+    } catch (e) { return ""; }
+  }
+  function nbaParseEvent(e, statusFromEvent) {
+    var comp = e && e.competitions && e.competitions[0];
+    if (!comp || !comp.competitors || comp.competitors.length < 2) return null;
+    var st = (statusFromEvent ? e.status : comp.status) || {};
+    var type = st.type || {};
+    var teams = comp.competitors.map(function (c) {
+      var score = c.score && typeof c.score === "object" ? c.score.displayValue : c.score;
+      return {
+        abbr: c.team && c.team.abbreviation,
+        score: score === undefined || score === null || score === "" ? null : +score,
+        home: c.homeAway === "home",
+        winner: !!c.winner
+      };
+    });
+    var lal = teams.filter(function (t) { return t.abbr === "LAL"; })[0];
+    var opp = teams.filter(function (t) { return t.abbr !== "LAL"; })[0];
+    if (!lal || !opp) return null;
+    return {
+      date: e.date, state: type.state || "pre", detail: type.detail || "",
+      period: st.period || 0, clock: st.displayClock || "",
+      lal: lal, opp: opp
+    };
+  }
+  function nbaStatusText(g) {
+    if (g.state === "in") {
+      if (g.period > 4) return "延長賽・剩 " + g.clock;
+      return "第 " + g.period + " 節・剩 " + g.clock;
+    }
+    if (g.state === "post") return "已結束";
+    return "下一場";
+  }
+  function renderNba(main, lastGame, nextGame) {
+    nbaBodyEl.innerHTML = "";
+    var pillRow = document.createElement("div");
+    pillRow.className = "nba-status-row";
+    var pill = document.createElement("span");
+    pill.className = "nba-status-pill" + (main.state === "in" ? " live" : "");
+    pill.textContent = main.state === "in" ? "進行中・" + nbaStatusText(main)
+      : main.state === "post" ? "最近一場・已結束" : "下一場";
+    pillRow.appendChild(pill);
+    nbaBodyEl.appendChild(pillRow);
+
+    var row = document.createElement("div");
+    row.className = "nba-score-row";
+    function teamEl(t, isLal) {
+      var el = document.createElement("span");
+      el.className = "nba-team" + (isLal ? " lakers" : "");
+      var name = document.createElement("span");
+      name.className = "nba-team-name";
+      name.textContent = nbaTeamZh(t.abbr) + (t.home ? "（主）" : "（客）");
+      var abbr = document.createElement("span");
+      abbr.className = "nba-team-abbr";
+      abbr.textContent = t.abbr;
+      el.appendChild(name);
+      el.appendChild(abbr);
+      return el;
+    }
+    row.appendChild(teamEl(main.lal, true));
+    var score = document.createElement("span");
+    score.className = "nba-score";
+    if (main.lal.score !== null && main.opp.score !== null) {
+      var lalWin = main.lal.score > main.opp.score;
+      var oppWin = main.opp.score > main.lal.score;
+      score.innerHTML = '<span class="' + (lalWin ? "win" : "lose") + '">' + main.lal.score + "</span>" +
+        '<span class="nba-colon">:</span>' +
+        '<span class="' + (oppWin ? "win" : "lose") + '">' + main.opp.score + "</span>";
+    } else {
+      score.textContent = "vs";
+      score.style.fontSize = "20px";
+      score.style.color = "var(--ink-soft)";
+    }
+    row.appendChild(score);
+    row.appendChild(teamEl(main.opp, false));
+    nbaBodyEl.appendChild(row);
+
+    var sub = document.createElement("p");
+    sub.className = "nba-sub";
+    var lines = [];
+    if (main.state === "pre") {
+      lines.push("台灣時間 " + nbaFmtTaipei(main.date) + " 開打");
+    }
+    if (lastGame && lastGame !== main && lastGame.lal.score !== null) {
+      var won = lastGame.lal.score > lastGame.opp.score;
+      lines.push("上一場 " + nbaFmtTaipei(lastGame.date).split("（")[0] + " " +
+        (won ? "勝" : "敗") + nbaTeamZh(lastGame.opp.abbr) + " " +
+        lastGame.lal.score + ":" + lastGame.opp.score);
+    }
+    if (nextGame && nextGame !== main) {
+      lines.push("下一場 " + nbaFmtTaipei(nextGame.date) + " " +
+        (nextGame.lal.home ? "主場迎戰" : "客場挑戰") + nbaTeamZh(nextGame.opp.abbr));
+    }
+    sub.textContent = lines.join("・");
+    if (lines.length) nbaBodyEl.appendChild(sub);
+  }
+  function loadNba() {
+    if (nbaLoading) return;
+    nbaLoading = true;
+    nbaRefreshBtn.disabled = true;
+    fetchJson("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/schedule", 10000)
+      .then(function (data) {
+        var games = (data.events || []).map(function (e) { return nbaParseEvent(e, false); })
+          .filter(Boolean)
+          .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        if (!games.length) throw new Error("nba empty");
+        var live = games.filter(function (g) { return g.state === "in"; })[0] || null;
+        var posts = games.filter(function (g) { return g.state === "post"; });
+        var lastGame = posts.length ? posts[posts.length - 1] : null;
+        var nextGame = games.filter(function (g) { return g.state === "pre"; })[0] || null;
+        var main = live || lastGame || nextGame;
+        if (!main) throw new Error("nba no game");
+        /* 進行中（或賽程表還沒比分）時，用 scoreboard 補即時比分 */
+        if (live || (main.state === "post" && main.lal.score === null)) {
+          return fetchJson("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" +
+            nbaEtDateKey(main.date), 10000).then(function (sb) {
+            var found = (sb.events || []).map(function (e) { return nbaParseEvent(e, true); })
+              .filter(Boolean)[0];
+            if (found) {
+              if (live) { main = found; }
+              else { lastGame = found; main = found; }
+            }
+            return { main: main, lastGame: lastGame, nextGame: nextGame };
+          }).catch(function () {
+            return { main: main, lastGame: lastGame, nextGame: nextGame };
+          });
+        }
+        return { main: main, lastGame: lastGame, nextGame: nextGame };
+      })
+      .then(function (r) {
+        renderNba(r.main, r.lastGame, r.nextGame);
+        var now = new Date();
+        nbaUpdatedEl.textContent = "更新 " + ("0" + now.getHours()).slice(-2) + ":" +
+          ("0" + now.getMinutes()).slice(-2);
+      })
+      .catch(function () {
+        nbaBodyEl.innerHTML = '<p class="nba-pending">湖人比分暫時無法取得，稍後會自動再試，也可以按右上更新鈕。</p>';
+        nbaUpdatedEl.textContent = "無法取得";
+      })
+      .then(function () {
+        nbaLoading = false;
+        nbaRefreshBtn.disabled = false;
+      });
+  }
+  nbaRefreshBtn.addEventListener("click", loadNba);
+  loadNba();
+  setInterval(loadNba, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) loadNba();
   });
 
   /* ---------------- 跨電腦同步（GitHub 私人倉庫 pppchin3/homepage-data） ----------------

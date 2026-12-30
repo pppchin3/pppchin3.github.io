@@ -22,6 +22,11 @@
     --accent-soft: #e3eefb;
     --amber: #f2b33d;
     --danger: #d64545;
+    --holiday-bg: #fdf1f0;
+    --holiday-soft: #fbe3e1;
+    --holiday-ink: #c23a30;
+    --festival-soft: #fdf0d5;
+    --festival-ink: #96660d;
     --shadow: 0 1px 2px rgba(30, 60, 90, .05), 0 6px 18px rgba(30, 60, 90, .06);
     --shadow-hover: 0 2px 4px rgba(30, 60, 90, .07), 0 12px 26px rgba(30, 60, 90, .12);
     --radius: 16px;
@@ -38,6 +43,11 @@
       --accent: #5b9be6;
       --accent-ink: #0d1622;
       --accent-soft: #24394f;
+      --holiday-bg: #2e2429;
+      --holiday-soft: #452c30;
+      --holiday-ink: #ffaba2;
+      --festival-soft: #3d331e;
+      --festival-ink: #f2c96d;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
       --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.4);
     }
@@ -103,7 +113,7 @@
   .today-info .info-value strong { font-weight: 800; }
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
-  .today-info .word-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
+  .today-info .word-en, .today-info .travel-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
   .word-next {
     flex: 0 0 auto; align-self: center;
@@ -321,6 +331,23 @@
     white-space: pre-line; word-break: break-word; overflow: hidden;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
   }
+  .cal-day.has-tags .cal-day-event { -webkit-line-clamp: 2; }
+  /* 假日（紅字＋淡紅底）與節日（黃標籤） */
+  .cal-day.holiday { background: var(--holiday-bg); }
+  .cal-day.holiday.today { background: var(--accent-soft); }
+  .cal-day.holiday:not(.today) .cal-day-num { color: var(--danger); }
+  @media (prefers-color-scheme: dark) {
+    .cal-day.holiday:not(.today) .cal-day-num { color: #ff9d94; }
+  }
+  .cal-day-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .cal-day-tag {
+    font-size: 11px; font-weight: 700; line-height: 1.4;
+    padding: 1px 7px; border-radius: 999px; word-break: break-all;
+  }
+  .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
+  .cal-day-tag.fest { background: var(--festival-soft); color: var(--festival-ink); }
+  .cal-legend { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12.5px; color: var(--ink-soft); }
+  .cal-legend .cal-day-tag { font-size: 11.5px; }
   .cal-foot {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     margin-top: 11px; font-size: 13px; color: var(--ink-soft);
@@ -387,9 +414,14 @@
     .cal-month { font-size: 17.5px; }
     .cal-hint { display: none; }
     .cal-weekdays, .cal-grid { gap: 4px; }
-    .cal-day { min-height: 66px; padding: 5px 5px 6px; border-radius: 10px; gap: 2px; }
+    .cal-day { min-height: 74px; padding: 5px 5px 6px; border-radius: 10px; gap: 2px; }
     .cal-day-num { min-width: 22px; height: 22px; font-size: 13.5px; padding: 0 4px; }
     .cal-day-event { font-size: 10.5px; line-height: 1.35; -webkit-line-clamp: 2; }
+    .cal-day.has-tags .cal-day-event { -webkit-line-clamp: 1; }
+    .cal-day-tags { gap: 2px; }
+    .cal-day-tag { font-size: 9px; padding: 0 3px; line-height: 1.5; }
+    .cal-legend { font-size: 11.5px; }
+    .cal-legend .cal-day-tag { font-size: 10.5px; padding: 0 5px; }
     .notes-area { min-height: 92px; }
     .photo-controls .btn.small { padding: 0 10px; }
   }
@@ -418,9 +450,9 @@
         <span class="info-value" id="holidayValue"></span>
       </div>
       <div class="info-row">
-        <span class="info-label"><span class="dot" style="background:#10a37f"></span>笑話</span>
-        <span class="info-value" id="jokeValue"></span>
-        <button class="word-next" id="jokeNextBtn" type="button" aria-label="換下一則笑話" title="下一則笑話">
+        <span class="info-label"><span class="dot" style="background:#10a37f"></span>旅遊</span>
+        <span class="info-value" id="travelValue"></span>
+        <button class="word-next" id="travelNextBtn" type="button" aria-label="換下一句旅遊短句" title="下一句旅遊短句">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
         </button>
       </div>
@@ -449,6 +481,10 @@
           <span class="dot" style="background:#4285f4"></span>
           <h2 id="calTitle">行事曆</h2>
         </div>
+        <span class="cal-legend" aria-label="圖例：紅色標籤是放假日，黃色標籤是節日">
+          <span class="cal-day-tag off">放假</span>
+          <span class="cal-day-tag fest">節日</span>
+        </span>
       </div>
       <div class="cal-toolbar">
         <button class="cal-nav-btn" id="calPrevBtn" type="button" aria-label="上個月">‹</button>
@@ -755,7 +791,7 @@
   updateHeader();
   setInterval(updateHeader, 60000);
 
-  /* ---------------- 今日資訊：天氣／假期倒數／笑話／英文單字 ---------------- */
+  /* ---------------- 今日資訊：天氣／假期倒數／旅遊短句／英文單字 ---------------- */
   function dayNumber(d) {
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
@@ -806,45 +842,69 @@
     row.hidden = true;
   }
 
-  /* 每日笑話（依日期輪替，同一天固定；短句維持單行） */
-  var JOKES = [
-    "星期一的我，只想跟床續約", "鬧鐘一響，我就跟它絕交", "咖啡是我每天的開機密碼",
-    "沒喝咖啡，我只是待機狀態", "我不是懶，我在節能模式", "減肥從明天開始，說了三年",
-    "運動最累的，是決定要運動", "我跑步多半是為了追公車", "深夜的冰箱，特別有吸引力",
-    "肚子一餓，理智就自動下線", "點外送最難的，是選哪一家", "手機沒電，我也跟著沒電",
-    "網路一斷，世界突然安靜了", "密碼太複雜，連自己都防住", "忘記密碼，是我的日常技能",
-    "開會兩小時，結論是再開一次", "會議紀錄，寫得比會議還長", "最終版後面，永遠有修訂版",
-    "檔案叫最終版，通常都不是", "電腦當機，我的心也跟著當", "印表機專挑趕時間時罷工",
-    "影印機卡紙，總在最忙時候", "改作業時，紅筆比我還忙", "學生太安靜，我反而緊張",
-    "下課鐘一響，全班瞬間復活", "備課到深夜，夢裡還在上課", "放假第一天，先睡到自然醒",
-    "寒暑假倒數，是我的精神糧食", "開學前一晚，作息最難調整", "說好最後一題，結果又一題",
-    "講台站久了，腿比嘴還累", "午休的安靜，是最奢侈享受", "我不是大聲，是教室太大了",
-    "點名點到自己，還愣了一下", "教師節快樂，作業還是要改", "錢包變瘦了，我卻沒有變瘦",
-    "我的存款，正在練習隱形術", "發薪日快樂，快樂只有一天", "存錢很難，花錢只要一秒鐘",
-    "購物車滿了，錢包卻空空的", "看到特價，理智自動請假去", "天氣一熱，冷氣就是真愛了",
-    "下雨天出門，鞋子先投降了", "傘總是在下雨時找不到它", "太陽很大，我的耐心很小",
-    "冬天起床，需要莫大的勇氣", "夏天出門，五分鐘就融化了", "什麼水果最忙？芒果（忙果）",
-    "什麼茶最難喝？找碴茶", "什麼路最窄？冤家路窄", "什麼門關不上？球門",
-    "什麼書最香？食譜最有味道", "什麼花最沒力？茉莉花", "什麼鞋最會拖？拖鞋",
-    "什麼球最圓？當然是地球", "什麼字最甜？蜜這個字", "什麼鐘最吵？鬧鐘最會鬧",
-    "時鐘為什麼忙？它分秒必爭", "電梯為什麼開心？它天天上升", "樓梯為什麼累？它天天爬高",
-    "我把煩惱存起來，利息越來越高", "出門檢查三遍，還是忘了東西", "鑰匙總在包包最深處躲貓貓",
-    "找東西時，它偏偏不出現", "不找的時候，它自己跑出來", "眼鏡在頭上，我還到處找",
-    "手機在手上，我還問它在哪", "記憶力不好，忘性倒是很好", "剛想到的事，轉身就忘記了",
-    "話到嘴邊，名字先跑掉了", "早睡的計畫，總被手機打敗", "說好滑五分鐘，結果一小時",
-    "追劇一時爽，隔天起不來床", "熬夜的快樂，早上要還債的", "週末很短，星期一卻很長",
-    "放假的時間，總是過得特別快", "等下班時，時鐘走得最慢"
+  /* 每日旅遊常用短句：英文＋中文意思（依日期輪替，同一天固定；短句維持單行） */
+  var TRAVEL_PHRASES = [
+    /* 機場 */
+    ["Where is the restroom?", "洗手間在哪？"], ["Where is my gate?", "登機門在哪？"],
+    ["Is this seat taken?", "這座位有人嗎？"], ["Window seat, please.", "我要靠窗座位。"],
+    ["Aisle seat, please.", "我要靠走道座位。"], ["One carry-on only.", "我只有手提行李。"],
+    ["Where is baggage claim?", "行李提領在哪？"], ["My luggage is missing.", "我的行李不見了。"],
+    ["When do we board?", "何時開始登機？"], ["Is the flight delayed?", "班機延誤了嗎？"],
+    ["I have a connecting flight.", "我要轉機。"], ["Where is immigration?", "入境審查在哪？"],
+    /* 飯店 */
+    ["I have a reservation.", "我有訂房。"], ["Check-in, please.", "我要辦理入住。"],
+    ["What time is checkout?", "退房時間幾點？"], ["Is breakfast included?", "有含早餐嗎？"],
+    ["Wi-Fi password, please?", "請給 Wi-Fi 密碼。"], ["The AC isn't working.", "冷氣壞了。"],
+    ["May I have more towels?", "可以多給毛巾嗎？"], ["Please clean my room.", "請打掃我的房間。"],
+    ["Can I store my luggage?", "可以寄放行李嗎？"], ["Is there a safe?", "有保險箱嗎？"],
+    ["Wake me at seven, please.", "請七點叫我。"], ["I need a late checkout.", "我想延後退房。"],
+    /* 餐廳 */
+    ["A table for two, please.", "兩位，謝謝。"], ["May I see the menu?", "可以看菜單嗎？"],
+    ["What do you recommend?", "你推薦什麼？"], ["I'll have this one.", "我要這個。"],
+    ["Not spicy, please.", "不要辣，謝謝。"], ["No peanuts, please.", "不要花生。"],
+    ["I'm vegetarian.", "我吃素。"], ["Water, please.", "請給我水。"],
+    ["The check, please.", "請結帳。"], ["Can I pay by card?", "可以刷卡嗎？"],
+    ["Is service included?", "有含服務費嗎？"], ["It was delicious.", "很好吃。"],
+    /* 問路 */
+    ["How do I get there?", "要怎麼去那裡？"], ["Is it far from here?", "離這裡遠嗎？"],
+    ["Can I walk there?", "可以走路到嗎？"], ["Where is the station?", "車站在哪？"],
+    ["Turn left or right?", "左轉還是右轉？"], ["Is this the right way?", "這條路對嗎？"],
+    ["I'm lost.", "我迷路了。"], ["Show me on the map, please.", "請指給我看。"],
+    ["How long does it take?", "要多久？"], ["What's nearby?", "附近有什麼？"],
+    ["Where is the entrance?", "入口在哪？"], ["Where is the exit?", "出口在哪？"],
+    /* 購物 */
+    ["How much is this?", "這個多少錢？"], ["Can I try this on?", "可以試穿嗎？"],
+    ["Do you have a smaller size?", "有小一號嗎？"], ["Do you have a larger size?", "有大一號嗎？"],
+    ["I'm just looking.", "我只是看看。"], ["Is there a discount?", "有折扣嗎？"],
+    ["Tax-free, please.", "我要退稅。"], ["A bag, please.", "請給我袋子。"],
+    ["Can I return this?", "可以退貨嗎？"], ["Do you accept cash?", "收現金嗎？"],
+    ["This is too expensive.", "這太貴了。"], ["I'll take it.", "我買這個。"],
+    /* 交通與一般 */
+    ["Where is the bus stop?", "公車站在哪？"], ["One ticket, please.", "一張票，謝謝。"],
+    ["Does this go downtown?", "這班到市中心嗎？"], ["Please stop here.", "請在這裡停。"],
+    ["To the airport, please.", "請載我去機場。"], ["How much is the fare?", "車資多少？"],
+    ["Excuse me.", "不好意思。"], ["Could you help me?", "可以幫我嗎？"],
+    ["Please speak slowly.", "請說慢一點。"], ["I don't understand.", "我聽不懂。"],
+    ["Can you repeat that?", "可以再說一次嗎？"], ["Thank you so much.", "非常謝謝你。"],
+    ["I need a doctor.", "我需要醫生。"], ["Call an ambulance, please.", "請叫救護車。"],
+    ["Where is the pharmacy?", "藥局在哪？"], ["Please take our photo.", "請幫我們拍照。"]
   ];
-  var jokeOffset = 0;
-  function renderJoke() {
-    var el = document.getElementById("jokeValue");
-    var idx = (((dayNumber(new Date()) + jokeOffset) % JOKES.length) + JOKES.length) % JOKES.length;
-    el.textContent = JOKES[idx];
-    el.title = JOKES[idx];
+  var travelOffset = 0;
+  function renderTravelPhrase() {
+    var el = document.getElementById("travelValue");
+    var idx = (((dayNumber(new Date()) + travelOffset) % TRAVEL_PHRASES.length) + TRAVEL_PHRASES.length) % TRAVEL_PHRASES.length;
+    var phrase = TRAVEL_PHRASES[idx];
+    el.innerHTML = "";
+    var en = document.createElement("span");
+    en.className = "travel-en";
+    en.textContent = phrase[0];
+    el.appendChild(en);
+    el.appendChild(document.createTextNode(" " + phrase[1]));
+    el.title = phrase[0] + " " + phrase[1];
   }
-  document.getElementById("jokeNextBtn").addEventListener("click", function () {
-    jokeOffset += 1;
-    renderJoke();
+  document.getElementById("travelNextBtn").addEventListener("click", function () {
+    travelOffset += 1;
+    renderTravelPhrase();
   });
 
   /* 每日英文單字：進階／學術常用字（依日期輪替，同一天固定） */
@@ -1074,7 +1134,7 @@
 
   function renderTodayInfo() {
     renderHoliday();
-    renderJoke();
+    renderTravelPhrase();
     renderDailyWord();
   }
   renderTodayInfo();
@@ -1272,6 +1332,110 @@
     } catch (e) { return false; }
   }
 
+  /* 台灣假日與節日（2026–2027，依人事行政總處辦公日曆表核對）
+     每筆 [名稱, 是否放假]：放假日紅字＋紅標籤，連假每一天都標；節日黃標籤。 */
+  var CAL_MARKS = {
+    /* ---- 2026 ---- */
+    "2026-01-01": [["元旦", 1]],
+    "2026-02-14": [["春節連假", 1], ["情人節", 0]],
+    "2026-02-15": [["小年夜", 1]],
+    "2026-02-16": [["除夕", 1]],
+    "2026-02-17": [["春節初一", 1]],
+    "2026-02-18": [["初二", 1]],
+    "2026-02-19": [["初三", 1]],
+    "2026-02-20": [["春節補假", 1]],
+    "2026-02-21": [["春節連假", 1]],
+    "2026-02-22": [["春節連假", 1]],
+    "2026-02-27": [["228補假", 1]],
+    "2026-02-28": [["和平紀念日", 1]],
+    "2026-03-01": [["228連假", 1]],
+    "2026-03-03": [["元宵節", 0]],
+    "2026-04-03": [["兒童補假", 1]],
+    "2026-04-04": [["兒童節", 1]],
+    "2026-04-05": [["清明節", 1]],
+    "2026-04-06": [["清明補假", 1]],
+    "2026-05-01": [["勞動節", 1]],
+    "2026-05-02": [["勞動連假", 1]],
+    "2026-05-03": [["勞動連假", 1]],
+    "2026-05-10": [["母親節", 0]],
+    "2026-06-19": [["端午節", 1]],
+    "2026-06-20": [["端午連假", 1]],
+    "2026-06-21": [["端午連假", 1]],
+    "2026-08-08": [["父親節", 0]],
+    "2026-08-19": [["七夕", 0]],
+    "2026-08-27": [["中元節", 0]],
+    "2026-09-25": [["中秋節", 1]],
+    "2026-09-26": [["中秋連假", 1]],
+    "2026-09-27": [["中秋連假", 1]],
+    "2026-09-28": [["教師節", 1]],
+    "2026-10-09": [["國慶補假", 1]],
+    "2026-10-10": [["國慶日", 1]],
+    "2026-10-11": [["國慶連假", 1]],
+    "2026-10-18": [["重陽節", 0]],
+    "2026-10-24": [["光復連假", 1]],
+    "2026-10-25": [["光復節", 1]],
+    "2026-10-26": [["光復補假", 1]],
+    "2026-10-31": [["萬聖節", 0]],
+    "2026-12-22": [["冬至", 0]],
+    "2026-12-24": [["平安夜", 0]],
+    "2026-12-25": [["行憲紀念日", 1], ["聖誕節", 0]],
+    "2026-12-26": [["行憲連假", 1]],
+    "2026-12-27": [["行憲連假", 1]],
+    "2026-12-31": [["跨年", 0]],
+    /* ---- 2027 ---- */
+    "2027-01-01": [["元旦", 1]],
+    "2027-01-02": [["元旦連假", 1]],
+    "2027-01-03": [["元旦連假", 1]],
+    "2027-02-04": [["小年夜", 1]],
+    "2027-02-05": [["除夕", 1]],
+    "2027-02-06": [["春節初一", 1]],
+    "2027-02-07": [["初二", 1]],
+    "2027-02-08": [["初三", 1]],
+    "2027-02-09": [["春節補假", 1]],
+    "2027-02-10": [["春節補假", 1]],
+    "2027-02-14": [["情人節", 0]],
+    "2027-02-20": [["元宵節", 0]],
+    "2027-02-27": [["228連假", 1]],
+    "2027-02-28": [["和平紀念日", 1]],
+    "2027-03-01": [["228補假", 1]],
+    "2027-04-03": [["清明連假", 1]],
+    "2027-04-04": [["兒童節", 1]],
+    "2027-04-05": [["清明節", 1]],
+    "2027-04-06": [["兒童補假", 1]],
+    "2027-04-30": [["勞動補假", 1]],
+    "2027-05-01": [["勞動節", 1]],
+    "2027-05-02": [["勞動連假", 1]],
+    "2027-05-09": [["母親節", 0]],
+    "2027-06-09": [["端午節", 1]],
+    "2027-08-08": [["父親節", 0], ["七夕", 0]],
+    "2027-08-16": [["中元節", 0]],
+    "2027-09-15": [["中秋節", 1]],
+    "2027-09-28": [["教師節", 1]],
+    "2027-10-08": [["重陽節", 0]],
+    "2027-10-09": [["國慶連假", 1]],
+    "2027-10-10": [["國慶日", 1]],
+    "2027-10-11": [["國慶補假", 1]],
+    "2027-10-23": [["光復連假", 1]],
+    "2027-10-24": [["光復連假", 1]],
+    "2027-10-25": [["光復節", 1]],
+    "2027-10-31": [["萬聖節", 0]],
+    "2027-12-22": [["冬至", 0]],
+    "2027-12-24": [["行憲補假", 1], ["平安夜", 0]],
+    "2027-12-25": [["行憲紀念日", 1], ["聖誕節", 0]],
+    "2027-12-26": [["行憲連假", 1]],
+    "2027-12-31": [["元旦補假", 1], ["跨年", 0]],
+    "2028-01-01": [["元旦", 1]],
+    "2028-01-02": [["元旦連假", 1]]
+  };
+  function calMarks(key) { return CAL_MARKS[key] || []; }
+  function calMarksText(key) {
+    var marks = calMarks(key);
+    if (!marks.length) return "";
+    var names = marks.map(function (mk) { return mk[0]; }).join("、");
+    var anyOff = marks.some(function (mk) { return mk[1]; });
+    return names + (anyOff ? "（放假）" : "");
+  }
+
   function renderCalendar() {
     calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
     calGrid.innerHTML = "";
@@ -1286,21 +1450,36 @@
       var y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
       var key = calDateKey(y, m, d);
       var entry = calLoadEntry(key);
+      var marks = calMarks(key);
       var cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cal-day";
       if (m !== calViewMonth) cell.classList.add("other-month");
       if (date.getDay() === 0 || date.getDay() === 6) cell.classList.add("weekend");
+      if (marks.length) cell.classList.add("has-tags");
+      if (marks.some(function (mk) { return mk[1]; })) cell.classList.add("holiday");
       if (key === todayKey) cell.classList.add("today");
       if (key === calSelectedKey) cell.classList.add("selected");
       cell.setAttribute("aria-label",
         y + " 年 " + (m + 1) + " 月 " + d + " 日" + weekdays[date.getDay()] +
         (key === todayKey ? "（今天）" : "") +
+        (marks.length ? "，" + calMarksText(key) : "") +
         (entry ? "，行程：" + entry.replace(/\s+/g, " ") : "，點選輸入行程"));
       var num = document.createElement("span");
       num.className = "cal-day-num";
       num.textContent = d;
       cell.appendChild(num);
+      if (marks.length) {
+        var tags = document.createElement("span");
+        tags.className = "cal-day-tags";
+        marks.forEach(function (mk) {
+          var tag = document.createElement("span");
+          tag.className = "cal-day-tag " + (mk[1] ? "off" : "fest");
+          tag.textContent = mk[0];
+          tags.appendChild(tag);
+        });
+        cell.appendChild(tags);
+      }
       if (entry) {
         var ev = document.createElement("span");
         ev.className = "cal-day-event";
@@ -1318,8 +1497,10 @@
     editingKey = key;
     calSelectedKey = key;
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    var marksText = calMarksText(key);
     document.getElementById("dayEditTitle").textContent =
-      date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日・" + weekdays[date.getDay()];
+      date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日・" + weekdays[date.getDay()] +
+      (marksText ? "・" + marksText : "");
     dayEditArea.value = calLoadEntry(key);
     dayEditClearBtn.hidden = !dayEditArea.value;
     renderCalendar();

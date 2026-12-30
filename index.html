@@ -931,52 +931,50 @@
     row.hidden = true;
   }
 
-  /* 每日旅遊常用短句：英文＋中文意思（依日期輪替，同一天固定；短句維持單行） */
+  /* 每日旅遊常用短句：機場／點餐／咖啡／入住／問路交通／購物退稅（依日期輪替；短句維持單行） */
   var TRAVEL_PHRASES = [
-    /* 機場 */
-    ["Where is the restroom?", "洗手間在哪？"], ["Where is my gate?", "登機門在哪？"],
-    ["Is this seat taken?", "這座位有人嗎？"], ["Window seat, please.", "我要靠窗座位。"],
-    ["Aisle seat, please.", "我要靠走道座位。"], ["One carry-on only.", "我只有手提行李。"],
-    ["Where is baggage claim?", "行李提領在哪？"], ["My luggage is missing.", "我的行李不見了。"],
-    ["When do we board?", "何時開始登機？"], ["Is the flight delayed?", "班機延誤了嗎？"],
-    ["I have a connecting flight.", "我要轉機。"], ["Where is immigration?", "入境審查在哪？"],
-    /* 飯店 */
-    ["I have a reservation.", "我有訂房。"], ["Check-in, please.", "我要辦理入住。"],
-    ["What time is checkout?", "退房時間幾點？"], ["Is breakfast included?", "有含早餐嗎？"],
-    ["Wi-Fi password, please?", "請給 Wi-Fi 密碼。"], ["The AC isn't working.", "冷氣壞了。"],
-    ["May I have more towels?", "可以多給毛巾嗎？"], ["Please clean my room.", "請打掃我的房間。"],
-    ["Can I store my luggage?", "可以寄放行李嗎？"], ["Is there a safe?", "有保險箱嗎？"],
-    ["Wake me at seven, please.", "請七點叫我。"], ["I need a late checkout.", "我想延後退房。"],
-    /* 餐廳 */
+    /* 機場：報到、安檢、登機門、行李 */
+    ["Where can I check in?", "報到櫃檯在哪？"], ["I'd like a window seat.", "我要靠窗座位。"],
+    ["An aisle seat, please.", "我要靠走道座位。"], ["How many bags can I check?", "可托運幾件行李？"],
+    ["Is my bag overweight?", "我的行李超重嗎？"], ["Where is security?", "安檢在哪？"],
+    ["Do I need to remove my shoes?", "需要脫鞋嗎？"], ["Where is my gate?", "我的登機門在哪？"],
+    ["When does boarding start?", "何時開始登機？"], ["Is the flight on time?", "班機準時嗎？"],
+    ["Where is baggage claim?", "行李提領在哪？"], ["My luggage hasn't arrived.", "我的行李還沒到。"],
+    /* 點餐：菜單、推薦、口味、打包、結帳 */
     ["A table for two, please.", "兩位，謝謝。"], ["May I see the menu?", "可以看菜單嗎？"],
-    ["What do you recommend?", "你推薦什麼？"], ["I'll have this one.", "我要這個。"],
-    ["Not spicy, please.", "不要辣，謝謝。"], ["No peanuts, please.", "不要花生。"],
-    ["I'm vegetarian.", "我吃素。"], ["Water, please.", "請給我水。"],
+    ["What do you recommend?", "你推薦什麼？"], ["What's today's special?", "今日特餐是什麼？"],
+    ["I'll have this one.", "我要這個。"], ["Not spicy, please.", "不要辣，謝謝。"],
+    ["Less salt, please.", "少鹽，謝謝。"], ["No peanuts, please.", "不要花生。"],
+    ["Water, please.", "請給我水。"], ["Please pack this to go.", "請幫我打包。"],
     ["The check, please.", "請結帳。"], ["Can I pay by card?", "可以刷卡嗎？"],
-    ["Is service included?", "有含服務費嗎？"], ["It was delicious.", "很好吃。"],
-    /* 問路 */
-    ["How do I get there?", "要怎麼去那裡？"], ["Is it far from here?", "離這裡遠嗎？"],
-    ["Can I walk there?", "可以走路到嗎？"], ["Where is the station?", "車站在哪？"],
-    ["Turn left or right?", "左轉還是右轉？"], ["Is this the right way?", "這條路對嗎？"],
-    ["I'm lost.", "我迷路了。"], ["Show me on the map, please.", "請指給我看。"],
-    ["How long does it take?", "要多久？"], ["What's nearby?", "附近有什麼？"],
-    ["Where is the entrance?", "入口在哪？"], ["Where is the exit?", "出口在哪？"],
-    /* 購物 */
+    /* 咖啡：冰美式、少冰、無糖、外帶 */
+    ["An iced Americano, please.", "一杯冰美式。"], ["A hot latte, please.", "一杯熱拿鐵。"],
+    ["Less ice, please.", "少冰，謝謝。"], ["No ice, please.", "去冰，謝謝。"],
+    ["No sugar, please.", "無糖，謝謝。"], ["Half sugar, please.", "半糖，謝謝。"],
+    ["Oat milk, please.", "換燕麥奶。"], ["Extra shot, please.", "加一份濃縮。"],
+    ["Small size, please.", "小杯就好。"], ["To go, please.", "外帶，謝謝。"],
+    ["For here, please.", "內用，謝謝。"], ["Do you have decaf?", "有低咖啡因嗎？"],
+    /* 入住：訂房、提早入住、延遲退房、寄放行李、Wi-Fi */
+    ["I have a reservation.", "我有訂房。"], ["Check-in, please.", "我要辦理入住。"],
+    ["Can I check in early?", "可以提早入住嗎？"], ["What time is checkout?", "退房時間幾點？"],
+    ["Can I check out late?", "可以延遲退房嗎？"], ["Can I store my luggage?", "可以寄放行李嗎？"],
+    ["Is breakfast included?", "有含早餐嗎？"], ["What's the Wi-Fi password?", "Wi-Fi 密碼是什麼？"],
+    ["May I have an extra towel?", "可以多一條毛巾嗎？"], ["The AC isn't working.", "冷氣壞了。"],
+    ["Could you call a taxi?", "可以幫我叫車嗎？"], ["I lost my key card.", "我的房卡不見了。"],
+    /* 問路交通 */
+    ["How do I get there?", "要怎麼去那裡？"], ["Where is the nearest station?", "最近的車站在哪？"],
+    ["Can I walk there?", "走路到得了嗎？"], ["Which bus goes downtown?", "哪班公車到市中心？"],
+    ["One ticket, please.", "一張票，謝謝。"], ["Where do I transfer?", "在哪裡轉車？"],
+    ["Please stop here.", "請在這裡停。"], ["To the airport, please.", "請載我去機場。"],
+    ["How much is the fare?", "車資多少？"], ["Is this the right platform?", "這是對的月台嗎？"],
+    ["I'm lost.", "我迷路了。"], ["Show me on the map, please.", "請在地圖上指給我。"],
+    /* 購物退稅 */
     ["How much is this?", "這個多少錢？"], ["Can I try this on?", "可以試穿嗎？"],
-    ["Do you have a smaller size?", "有小一號嗎？"], ["Do you have a larger size?", "有大一號嗎？"],
-    ["I'm just looking.", "我只是看看。"], ["Is there a discount?", "有折扣嗎？"],
-    ["Tax-free, please.", "我要退稅。"], ["A bag, please.", "請給我袋子。"],
-    ["Can I return this?", "可以退貨嗎？"], ["Do you accept cash?", "收現金嗎？"],
-    ["This is too expensive.", "這太貴了。"], ["I'll take it.", "我買這個。"],
-    /* 交通與一般 */
-    ["Where is the bus stop?", "公車站在哪？"], ["One ticket, please.", "一張票，謝謝。"],
-    ["Does this go downtown?", "這班到市中心嗎？"], ["Please stop here.", "請在這裡停。"],
-    ["To the airport, please.", "請載我去機場。"], ["How much is the fare?", "車資多少？"],
-    ["Excuse me.", "不好意思。"], ["Could you help me?", "可以幫我嗎？"],
-    ["Please speak slowly.", "請說慢一點。"], ["I don't understand.", "我聽不懂。"],
-    ["Can you repeat that?", "可以再說一次嗎？"], ["Thank you so much.", "非常謝謝你。"],
-    ["I need a doctor.", "我需要醫生。"], ["Call an ambulance, please.", "請叫救護車。"],
-    ["Where is the pharmacy?", "藥局在哪？"], ["Please take our photo.", "請幫我們拍照。"]
+    ["Do you have a smaller size?", "有小一號嗎？"], ["Do you have another color?", "有其他顏色嗎？"],
+    ["I'm just looking.", "我只是看看。"], ["Is this on sale?", "這個有特價嗎？"],
+    ["Can I get tax-free?", "可以退稅嗎？"], ["Where is the tax refund desk?", "退稅櫃檯在哪？"],
+    ["I need the receipt, please.", "請給我收據。"], ["A bag, please.", "請給我袋子。"],
+    ["Can I return this?", "可以退貨嗎？"], ["I'll take it.", "我買這個。"]
   ];
   var travelOffset = 0;
   function renderTravelPhrase() {

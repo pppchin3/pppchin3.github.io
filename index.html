@@ -594,7 +594,7 @@
     <ol class="sync-steps">
       <li>到 GitHub 建立 <strong>fine-grained token</strong>，Repository access 只選 <strong>pppchin3/homepage-data</strong>。</li>
       <li>Permissions 裡的 <strong>Contents</strong> 設為 <strong>Read and write</strong>。</li>
-      <li>把 token 貼在下面，按「儲存並同步」。每台電腦各貼一次就好。</li>
+      <li>把 token（以 <strong>github_pat_</strong> 開頭的那一整串）貼在下面，按「儲存並同步」。每台電腦各貼一次就好。</li>
     </ol>
     <input class="sync-token-input" id="syncTokenInput" type="password" autocomplete="off" spellcheck="false"
       placeholder="貼上 GitHub token" aria-label="GitHub token" />
@@ -1436,8 +1436,16 @@
   var syncInFlight = false;
   var syncQueued = false;
 
+  /* 貼上時可能夾帶換行、空白或前後多餘文字：只取出 token 本身。
+     讀取已儲存的 token 時也清一次，之前貼壞的不用重貼就能修正。 */
+  function cleanToken(raw) {
+    var text = String(raw || "");
+    var match = text.match(/github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+/);
+    if (match) return match[0];
+    return text.replace(/[\s\u200B-\u200D\uFEFF'"]/g, "");
+  }
   function syncToken() {
-    try { return window.localStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch (e) { return ""; }
+    try { return cleanToken(window.localStorage.getItem(SYNC_TOKEN_KEY) || ""); } catch (e) { return ""; }
   }
   function syncLastKnown() {
     try {
@@ -1531,13 +1539,16 @@
     return new TextDecoder("utf-8").decode(bytes);
   }
   function ghRequest(method, body) {
+    var headers = {
+      "Authorization": "Bearer " + syncToken(),
+      "Accept": "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (body) headers["Content-Type"] = "application/json";
     return fetch(SYNC_API_URL, {
       method: method,
-      headers: {
-        "Authorization": "Bearer " + syncToken(),
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
+      headers: headers,
+      cache: "no-store",
       body: body ? JSON.stringify(body) : undefined
     }).then(function (res) {
       return res.text().then(function (text) {
@@ -1558,11 +1569,19 @@
         .then(function () { return ghRequest(method, body); });
     });
   }
+  function ghError(stage, res) {
+    return { status: res.status, stage: stage, message: (res.json && res.json.message) || "" };
+  }
   function getCloud() {
     return ghRequestRetry("GET").then(function (res) {
-      if (res.status === 404) return null; /* data.json 還不存在 */
-      if (res.status !== 200 || !res.json) throw { status: res.status };
-      var data = JSON.parse(decodeBase64Utf8(res.json.content || ""));
+      if (res.status === 404) return null; /* data.json 還不存在，之後用 PUT 建立（不帶 sha） */
+      if (res.status !== 200 || !res.json) throw ghError("讀取", res);
+      var data;
+      try {
+        data = JSON.parse(decodeBase64Utf8(res.json.content || ""));
+      } catch (e) {
+        throw { status: res.status, stage: "讀取", message: "data.json 內容無法解析" };
+      }
       return { sha: res.json.sha, data: normalizeData(data), updatedAt: data.updatedAt || null };
     });
   }
@@ -1581,16 +1600,27 @@
     };
     if (sha) body.sha = sha;
     return ghRequestRetry("PUT", body).then(function (res) {
-      if (res.status !== 200 && res.status !== 201) throw { status: res.status };
+      if (res.status !== 200 && res.status !== 201) throw ghError("寫入", res);
       syncRemember(updatedAt);
       return updatedAt;
     });
   }
   function syncFailed(err) {
-    if (err && (err.status === 401 || err.status === 403)) {
-      setSyncStatus("同步失敗：token 可能已失效或權限不足，請到「同步設定」檢查。");
+    var status = err && err.status;
+    /* 顯示實際 HTTP 狀態碼與 GitHub 回傳原因，方便判斷是哪一種問題：
+       401 = token 本身不正確／不完整；403 = 權限不足；404（寫入時）= token 沒選到這個倉庫 */
+    var detail = status
+      ? "（" + (err.stage || "同步") + " " + status + (err.message ? "：" + err.message : "") + "）"
+      : "（網路連線失敗）";
+    if (status === 401) {
+      setSyncStatus("同步失敗" + detail + "：token 不正確或複製不完整（目前儲存的 token 共 " +
+        syncToken().length + " 字），請重新複製整串 token 再貼一次。");
+    } else if (status === 403) {
+      setSyncStatus("同步失敗" + detail + "：token 權限不足，請確認 token 有選 pppchin3/homepage-data 倉庫，且 Contents 是 Read and write。");
+    } else if (status === 404) {
+      setSyncStatus("同步失敗" + detail + "：token 可能沒有選到 pppchin3/homepage-data 倉庫，請到「同步設定」檢查。");
     } else {
-      setSyncStatus("同步失敗（本機已存好，稍後會自動再試）");
+      setSyncStatus("同步失敗" + detail + "（本機已存好，稍後會自動再試）");
       clearTimeout(syncRetryTimer);
       syncRetryTimer = setTimeout(function () { uploadSync(); }, 30000);
     }
@@ -1710,7 +1740,13 @@
     if (e.key === "Escape" && syncOverlay.classList.contains("open")) closeSyncSettings();
   });
   document.getElementById("syncSaveBtn").addEventListener("click", function () {
-    var value = syncTokenInput.value.trim();
+    var value = cleanToken(syncTokenInput.value);
+    if (value && !/^(github_pat_|gh[pousr]_)/.test(value)) {
+      syncModalStatusEl.textContent = "這串看起來不像 GitHub token（應以 github_pat_ 開頭），請確認複製的是 token 本身，再貼一次。";
+      syncTokenInput.focus();
+      syncTokenInput.select();
+      return;
+    }
     if (value) {
       try {
         window.localStorage.setItem(SYNC_TOKEN_KEY, value);

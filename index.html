@@ -22,6 +22,8 @@
     --accent-soft: #e3eefb;
     --amber: #f2b33d;
     --danger: #d64545;
+    --up: #d64545;
+    --down: #0a8a5f;
     --holiday-bg: #fdf1f0;
     --holiday-soft: #fbe3e1;
     --holiday-ink: #c23a30;
@@ -43,6 +45,8 @@
       --accent: #5b9be6;
       --accent-ink: #0d1622;
       --accent-soft: #24394f;
+      --up: #ff9d94;
+      --down: #3ecf8e;
       --holiday-bg: #2e2429;
       --holiday-soft: #452c30;
       --holiday-ink: #ffaba2;
@@ -95,11 +99,12 @@
     /* 寬度貼合最長一列（天氣列約 300px + 標籤 + 內距），不留多餘空白 */
     flex: 0 1 auto; width: fit-content; max-width: 470px; min-width: 0;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 16px 20px 14px; box-shadow: var(--shadow);
+    padding: 10px 20px; box-shadow: var(--shadow);
   }
   .today-info .info-row {
-    display: flex; align-items: baseline; gap: 12px;
-    padding: 7px 0;
+    /* 四列等高：固定列高＋置中，分隔線間距一致（有按鈕的列也不會比較高） */
+    display: flex; align-items: center; gap: 12px;
+    min-height: 44px; padding: 0;
   }
   .today-info .info-row:not([hidden]) ~ .info-row:not([hidden]) { border-top: 1px dashed var(--line); }
   .today-info .info-label {
@@ -261,11 +266,11 @@
   }
   @media (prefers-color-scheme: dark) { .page-hint { color: #c9dcf2; } }
 
-  /* ---------- 首頁面板：行事曆／照片／記事 ---------- */
+  /* ---------- 首頁面板：行事曆／照片／股市 ---------- */
   .home-panels {
     display: grid; gap: 16px; margin-top: 18px; align-items: stretch;
     grid-template-columns: 1fr 1.35fr;
-    grid-template-areas: "cal cal" "photo notes";
+    grid-template-areas: "cal cal" "photo stock";
   }
   .panel {
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
@@ -273,8 +278,8 @@
   }
   .panel-cal { grid-area: cal; }
   .panel-photo { grid-area: photo; padding: 14px 18px; }
-  .panel-notes { grid-area: notes; display: flex; flex-direction: column; padding: 14px 18px; }
-  .panel-photo .panel-head, .panel-notes .panel-head { margin-bottom: 10px; }
+  .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 14px 18px; }
+  .panel-photo .panel-head, .panel-stock .panel-head { margin-bottom: 10px; }
   .cal-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
@@ -373,31 +378,89 @@
   }
   #photoDefault { width: 56%; max-width: 232px; }
   #photoDefault svg { display: block; width: 100%; height: auto; }
+  .photo-frame.has-photo { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .photo-frame.has-photo.dragging { cursor: grabbing; }
   #photoImg {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    /* 滿版：橫直照片都填滿框框不留白，稍微偏上保留臉部 */
+    /* 滿版：橫直照片都填滿框框不留白；位置與縮放可拖曳調整（每張各自記住） */
     object-fit: cover; object-position: center 30%;
+    transform-origin: center;
     opacity: 1; transition: opacity .55s ease;
+    -webkit-user-drag: none;
   }
   #photoImg.fading { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { #photoImg { transition: none; } }
   .photo-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .photo-controls .btn.small { flex: 1 1 auto; min-height: 38px; }
   .photo-controls .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
-
-  .notes-area {
-    display: block; width: 100%; flex: 1; min-height: 100px; resize: vertical;
-    padding: 12px 15px; font-size: 16px; line-height: 1.65;
-    border: 1px solid var(--line); border-radius: 13px; background: var(--bg); outline: none;
+  .photo-adjust { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .photo-adjust label { font-size: 14px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .photo-adjust input[type="range"] {
+    flex: 1; min-width: 0; min-height: 38px; margin: 0;
+    accent-color: var(--accent); cursor: pointer;
   }
-  .notes-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .notes-area::placeholder { color: var(--ink-soft); }
+  .photo-adjust input[type="range"]:disabled { opacity: .4; cursor: default; }
+  .photo-adjust .btn.small { min-height: 38px; white-space: nowrap; }
+  .photo-adjust .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+
+  /* ---------- 股市面板（紅漲綠跌） ---------- */
+  .stock-updated { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+  .stock-refresh-btn {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .stock-refresh-btn svg { width: 16px; height: 16px; }
+  .stock-refresh-btn:hover { border-color: var(--accent); }
+  .stock-refresh-btn:disabled { opacity: .5; cursor: default; }
+  @media (prefers-color-scheme: dark) { .stock-refresh-btn { color: #a9cbf2; } }
+  @media (prefers-reduced-motion: reduce) { .stock-refresh-btn { transition: none; } }
+  .stock-index {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 6px;
+  }
+  .stock-index .stock-name { font-size: 16px; font-weight: 800; }
+  .stock-index .stock-price { margin-left: auto; font-size: 26px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stock-index .stock-change { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stock-list { display: flex; flex-direction: column; }
+  .stock-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto 30px;
+    align-items: center; gap: 12px; padding: 10px 2px;
+  }
+  .stock-row + .stock-row { border-top: 1px dashed var(--line); }
+  .stock-row .stock-name { min-width: 0; font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stock-row .stock-code { color: var(--ink-soft); font-size: 13px; font-weight: 600; margin-left: 6px; }
+  .stock-row .stock-price { font-size: 17px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stock-row .stock-change { font-size: 14px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 128px; }
+  .stock-change.up, .stock-price.up { color: var(--up); }
+  .stock-change.down, .stock-price.down { color: var(--down); }
+  .stock-change.flat, .stock-price.flat { color: var(--ink-soft); }
+  .stock-pending { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+  .stock-delete-btn {
+    width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    border: 1px solid transparent; background: transparent; color: var(--ink-soft);
+    font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .stock-delete-btn:hover { background: var(--holiday-soft); color: var(--danger); border-color: var(--line); }
+  .stock-empty { color: var(--ink-soft); font-size: 14.5px; padding: 14px 2px; }
+  .stock-add { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .stock-add-input {
+    flex: 1; min-width: 0; min-height: 44px; padding: 0 14px;
+    font-size: 15px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); outline: none;
+  }
+  .stock-add-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .stock-add-input::placeholder { color: var(--ink-soft); }
+  .stock-add .btn.small { min-height: 44px; }
+  .stock-status { margin: 8px 2px 0; font-size: 13px; color: var(--ink-soft); min-height: 1.4em; }
 
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
     header.top { flex-direction: column; align-items: stretch; padding: 18px 18px; border-radius: 18px; }
-    .today-info { flex: none; min-width: 0; width: 100%; padding: 14px 16px 12px; }
-    .today-info .info-row { gap: 8px; }
+    .today-info { flex: none; min-width: 0; width: 100%; padding: 8px 16px; }
+    .today-info .info-row { gap: 8px; min-height: 42px; }
     .today-info .info-label { flex-basis: 46px; }
     .today-info .info-value { font-size: clamp(13px, 3.7vw, 15px); }
     .greeting .who { font-size: 14.5px; }
@@ -409,7 +472,7 @@
     .tab { min-height: 48px; font-size: 15.5px; }
     .home-panels {
       grid-template-columns: 1fr; gap: 13px; margin-top: 14px;
-      grid-template-areas: "cal" "photo" "notes";
+      grid-template-areas: "cal" "photo" "stock";
     }
     .panel { padding: 15px 16px; border-radius: 17px; }
     .panel-cal { padding: 15px 13px; }
@@ -424,7 +487,10 @@
     .cal-day-tag { font-size: 9px; padding: 0 3px; line-height: 1.5; }
     .cal-legend { font-size: 11.5px; }
     .cal-legend .cal-day-tag { font-size: 10.5px; padding: 0 5px; }
-    .notes-area { min-height: 92px; }
+    .stock-row { gap: 8px; padding: 9px 0; }
+    .stock-row .stock-change { min-width: 0; font-size: 13px; }
+    .stock-row .stock-price { font-size: 16px; }
+    .stock-index .stock-price { font-size: 23px; }
     .photo-controls .btn.small { padding: 0 10px; }
   }
   @media (max-width: 380px) {
@@ -511,7 +577,7 @@
         <span class="dot" style="background:#f2b33d"></span>
         <h2 id="photoTitle">照片</h2>
       </div>
-      <div class="photo-frame">
+      <div class="photo-frame" id="photoFrame" title="拖曳照片可調整位置">
         <div id="photoDefault" aria-hidden="true">
           <svg viewBox="0 0 230 146" role="img" aria-label="黑狗和黃狗">
         <ellipse cx="115" cy="137" rx="100" ry="7" fill="#1e2a36" opacity="0.08"/>
@@ -565,7 +631,7 @@
         <path d="M104 121 Q114 128 124 121" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
       </svg>
         </div>
-        <img id="photoImg" alt="你放在首頁的照片" hidden />
+        <img id="photoImg" alt="你放在首頁的照片" draggable="false" hidden />
       </div>
       <div class="photo-controls">
         <button class="btn small primary" id="photoChangeBtn" type="button">換照片</button>
@@ -574,15 +640,36 @@
         <button class="btn small" id="photoDeleteBtn" type="button" disabled>刪除這張</button>
         <button class="btn small" id="photoResetBtn" type="button" disabled>恢復預設插圖</button>
       </div>
+      <div class="photo-adjust">
+        <label for="photoScaleRange">縮放</label>
+        <input id="photoScaleRange" type="range" min="1" max="2.5" step="0.01" value="1" disabled aria-label="照片縮放" />
+        <button class="btn small" id="photoResetPosBtn" type="button" disabled>重設位置</button>
+      </div>
       <input id="photoInput" type="file" accept="image/*" multiple hidden aria-label="選擇照片" />
     </section>
 
-    <section class="panel panel-notes" aria-labelledby="notesTitle">
+    <section class="panel panel-stock" aria-labelledby="stockTitle">
       <div class="panel-head">
-        <span class="dot" style="background:#10a37f"></span>
-        <h2 id="notesTitle">記事</h2>
+        <span class="dot" style="background:#e4574d"></span>
+        <h2 id="stockTitle">股市</h2>
+        <span class="spacer"></span>
+        <span class="stock-updated" id="stockUpdated">讀取中</span>
+        <button class="stock-refresh-btn" id="stockRefreshBtn" type="button" aria-label="立即更新股市" title="立即更新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
+        </button>
       </div>
-      <textarea class="notes-area" id="notesArea" rows="4" placeholder="隨手記在這裡，例如：明天要交的表、要提醒自己的事…打完會自動存好，下次打開還在。"></textarea>
+      <div class="stock-index" id="stockIndex">
+        <span class="stock-name">加權指數</span>
+        <span class="stock-price" id="stockIndexPrice"><span class="stock-pending">讀取中</span></span>
+        <span class="stock-change" id="stockIndexChange"></span>
+      </div>
+      <div class="stock-list" id="stockList"></div>
+      <form class="stock-add" id="stockAddForm">
+        <input class="stock-add-input" id="stockAddInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+          placeholder="輸入股票代號新增自選，例如 2317" aria-label="股票代號" maxlength="10" />
+        <button class="btn small primary" type="submit">新增</button>
+      </form>
+      <p class="stock-status" id="stockStatus" role="status"></p>
     </section>
   </div>
 
@@ -619,7 +706,7 @@
 <div class="overlay" id="syncOverlay" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
   <div class="modal">
     <h3 id="syncTitle">跨電腦同步設定</h3>
-    <p class="sub">行事曆行程和記事會同步到你的 GitHub 私人倉庫 <strong>pppchin3/homepage-data</strong>，換電腦打開首頁就會自動帶過來。</p>
+    <p class="sub">行事曆行程和股市自選股會同步到你的 GitHub 私人倉庫 <strong>pppchin3/homepage-data</strong>，換電腦打開首頁就會自動帶過來。</p>
     <ol class="sync-steps">
       <li>到 GitHub 建立 <strong>fine-grained token</strong>，Repository access 只選 <strong>pppchin3/homepage-data</strong>。</li>
       <li>Permissions 裡的 <strong>Contents</strong> 設為 <strong>Read and write</strong>。</li>
@@ -1566,25 +1653,306 @@
   });
   renderCalendar();
 
-  /* ---------------- 記事（自動存 localStorage） ---------------- */
-  var notesArea = document.getElementById("notesArea");
+  /* ---------------- 股市（加權指數＋自選股，紅漲綠跌） ----------------
+     資料：Yahoo Finance chart API（^TWII 與代號.TW，上櫃自動試 .TWO）；
+     瀏覽器被 CORS 擋時改走公開代理，再不行用 FinMind 最近收盤備援，不留空白。
+     自選股存 localStorage，並納入下方 GitHub 同步（data.json 的 watchlist）。 */
+  var WATCHLIST_KEY = "personal-homepage-watchlist-v1";
+  var DEFAULT_WATCHLIST = ["0050", "2330", "0056"];
+  var STOCK_NAMES = {
+    "0050": "元大台灣50", "0056": "元大高股息", "006208": "富邦台50",
+    "00878": "國泰永續高股息", "00919": "群益台灣精選高息", "00929": "復華台灣科技優息",
+    "2330": "台積電", "2317": "鴻海", "2454": "聯發科", "2308": "台達電",
+    "2382": "廣達", "2412": "中華電", "2881": "富邦金", "2882": "國泰金",
+    "2891": "中信金", "5880": "合庫金", "1301": "台塑", "1303": "南亞",
+    "2002": "中鋼", "2603": "長榮", "2615": "萬海", "3008": "大立光",
+    "3034": "聯詠", "3711": "日月光投控", "2303": "聯電", "2357": "華碩",
+    "2379": "瑞昱", "3231": "緯創", "6669": "緯穎", "1216": "統一",
+    "2207": "和泰車", "2912": "統一超", "3045": "台灣大", "4904": "遠傳"
+  };
+  function validStockCode(code) { return /^[0-9A-Za-z]{4,6}$/.test(code || ""); }
+  function cleanWatchlist(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (code) {
+      code = String(code || "").trim().toUpperCase();
+      if (validStockCode(code) && out.indexOf(code) === -1) out.push(code);
+    });
+    return out;
+  }
+  var watchlist = DEFAULT_WATCHLIST.slice();
   try {
-    notesArea.value = window.localStorage.getItem(NOTES_KEY) || "";
-  } catch (e) { /* 讀不到就當空的 */ }
-  var notesTimer = null;
-  notesArea.addEventListener("input", function () {
+    var rawWatch = window.localStorage.getItem(WATCHLIST_KEY);
+    if (rawWatch !== null) watchlist = cleanWatchlist(JSON.parse(rawWatch));
+  } catch (e) { /* 讀不到就用預設自選 */ }
+  function saveWatchlist() {
+    try { window.localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist)); } catch (e) { /* 存不了略過 */ }
+  }
+
+  var stockListEl = document.getElementById("stockList");
+  var stockUpdatedEl = document.getElementById("stockUpdated");
+  var stockStatusEl = document.getElementById("stockStatus");
+  var stockRefreshBtn = document.getElementById("stockRefreshBtn");
+  var stockQuotes = {}; /* code 或 ^TWII -> {price, change, pct, name, time, fallbackDate} 或 {error:true} */
+  var stockLoading = false;
+  var stockDirectBlocked = false; /* Yahoo 直連被 CORS 擋過就不再每分鐘重試直連 */
+
+  function fmtPrice(n) {
+    return n.toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtSigned(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + fmtPrice(Math.abs(n)); }
+  function trendClass(change) { return change > 0 ? "up" : change < 0 ? "down" : "flat"; }
+  function stockName(code, quote) {
+    if (STOCK_NAMES[code]) return STOCK_NAMES[code];
+    if (quote && quote.name) return quote.name;
+    return code;
+  }
+
+  function renderStockIndex() {
+    var priceEl = document.getElementById("stockIndexPrice");
+    var changeEl = document.getElementById("stockIndexChange");
+    var q = stockQuotes["^TWII"];
+    priceEl.className = "stock-price";
+    changeEl.className = "stock-change";
+    if (!q) {
+      priceEl.innerHTML = '<span class="stock-pending">讀取中</span>';
+      changeEl.textContent = "";
+      return;
+    }
+    if (q.error) {
+      priceEl.innerHTML = '<span class="stock-pending">無法取得</span>';
+      changeEl.textContent = "";
+      return;
+    }
+    priceEl.textContent = fmtPrice(q.price);
+    priceEl.classList.add(trendClass(q.change));
+    changeEl.textContent = fmtSigned(q.change) + "（" + fmtSigned(q.pct) + "%）";
+    changeEl.classList.add(trendClass(q.change));
+  }
+  function renderStockList() {
+    stockListEl.innerHTML = "";
+    if (!watchlist.length) {
+      var empty = document.createElement("div");
+      empty.className = "stock-empty";
+      empty.textContent = "自選股是空的，在下面輸入代號新增。";
+      stockListEl.appendChild(empty);
+      return;
+    }
+    watchlist.forEach(function (code) {
+      var q = stockQuotes[code];
+      var row = document.createElement("div");
+      row.className = "stock-row";
+      var name = document.createElement("span");
+      name.className = "stock-name";
+      name.textContent = stockName(code, q);
+      var codeEl = document.createElement("span");
+      codeEl.className = "stock-code";
+      codeEl.textContent = code;
+      name.appendChild(codeEl);
+      name.title = stockName(code, q) + "（" + code + "）";
+      var price = document.createElement("span");
+      price.className = "stock-price";
+      var change = document.createElement("span");
+      change.className = "stock-change";
+      if (!q) {
+        price.innerHTML = '<span class="stock-pending">讀取中</span>';
+      } else if (q.error) {
+        price.innerHTML = '<span class="stock-pending">無法取得</span>';
+      } else {
+        price.textContent = fmtPrice(q.price);
+        price.classList.add(trendClass(q.change));
+        change.textContent = fmtSigned(q.change) + "（" + fmtSigned(q.pct) + "%）";
+        change.classList.add(trendClass(q.change));
+      }
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "stock-delete-btn";
+      del.textContent = "×";
+      del.setAttribute("aria-label", "刪除自選股 " + stockName(code, q) + " " + code);
+      del.title = "刪除這檔";
+      del.addEventListener("click", function () {
+        watchlist = watchlist.filter(function (c) { return c !== code; });
+        delete stockQuotes[code];
+        saveWatchlist();
+        renderStockList();
+        stockStatusEl.textContent = "已刪除 " + code + "。";
+        scheduleSyncUpload();
+      });
+      row.appendChild(name);
+      row.appendChild(price);
+      row.appendChild(change);
+      row.appendChild(del);
+      stockListEl.appendChild(row);
+    });
+  }
+  function renderStocks() { renderStockIndex(); renderStockList(); }
+
+  function parseYahoo(data) {
+    var result = data && data.chart && data.chart.result && data.chart.result[0];
+    var meta = result && result.meta;
+    if (!meta || typeof meta.regularMarketPrice !== "number") throw new Error("yahoo shape");
+    var price = meta.regularMarketPrice;
+    var prev = (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0)
+      ? meta.chartPreviousClose : null;
+    var change = prev !== null ? price - prev
+      : (typeof meta.fulldayChange === "number" ? meta.fulldayChange : 0);
+    var pct = prev !== null ? (change / prev) * 100
+      : (typeof meta.regularMarketChangePercent === "number" ? meta.regularMarketChangePercent : 0);
+    return {
+      price: price, change: change, pct: pct,
+      name: meta.longName || meta.shortName || "",
+      time: meta.regularMarketTime ? meta.regularMarketTime * 1000 : null
+    };
+  }
+  function yahooChartUrl(host, symbol) {
+    return "https://" + host + ".finance.yahoo.com/v8/finance/chart/" +
+      encodeURIComponent(symbol) + "?interval=1d&range=1d";
+  }
+  function fetchYahooSymbol(symbol) {
+    var attempts = [];
+    if (!stockDirectBlocked) {
+      attempts.push(function () { return fetchJson(yahooChartUrl("query1", symbol)); });
+      attempts.push(function () { return fetchJson(yahooChartUrl("query2", symbol)); });
+    }
+    attempts.push(function () {
+      return fetchJson("https://api.allorigins.win/raw?url=" +
+        encodeURIComponent(yahooChartUrl("query2", symbol)));
+    });
+    function tryAttempt(i) {
+      if (i >= attempts.length) return Promise.reject(new Error("yahoo unavailable"));
+      return attempts[i]().then(parseYahoo).catch(function () { return tryAttempt(i + 1); });
+    }
+    return tryAttempt(0).catch(function (err) {
+      stockDirectBlocked = true;
+      throw err;
+    });
+  }
+  /* 備援：FinMind 最近收盤（含漲跌 spread），有 CORS、免金鑰 */
+  function fetchFinMind(code) {
+    var start = new Date(Date.now() - 14 * 86400000);
+    var startStr = start.getFullYear() + "-" + ("0" + (start.getMonth() + 1)).slice(-2) +
+      "-" + ("0" + start.getDate()).slice(-2);
+    var url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=" +
+      encodeURIComponent(code === "^TWII" ? "TAIEX" : code) + "&start_date=" + startStr;
+    return fetchJson(url).then(function (data) {
+      var rows = (data && data.data) || [];
+      var last = rows[rows.length - 1];
+      if (!last || typeof last.close !== "number") throw new Error("finmind shape");
+      var change = typeof last.spread === "number" ? last.spread : 0;
+      var prev = last.close - change;
+      return {
+        price: last.close, change: change,
+        pct: prev > 0 ? (change / prev) * 100 : 0,
+        name: "", time: null, fallbackDate: last.date || ""
+      };
+    });
+  }
+  function fetchQuote(code) {
+    var symbols = code === "^TWII" ? ["^TWII"] : [code + ".TW", code + ".TWO"];
+    var chain = Promise.reject(new Error("start"));
+    symbols.forEach(function (symbol) {
+      chain = chain.catch(function () { return fetchYahooSymbol(symbol); });
+    });
+    return chain.catch(function () { return fetchFinMind(code); });
+  }
+
+  function loadStocks() {
+    if (stockLoading) return;
+    stockLoading = true;
+    stockRefreshBtn.disabled = true;
+    if (!stockQuotes["^TWII"]) stockUpdatedEl.textContent = "讀取中";
+    renderStocks();
+    var codes = ["^TWII"].concat(watchlist);
+    var anyOk = false, anyFallback = false, fallbackDate = "", latestTime = null;
+    var jobs = codes.map(function (code) {
+      return fetchQuote(code).then(function (quote) {
+        stockQuotes[code] = quote;
+        anyOk = true;
+        if (quote.fallbackDate) { anyFallback = true; fallbackDate = quote.fallbackDate; }
+        if (quote.time && (!latestTime || quote.time > latestTime)) latestTime = quote.time;
+      }).catch(function () {
+        if (!stockQuotes[code] || stockQuotes[code].error) stockQuotes[code] = { error: true };
+      }).then(renderStocks);
+    });
+    Promise.all(jobs).then(function () {
+      stockLoading = false;
+      stockRefreshBtn.disabled = false;
+      var when = latestTime ? new Date(latestTime) : new Date();
+      var hhmm = ("0" + when.getHours()).slice(-2) + ":" + ("0" + when.getMinutes()).slice(-2);
+      if (anyOk && anyFallback && !latestTime) {
+        var md = fallbackDate ? fallbackDate.slice(5).replace("-", "/") : "";
+        stockUpdatedEl.textContent = "最近收盤" + (md ? "（" + md + "）" : "");
+        stockStatusEl.textContent = "即時來源目前無法取得，先顯示最近收盤價，稍後會自動再試。";
+      } else if (anyOk) {
+        stockUpdatedEl.textContent = "更新 " + hhmm;
+        if (stockStatusEl.textContent.indexOf("即時來源") === 0) stockStatusEl.textContent = "";
+      } else {
+        stockUpdatedEl.textContent = "無法取得";
+        stockStatusEl.textContent = "股市資料暫時無法取得，稍後會自動再試，也可以按右上更新鈕。";
+      }
+      renderStocks();
+      /* 同步帶入新自選股時，補抓還沒報價的 */
+      if (watchlist.some(function (c) { return !stockQuotes[c]; })) loadStocks();
+    });
+  }
+  stockRefreshBtn.addEventListener("click", loadStocks);
+  document.getElementById("stockAddForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("stockAddInput");
+    var code = input.value.trim().toUpperCase().replace(/\.(TW|TWO)$/, "");
+    if (!validStockCode(code)) {
+      stockStatusEl.textContent = "代號格式不對，請輸入 4–6 碼股票代號，例如 2317。";
+      input.focus();
+      return;
+    }
+    if (watchlist.indexOf(code) !== -1) {
+      stockStatusEl.textContent = code + " 已經在自選股裡了。";
+      input.value = "";
+      return;
+    }
+    watchlist.push(code);
+    saveWatchlist();
+    input.value = "";
+    stockStatusEl.textContent = "已新增 " + code + "，讀取報價中…";
+    renderStockList();
     scheduleSyncUpload();
-    clearTimeout(notesTimer);
-    notesTimer = setTimeout(function () {
-      try {
-        window.localStorage.setItem(NOTES_KEY, notesArea.value);
-      } catch (e) { /* 存不進去就略過 */ }
-    }, 350);
+    fetchQuote(code).then(function (quote) {
+      stockQuotes[code] = quote;
+      stockStatusEl.textContent = "已新增 " + stockName(code, quote) + "（" + code + "）。";
+    }).catch(function () {
+      stockQuotes[code] = { error: true };
+      stockStatusEl.textContent = "已新增 " + code + "，但目前抓不到報價，請確認代號是否正確。";
+    }).then(renderStockList);
+  });
+  /* 盤中（台灣時間週一至週五 09:00–13:30）每分鐘自動更新 */
+  function taipeiNowParts() {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Taipei", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = p.value; });
+      return map;
+    } catch (e) { return null; }
+  }
+  function isMarketOpen() {
+    var p = taipeiNowParts();
+    if (!p) return false;
+    if (p.weekday === "Sat" || p.weekday === "Sun") return false;
+    var mins = (+p.hour % 24) * 60 + (+p.minute);
+    return mins >= 9 * 60 && mins <= 13 * 60 + 30;
+  }
+  renderStocks();
+  loadStocks();
+  setInterval(function () { if (isMarketOpen()) loadStocks(); }, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && isMarketOpen()) loadStocks();
   });
 
   /* ---------------- 跨電腦同步（GitHub 私人倉庫 pppchin3/homepage-data） ----------------
      token 由使用者在「同步設定」貼上，只存 localStorage，絕不寫進程式碼。
-     同步內容：手動行事曆行程＋記事，存在該 repo 的 data.json。 */
+     同步內容：手動行事曆行程＋股市自選股（watchlist），存在該 repo 的 data.json。
+     舊版 data.json 的 notes 欄位保留相容：讀到就原樣保留、寫回，不再有記事面板。 */
   var SYNC_TOKEN_KEY = "personal-homepage-github-token-v1";
   var SYNC_STATE_KEY = "personal-homepage-sync-state-v1";
   var SYNC_API_URL = "https://api.github.com/repos/pppchin3/homepage-data/contents/data.json";
@@ -1642,7 +2010,9 @@
         }
       }
     } catch (e) { /* 讀不到就當空的 */ }
-    return { calendar: calendar, notes: notesArea.value || "" };
+    var storedNotes = "";
+    try { storedNotes = window.localStorage.getItem(NOTES_KEY) || ""; } catch (e) { /* 保留相容用 */ }
+    return { calendar: calendar, notes: storedNotes, watchlist: watchlist.slice() };
   }
   function normalizeData(data) {
     var calendar = {};
@@ -1650,12 +2020,18 @@
     Object.keys(src).sort().forEach(function (k) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof src[k] === "string" && src[k]) calendar[k] = src[k];
     });
-    return { calendar: calendar, notes: (data && typeof data.notes === "string") ? data.notes : "" };
+    return {
+      calendar: calendar,
+      notes: (data && typeof data.notes === "string") ? data.notes : "",
+      /* 舊資料沒有 watchlist 欄位時回傳 null，代表「未知」，合併時保留本機自選 */
+      watchlist: (data && Array.isArray(data.watchlist)) ? cleanWatchlist(data.watchlist) : null
+    };
   }
   function dataEquals(a, b) {
     return JSON.stringify(normalizeData(a)) === JSON.stringify(normalizeData(b));
   }
-  /* 合併：同一天衝突以雲端為準；記事 strict 時完全以雲端為準 */
+  /* 合併：同一天衝突以雲端為準；notes strict 時完全以雲端為準（相容保留）；
+     watchlist 雲端有欄位就以雲端為準，舊資料沒有就保留本機 */
   function mergeCloudWins(local, cloud, strictNotes) {
     var calendar = {};
     var l = normalizeData(local), c = normalizeData(cloud);
@@ -1663,7 +2039,8 @@
     Object.keys(c.calendar).forEach(function (k) { calendar[k] = c.calendar[k]; });
     return {
       calendar: calendar,
-      notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes)
+      notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes),
+      watchlist: c.watchlist !== null ? c.watchlist : l.watchlist
     };
   }
   function applyData(data) {
@@ -1680,7 +2057,13 @@
       });
       window.localStorage.setItem(NOTES_KEY, normalized.notes);
     } catch (e) { /* 本機存不了，畫面仍更新 */ }
-    notesArea.value = normalized.notes;
+    if (normalized.watchlist !== null &&
+        JSON.stringify(normalized.watchlist) !== JSON.stringify(watchlist)) {
+      watchlist = normalized.watchlist.slice();
+      saveWatchlist();
+      renderStockList();
+      loadStocks();
+    }
     renderCalendar();
   }
 
@@ -1754,7 +2137,8 @@
       version: 1,
       updatedAt: updatedAt,
       calendar: normalized.calendar,
-      notes: normalized.notes
+      notes: normalized.notes,
+      watchlist: normalized.watchlist !== null ? normalized.watchlist : watchlist.slice()
     };
     var body = {
       message: "Update homepage data",
@@ -1890,7 +2274,7 @@
     updateSyncUI();
     syncTokenInput.value = "";
     if (!syncToken()) {
-      syncModalStatusEl.textContent = "目前是本機模式，設定同步後行程和記事可跨電腦使用。";
+      syncModalStatusEl.textContent = "目前是本機模式，設定同步後行程和自選股可跨電腦使用。";
     }
     syncOverlay.classList.add("open");
     setTimeout(function () { syncTokenInput.focus(); }, 30);
@@ -1926,7 +2310,7 @@
     pullSync();
   });
   syncRemoveBtn.addEventListener("click", function () {
-    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程和記事會保留，只是不再同步。", "移除", function () {
+    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程和自選股會保留，只是不再同步。", "移除", function () {
       try { window.localStorage.removeItem(SYNC_TOKEN_KEY); } catch (e) { /* 忽略 */ }
       updateSyncUI();
       setSyncStatus("本機模式（未設定同步）");
@@ -1936,7 +2320,8 @@
   updateSyncUI();
   pullSync();
 
-  /* ---------------- 照片框（自己換照片、3 分鐘輪播） ---------------- */
+  /* ---------------- 照片框（自己換照片、3 分鐘輪播、可拖曳調整位置與縮放） ---------------- */
+  var photoFrame = document.getElementById("photoFrame");
   var photoImg = document.getElementById("photoImg");
   var photoDefault = document.getElementById("photoDefault");
   var photoInput = document.getElementById("photoInput");
@@ -1944,6 +2329,8 @@
   var photoNextBtn = document.getElementById("photoNextBtn");
   var photoDeleteBtn = document.getElementById("photoDeleteBtn");
   var photoResetBtn = document.getElementById("photoResetBtn");
+  var photoScaleRange = document.getElementById("photoScaleRange");
+  var photoResetPosBtn = document.getElementById("photoResetPosBtn");
 
   /* 預設插圖：黑狗＋黃狗 SVG 直接放在照片框裡（等比例，不拉伸） */
 
@@ -1957,6 +2344,57 @@
   var photoIndex = 0;
   var photoTimer = null;
   var PHOTO_INTERVAL = 3 * 60 * 1000;
+
+  /* 每張照片各自的位置（object-position 百分比）與縮放，依索引存 localStorage */
+  var PHOTO_ADJUST_KEY = "personal-homepage-photo-adjust-v1";
+  var PHOTO_DEFAULT_ADJUST = { x: 50, y: 30, s: 1 };
+  function clampNum(v, min, max, fallback) {
+    v = parseFloat(v);
+    if (isNaN(v)) return fallback;
+    return Math.min(max, Math.max(min, v));
+  }
+  function cleanAdjust(a) {
+    if (!a || typeof a !== "object") return null;
+    return {
+      x: clampNum(a.x, 0, 100, PHOTO_DEFAULT_ADJUST.x),
+      y: clampNum(a.y, 0, 100, PHOTO_DEFAULT_ADJUST.y),
+      s: clampNum(a.s, 1, 2.5, 1)
+    };
+  }
+  var photoAdjusts = [];
+  try {
+    var rawAdjusts = JSON.parse(window.localStorage.getItem(PHOTO_ADJUST_KEY) || "[]");
+    if (Array.isArray(rawAdjusts)) photoAdjusts = rawAdjusts.map(cleanAdjust);
+  } catch (e) { photoAdjusts = []; }
+  function savePhotoAdjusts() {
+    try {
+      window.localStorage.setItem(PHOTO_ADJUST_KEY, JSON.stringify(photoAdjusts));
+    } catch (e) { /* 存不了略過 */ }
+  }
+  function currentAdjust() {
+    if (!photoAdjusts[photoIndex]) {
+      photoAdjusts[photoIndex] = {
+        x: PHOTO_DEFAULT_ADJUST.x, y: PHOTO_DEFAULT_ADJUST.y, s: PHOTO_DEFAULT_ADJUST.s
+      };
+    }
+    return photoAdjusts[photoIndex];
+  }
+  function applyPhotoAdjust() {
+    var has = photos.length > 0;
+    photoFrame.classList.toggle("has-photo", has);
+    photoScaleRange.disabled = !has;
+    photoResetPosBtn.disabled = !has;
+    if (!has) {
+      photoImg.style.objectPosition = "";
+      photoImg.style.transform = "";
+      photoScaleRange.value = "1";
+      return;
+    }
+    var a = currentAdjust();
+    photoImg.style.objectPosition = a.x + "% " + a.y + "%";
+    photoImg.style.transform = "scale(" + a.s + ")";
+    photoScaleRange.value = String(a.s);
+  }
 
   function savePhotos() {
     try {
@@ -1981,6 +2419,7 @@
     photoNextBtn.disabled = photos.length < 2;
     photoDeleteBtn.disabled = !has;
     photoResetBtn.disabled = !has;
+    applyPhotoAdjust();
   }
   function showPhoto(nextIndex, animate) {
     if (!photos.length) return;
@@ -2004,14 +2443,72 @@
       showPhoto(photoIndex + 1, true);
     }, PHOTO_INTERVAL);
   }
+  /* 拖曳照片調整位置（滑鼠＋觸控，Pointer Events 一起支援） */
+  var photoDrag = null;
+  photoFrame.addEventListener("pointerdown", function (e) {
+    if (!photos.length) return;
+    var a = currentAdjust();
+    photoDrag = {
+      id: e.pointerId, startX: e.clientX, startY: e.clientY,
+      x: a.x, y: a.y, s: a.s, rect: photoFrame.getBoundingClientRect()
+    };
+    photoFrame.classList.add("dragging");
+    try { photoFrame.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    e.preventDefault();
+  });
+  photoFrame.addEventListener("pointermove", function (e) {
+    if (!photoDrag || e.pointerId !== photoDrag.id) return;
+    var rect = photoDrag.rect;
+    /* 依 cover 後實際溢出的像素換算百分比，讓照片跟著手指 1:1 移動 */
+    var natW = photoImg.naturalWidth || rect.width;
+    var natH = photoImg.naturalHeight || rect.height;
+    var cover = Math.max(rect.width / natW, rect.height / natH) * photoDrag.s;
+    var overflowX = natW * cover - rect.width;
+    var overflowY = natH * cover - rect.height;
+    var a = currentAdjust();
+    if (overflowX > 1) {
+      a.x = clampNum(photoDrag.x - ((e.clientX - photoDrag.startX) / overflowX) * 100, 0, 100, a.x);
+    }
+    if (overflowY > 1) {
+      a.y = clampNum(photoDrag.y - ((e.clientY - photoDrag.startY) / overflowY) * 100, 0, 100, a.y);
+    }
+    applyPhotoAdjust();
+    e.preventDefault();
+  });
+  function endPhotoDrag(e) {
+    if (!photoDrag || (e && e.pointerId !== photoDrag.id)) return;
+    photoDrag = null;
+    photoFrame.classList.remove("dragging");
+    savePhotoAdjusts();
+    restartPhotoTimer();
+  }
+  photoFrame.addEventListener("pointerup", endPhotoDrag);
+  photoFrame.addEventListener("pointercancel", endPhotoDrag);
+  photoImg.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  photoScaleRange.addEventListener("input", function () {
+    if (!photos.length) return;
+    currentAdjust().s = clampNum(photoScaleRange.value, 1, 2.5, 1);
+    applyPhotoAdjust();
+    savePhotoAdjusts();
+  });
+  photoResetPosBtn.addEventListener("click", function () {
+    if (!photos.length) return;
+    photoAdjusts[photoIndex] = {
+      x: PHOTO_DEFAULT_ADJUST.x, y: PHOTO_DEFAULT_ADJUST.y, s: PHOTO_DEFAULT_ADJUST.s
+    };
+    applyPhotoAdjust();
+    savePhotoAdjusts();
+  });
   photoPrevBtn.addEventListener("click", function () { showPhoto(photoIndex - 1, true); restartPhotoTimer(); });
   photoNextBtn.addEventListener("click", function () { showPhoto(photoIndex + 1, true); restartPhotoTimer(); });
   photoDeleteBtn.addEventListener("click", function () {
     if (!photos.length) return;
     askConfirm("刪除照片", "確定要刪掉目前這張照片嗎？", "刪除", function () {
       photos.splice(photoIndex, 1);
+      photoAdjusts.splice(photoIndex, 1);
       if (photoIndex >= photos.length) photoIndex = Math.max(0, photos.length - 1);
       savePhotos();
+      savePhotoAdjusts();
       renderPhoto();
       restartPhotoTimer();
     });
@@ -2020,8 +2517,10 @@
     if (!photos.length) return;
     askConfirm("恢復預設插圖", "確定要清掉全部照片，恢復成預設的狗狗插圖嗎？", "恢復預設", function () {
       photos = [];
+      photoAdjusts = [];
       photoIndex = 0;
       savePhotos();
+      savePhotoAdjusts();
       renderPhoto();
       restartPhotoTimer();
     });

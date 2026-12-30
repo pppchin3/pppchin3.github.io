@@ -375,7 +375,9 @@
   #photoDefault svg { display: block; width: 100%; height: auto; }
   #photoImg {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: contain; opacity: 1; transition: opacity .55s ease;
+    /* 滿版：橫直照片都填滿框框不留白，稍微偏上保留臉部 */
+    object-fit: cover; object-position: center 30%;
+    opacity: 1; transition: opacity .55s ease;
   }
   #photoImg.fading { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { #photoImg { transition: none; } }

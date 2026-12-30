@@ -183,6 +183,24 @@
     color: var(--ink-soft); font-size: 13px;
   }
   footer .spacer { flex: 1; }
+  .sync-settings-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 38px; padding: 0 13px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow);
+  }
+  .sync-settings-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .sync-settings-btn svg { width: 16px; height: 16px; }
+  #syncStatus { font-size: 13px; }
+  .sync-token-input {
+    display: block; width: 100%; min-height: 50px; padding: 0 15px;
+    font-size: 15px; border: 1px solid var(--line); border-radius: 13px;
+    background: var(--bg); outline: none;
+  }
+  .sync-token-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .sync-steps { margin: 0 0 14px; padding-left: 20px; font-size: 14px; color: var(--ink-soft); line-height: 1.7; }
+  .sync-steps strong { color: var(--ink); }
+  .sync-modal-status { margin: 12px 0 0; font-size: 13.5px; color: var(--ink-soft); min-height: 1.5em; }
 
   /* ---------- modal ---------- */
   .overlay {
@@ -236,23 +254,84 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     box-shadow: var(--shadow); padding: 18px 20px;
   }
-  .panel-cal {
-    grid-area: cal;
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding: 16px 20px;
-  }
+  .panel-cal { grid-area: cal; }
   .panel-photo { grid-area: photo; }
   .panel-notes { grid-area: notes; display: flex; flex-direction: column; }
-  .cal-text { flex: 1 1 240px; min-width: 0; }
+  .cal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
+  }
   .cal-title-row { display: flex; align-items: center; gap: 10px; }
   .cal-title-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
   .cal-title-row h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
-  .cal-sub { margin: 4px 0 0 20px; font-size: 14px; color: var(--ink-soft); }
   .cal-btn {
     flex: 0 0 auto; text-decoration: none; white-space: nowrap;
-    min-height: 54px; padding: 0 26px; font-size: 16.5px; border-radius: 15px;
+    min-height: 46px; padding: 0 18px; font-size: 15px; border-radius: 13px;
   }
-  .cal-btn svg { width: 20px; height: 20px; }
+  .cal-btn svg { width: 18px; height: 18px; }
+  .cal-toolbar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: 8px 0 12px;
+  }
+  .cal-month { margin: 0 4px; font-size: 19px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .cal-nav-btn {
+    width: 42px; height: 42px; padding: 0; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 20px; line-height: 1; box-shadow: var(--shadow);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .cal-nav-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .cal-today-btn { min-height: 42px; padding: 0 15px; font-size: 14.5px; border-radius: 12px; }
+  .cal-hint { margin-left: auto; font-size: 13.5px; color: var(--ink-soft); }
+  .cal-weekdays, .cal-grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+  }
+  .cal-weekdays { margin-bottom: 6px; }
+  .cal-weekdays span {
+    text-align: center; font-size: 13px; font-weight: 700;
+    letter-spacing: .1em; color: var(--ink-soft); padding: 2px 0;
+  }
+  .cal-weekdays span.weekend, .cal-day.weekend .cal-day-num { color: var(--danger); }
+  @media (prefers-color-scheme: dark) {
+    .cal-weekdays span.weekend, .cal-day.weekend .cal-day-num { color: #ff9d94; }
+  }
+  .cal-day {
+    min-height: 94px; padding: 7px 8px 8px; text-align: left;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+    overflow: hidden; min-width: 0;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .cal-day:hover { border-color: var(--accent); background: var(--card-hover); }
+  .cal-day.other-month { opacity: .45; }
+  .cal-day.today { background: var(--accent-soft); border-color: var(--accent); }
+  .cal-day.selected { box-shadow: 0 0 0 2px var(--accent); }
+  .cal-day-num {
+    align-self: flex-start; min-width: 26px; height: 26px; padding: 0 5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; border-radius: 999px; line-height: 1;
+  }
+  .cal-day.today .cal-day-num { background: var(--accent); color: var(--accent-ink); }
+  .cal-day-event {
+    font-size: 12.5px; line-height: 1.45; color: var(--ink);
+    white-space: pre-line; word-break: break-word; overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  }
+  .cal-foot {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 11px; font-size: 13px; color: var(--ink-soft);
+  }
+  .cal-foot .spacer { flex: 1; }
+  .day-edit-area {
+    display: block; width: 100%; min-height: 150px; resize: vertical;
+    padding: 12px 15px; font-size: 16px; line-height: 1.65;
+    border: 1px solid var(--line); border-radius: 13px; background: var(--bg); outline: none;
+  }
+  .day-edit-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .day-edit-area::placeholder { color: var(--ink-soft); }
+  .modal-actions .spacer { flex: 1; }
+  @media (prefers-reduced-motion: reduce) { .cal-day { transition: none; } }
   .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
   .panel-head .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
   .panel-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
@@ -304,8 +383,15 @@
       grid-template-areas: "cal" "photo" "notes";
     }
     .panel { padding: 15px 16px; border-radius: 17px; }
-    .panel-cal { padding: 15px 16px; }
-    .cal-btn { flex: 1 1 100%; min-height: 52px; }
+    .panel-cal { padding: 15px 13px; }
+    .cal-btn { min-height: 44px; padding: 0 13px; font-size: 14px; }
+    .cal-btn svg { width: 16px; height: 16px; }
+    .cal-month { font-size: 17.5px; }
+    .cal-hint { display: none; }
+    .cal-weekdays, .cal-grid { gap: 4px; }
+    .cal-day { min-height: 66px; padding: 5px 5px 6px; border-radius: 10px; gap: 2px; }
+    .cal-day-num { min-width: 22px; height: 22px; font-size: 13.5px; padding: 0 4px; }
+    .cal-day-event { font-size: 10.5px; line-height: 1.35; -webkit-line-clamp: 2; }
     .notes-area { min-height: 112px; }
     .photo-controls .btn.small { padding: 0 10px; }
   }
@@ -357,17 +443,32 @@
 
   <div class="home-panels" id="homePanels">
     <section class="panel panel-cal" aria-labelledby="calTitle">
-      <div class="cal-text">
+      <div class="cal-head">
         <div class="cal-title-row">
           <span class="dot" style="background:#4285f4"></span>
           <h2 id="calTitle">行事曆</h2>
         </div>
-        <p class="cal-sub">行程放在 Google 行事曆裡，點按鈕在新分頁開啟查看。</p>
+        <a class="btn primary cal-btn" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="M7.5 14h3M7.5 17.5h6"/></svg>
+          開啟 Google 行事曆 ↗
+        </a>
       </div>
-      <a class="btn primary cal-btn" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="M7.5 14h3M7.5 17.5h6"/></svg>
-        開啟 Google 行事曆 ↗
-      </a>
+      <div class="cal-toolbar">
+        <button class="cal-nav-btn" id="calPrevBtn" type="button" aria-label="上個月">‹</button>
+        <h3 class="cal-month" id="calMonthTitle"></h3>
+        <button class="cal-nav-btn" id="calNextBtn" type="button" aria-label="下個月">›</button>
+        <button class="btn cal-today-btn" id="calTodayBtn" type="button">回今天</button>
+        <span class="cal-hint">點某一天，就能輸入那天的行程。</span>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span class="weekend">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="weekend">六</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-foot">
+        <span id="calStatus" role="status"></span>
+        <span class="spacer"></span>
+        <span>行程存在這台電腦的瀏覽器裡；設定同步後可跨電腦使用。</span>
+      </div>
     </section>
 
     <section class="panel panel-photo" aria-labelledby="photoTitle">
@@ -451,7 +552,7 @@
       <div class="panel-foot">
         <span id="notesStatus">打字後會自動儲存。</span>
         <span class="spacer"></span>
-        <span>記事只存在這台電腦的瀏覽器裡。</span>
+        <span>記事存在這台電腦的瀏覽器裡；設定同步後可跨電腦使用。</span>
       </div>
     </section>
   </div>
@@ -461,8 +562,51 @@
   <footer>
     <span>點卡片會在新分頁開啟。要增刪連結，跟阿丸說就好。</span>
     <span class="spacer"></span>
+    <span id="syncStatus" role="status">本機模式（未設定同步）</span>
+    <button class="sync-settings-btn" id="syncSettingsBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 2.99V3a2 2 0 1 1 4 0v.09c0 .68.4 1.3 1 1.55.61.26 1.32.13 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.26.6.87 1 1.55 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1z"/></svg>
+      同步設定
+    </button>
     <span>朱姷綺的個人首頁</span>
   </footer>
+</div>
+
+<!-- 行程編輯 -->
+<div class="overlay" id="dayEditOverlay" role="dialog" aria-modal="true" aria-labelledby="dayEditTitle">
+  <div class="modal">
+    <h3 id="dayEditTitle">行程</h3>
+    <p class="sub">一行一件事就可以，存好後會顯示在月曆格子裡。</p>
+    <textarea class="day-edit-area" id="dayEditArea" rows="6" placeholder="例如：&#10;09:00 教務會議&#10;下午交研習表件"></textarea>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="dayEditClear">清除這天</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="dayEditCancel">取消</button>
+      <button class="btn primary" type="button" id="dayEditSave">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 同步設定 -->
+<div class="overlay" id="syncOverlay" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="modal">
+    <h3 id="syncTitle">跨電腦同步設定</h3>
+    <p class="sub">行事曆行程和記事會同步到你的 GitHub 私人倉庫 <strong>pppchin3/homepage-data</strong>，換電腦打開首頁就會自動帶過來。</p>
+    <ol class="sync-steps">
+      <li>到 GitHub 建立 <strong>fine-grained token</strong>，Repository access 只選 <strong>pppchin3/homepage-data</strong>。</li>
+      <li>Permissions 裡的 <strong>Contents</strong> 設為 <strong>Read and write</strong>。</li>
+      <li>把 token 貼在下面，按「儲存並同步」。每台電腦各貼一次就好。</li>
+    </ol>
+    <input class="sync-token-input" id="syncTokenInput" type="password" autocomplete="off" spellcheck="false"
+      placeholder="貼上 GitHub token" aria-label="GitHub token" />
+    <p class="sync-modal-status" id="syncModalStatus" role="status"></p>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="syncRemoveBtn" hidden>移除 token</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" id="syncCloseBtn">關閉</button>
+      <button class="btn primary" type="button" id="syncSaveBtn">儲存並同步</button>
+    </div>
+    <p class="sync-modal-status">token 只存在這台電腦的瀏覽器裡，不會寫進網站程式碼。公用電腦不要設定。</p>
+  </div>
 </div>
 
 <!-- 確認對話框 -->
@@ -748,32 +892,60 @@
     row.hidden = false;
   }
 
-  /* 每日英文單字（依日期輪替，同一天固定） */
+  /* 每日英文單字：進階／學術常用字（依日期輪替，同一天固定） */
   var DAILY_WORDS = [
-    ["brave", "adj.", "勇敢的"], ["curious", "adj.", "好奇的"], ["gentle", "adj.", "溫柔的"],
-    ["journey", "n.", "旅程"], ["harvest", "n.", "收穫；豐收"], ["rainbow", "n.", "彩虹"],
-    ["whisper", "v.", "低聲說"], ["sparkle", "v.", "閃爍"], ["cozy", "adj.", "舒適溫暖的"],
-    ["grateful", "adj.", "感恩的"], ["patient", "adj.", "有耐心的"], ["clever", "adj.", "聰明的"],
-    ["discover", "v.", "發現"], ["adventure", "n.", "冒險"], ["treasure", "n.", "寶藏"],
-    ["sunshine", "n.", "陽光"], ["breeze", "n.", "微風"], ["blossom", "n.", "花朵；開花"],
-    ["mountain", "n.", "山"], ["river", "n.", "河流"], ["ocean", "n.", "海洋"],
-    ["forest", "n.", "森林"], ["island", "n.", "島嶼"], ["village", "n.", "村莊"],
-    ["library", "n.", "圖書館"], ["museum", "n.", "博物館"], ["playground", "n.", "操場；遊樂場"],
-    ["classroom", "n.", "教室"], ["homework", "n.", "家庭作業"], ["practice", "v.", "練習"],
-    ["remember", "v.", "記得"], ["celebrate", "v.", "慶祝"], ["festival", "n.", "節慶"],
-    ["holiday", "n.", "假日"], ["lantern", "n.", "燈籠"], ["dumpling", "n.", "水餃"],
-    ["pineapple", "n.", "鳳梨"], ["butterfly", "n.", "蝴蝶"], ["elephant", "n.", "大象"],
-    ["penguin", "n.", "企鵝"], ["turtle", "n.", "烏龜"], ["rabbit", "n.", "兔子"],
-    ["giraffe", "n.", "長頸鹿"], ["kangaroo", "n.", "袋鼠"], ["dolphin", "n.", "海豚"],
-    ["weather", "n.", "天氣"], ["thunder", "n.", "雷聲"], ["lightning", "n.", "閃電"],
-    ["snowflake", "n.", "雪花"], ["umbrella", "n.", "雨傘"], ["bicycle", "n.", "腳踏車"],
-    ["airplane", "n.", "飛機"], ["train", "n.", "火車"], ["bridge", "n.", "橋"],
-    ["castle", "n.", "城堡"], ["garden", "n.", "花園"], ["kitchen", "n.", "廚房"],
-    ["breakfast", "n.", "早餐"], ["delicious", "adj.", "美味的"], ["healthy", "adj.", "健康的"],
-    ["exercise", "n.", "運動；練習"], ["basketball", "n.", "籃球"], ["pickleball", "n.", "匹克球"],
-    ["champion", "n.", "冠軍"], ["team", "n.", "團隊"], ["winner", "n.", "贏家"],
-    ["smile", "v.", "微笑"], ["laugh", "v.", "大笑"], ["dream", "n.", "夢想"],
-    ["wish", "n.", "願望"], ["future", "n.", "未來"], ["wonderful", "adj.", "精彩的；美好的"]
+    ["abundant", "adj.", "豐富的"], ["ambiguous", "adj.", "模稜兩可的"], ["anticipate", "v.", "預期；預料"],
+    ["apparent", "adj.", "明顯的；表面上的"], ["arbitrary", "adj.", "任意的；武斷的"], ["articulate", "adj.", "善於表達的"],
+    ["assess", "v.", "評估"], ["attribute", "v.", "歸因於"], ["authentic", "adj.", "真實的；正宗的"],
+    ["bias", "n.", "偏見；偏差"], ["capacity", "n.", "能力；容量"], ["coherent", "adj.", "連貫的；條理清楚的"],
+    ["coincide", "v.", "同時發生；一致"], ["compensate", "v.", "補償；彌補"], ["comprehensive", "adj.", "全面的；綜合的"],
+    ["conceive", "v.", "構想；想像"], ["confer", "v.", "授予；商議"], ["confine", "v.", "限制；局限"],
+    ["consensus", "n.", "共識"], ["consequence", "n.", "後果；結果"], ["considerable", "adj.", "相當大的；可觀的"],
+    ["consistent", "adj.", "一致的；始終如一的"], ["constrain", "v.", "約束；限制"], ["contend", "v.", "主張；競爭"],
+    ["context", "n.", "脈絡；背景"], ["contradict", "v.", "與…矛盾；反駁"], ["controversy", "n.", "爭議"],
+    ["conventional", "adj.", "傳統的；慣例的"], ["coordinate", "v.", "協調"], ["crucial", "adj.", "至關重要的"],
+    ["cultivate", "v.", "培養；耕作"], ["decline", "v.", "下降；婉拒"], ["dedicate", "v.", "致力於；奉獻"],
+    ["deficiency", "n.", "不足；缺乏"], ["deliberate", "adj.", "故意的；深思熟慮的"], ["demonstrate", "v.", "證明；展示"],
+    ["derive", "v.", "源自；獲得"], ["detect", "v.", "察覺；偵測"], ["deteriorate", "v.", "惡化"],
+    ["diminish", "v.", "減少；減弱"], ["discrepancy", "n.", "差異；不一致"], ["distinguish", "v.", "區分；辨別"],
+    ["diverse", "adj.", "多元的；多樣的"], ["dominant", "adj.", "占主導地位的"], ["elaborate", "adj.", "精心製作的；詳盡的"],
+    ["eliminate", "v.", "消除；淘汰"], ["emerge", "v.", "出現；浮現"], ["enhance", "v.", "提升；增強"],
+    ["enormous", "adj.", "巨大的"], ["evaluate", "v.", "評估；評價"], ["evident", "adj.", "明顯的"],
+    ["exceed", "v.", "超過；超越"], ["explicit", "adj.", "明確的；清楚的"], ["exploit", "v.", "利用；剝削"],
+    ["facilitate", "v.", "促進；使便利"], ["fluctuate", "v.", "波動；起伏"], ["fundamental", "adj.", "基本的；根本的"],
+    ["genuine", "adj.", "真誠的；真正的"], ["hypothesis", "n.", "假設"], ["identical", "adj.", "完全相同的"],
+    ["illustrate", "v.", "說明；舉例"], ["immense", "adj.", "極大的"], ["implement", "v.", "實施；執行"],
+    ["imply", "v.", "暗示；意味著"], ["impose", "v.", "強加；徵收"], ["incentive", "n.", "誘因；激勵"],
+    ["inevitable", "adj.", "不可避免的"], ["inherent", "adj.", "固有的；內在的"], ["innovative", "adj.", "創新的"],
+    ["insight", "n.", "洞見；深入理解"], ["integrate", "v.", "整合；融入"], ["interpret", "v.", "詮釋；口譯"],
+    ["intervene", "v.", "介入；干預"], ["intrinsic", "adj.", "本質的；固有的"], ["justify", "v.", "證明…正當；為…辯護"],
+    ["legitimate", "adj.", "合法的；正當的"], ["manipulate", "v.", "操縱；操作"], ["marginal", "adj.", "邊緣的；微小的"],
+    ["mechanism", "n.", "機制；原理"], ["modest", "adj.", "謙虛的；適度的"], ["neglect", "v.", "忽視；疏忽"],
+    ["negotiate", "v.", "談判；協商"], ["notion", "n.", "概念；想法"], ["objective", "adj.", "客觀的"],
+    ["obscure", "adj.", "晦澀的；不明顯的"], ["obtain", "v.", "獲得；取得"], ["optimistic", "adj.", "樂觀的"],
+    ["outcome", "n.", "結果；成果"], ["overwhelming", "adj.", "壓倒性的"], ["paradox", "n.", "悖論；矛盾的說法"],
+    ["perceive", "v.", "察覺；理解"], ["persist", "v.", "持續；堅持"], ["perspective", "n.", "觀點；視角"],
+    ["phenomenon", "n.", "現象"], ["plausible", "adj.", "似乎合理的"], ["potential", "adj.", "潛在的；可能的"],
+    ["precise", "adj.", "精確的"], ["prejudice", "n.", "偏見"], ["preliminary", "adj.", "初步的；預備的"],
+    ["preserve", "v.", "保存；維護"], ["presume", "v.", "假定；推測"], ["prevail", "v.", "盛行；獲勝"],
+    ["principle", "n.", "原則；原理"], ["priority", "n.", "優先事項"], ["profound", "adj.", "深遠的；深刻的"],
+    ["prominent", "adj.", "著名的；突出的"], ["proportion", "n.", "比例；部分"], ["prospect", "n.", "前景；可能性"],
+    ["pursue", "v.", "追求；從事"], ["qualitative", "adj.", "質性的；定性的"], ["quantitative", "adj.", "量化的；定量的"],
+    ["radical", "adj.", "根本的；激進的"], ["rational", "adj.", "理性的"], ["reconcile", "v.", "使和解；調和"],
+    ["reinforce", "v.", "強化；加固"], ["relevant", "adj.", "相關的"], ["reluctant", "adj.", "不情願的"],
+    ["remarkable", "adj.", "非凡的；顯著的"], ["resemble", "v.", "與…相似"], ["resolve", "v.", "解決；下定決心"],
+    ["restrict", "v.", "限制；約束"], ["retain", "v.", "保留；保持"], ["reveal", "v.", "揭露；顯示"],
+    ["rigorous", "adj.", "嚴謹的；嚴格的"], ["robust", "adj.", "強健的；穩健的"], ["scarce", "adj.", "稀缺的；不足的"],
+    ["scope", "n.", "範圍；領域"], ["scrutiny", "n.", "仔細審查"], ["significant", "adj.", "重要的；顯著的"],
+    ["skeptical", "adj.", "懷疑的"], ["speculate", "v.", "推測；投機"], ["spontaneous", "adj.", "自發的；自然的"],
+    ["subsequent", "adj.", "隨後的"], ["substantial", "adj.", "大量的；實質的"], ["subtle", "adj.", "微妙的；不易察覺的"],
+    ["sufficient", "adj.", "足夠的"], ["sustain", "v.", "維持；承受"], ["tendency", "n.", "趨勢；傾向"],
+    ["tentative", "adj.", "暫定的；試探性的"], ["theoretical", "adj.", "理論上的"], ["thorough", "adj.", "徹底的；詳盡的"],
+    ["tolerate", "v.", "容忍；忍受"], ["transform", "v.", "轉變；改造"], ["transition", "n.", "過渡；轉變"],
+    ["transparent", "adj.", "透明的；公開的"], ["ultimate", "adj.", "最終的；極致的"], ["undergo", "v.", "經歷；接受"],
+    ["undermine", "v.", "削弱；破壞"], ["universal", "adj.", "普遍的；通用的"], ["valid", "adj.", "有效的；合理的"],
+    ["verify", "v.", "核實；驗證"], ["versatile", "adj.", "多才多藝的；多用途的"], ["viable", "adj.", "可行的"],
+    ["vulnerable", "adj.", "脆弱的；易受傷害的"], ["widespread", "adj.", "廣泛的；普遍的"], ["yield", "v.", "產生；屈服"]
   ];
   var wordOffset = 0;
   function renderDailyWord() {
@@ -1084,6 +1256,145 @@
     });
   });
 
+  /* ---------------- 手動行事曆（月曆，存 localStorage，不連帳號） ---------------- */
+  var CAL_KEY_PREFIX = "personal-homepage-calendar-";
+  var calGrid = document.getElementById("calGrid");
+  var calMonthTitle = document.getElementById("calMonthTitle");
+  var calStatus = document.getElementById("calStatus");
+  var dayEditOverlay = document.getElementById("dayEditOverlay");
+  var dayEditArea = document.getElementById("dayEditArea");
+  var dayEditClearBtn = document.getElementById("dayEditClear");
+  var calNow = new Date();
+  var calViewYear = calNow.getFullYear();
+  var calViewMonth = calNow.getMonth(); /* 0-11 */
+  var calSelectedKey = null;
+  var editingKey = null;
+
+  function calPad(n) { return ("0" + n).slice(-2); }
+  function calDateKey(y, m, d) { return y + "-" + calPad(m + 1) + "-" + calPad(d); }
+  function calLoadEntry(key) {
+    try { return window.localStorage.getItem(CAL_KEY_PREFIX + key) || ""; }
+    catch (e) { return ""; }
+  }
+  function calSaveEntry(key, text) {
+    try {
+      if (text) window.localStorage.setItem(CAL_KEY_PREFIX + key, text);
+      else window.localStorage.removeItem(CAL_KEY_PREFIX + key);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function renderCalendar() {
+    calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
+    calGrid.innerHTML = "";
+    var today = new Date();
+    var todayKey = calDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+    var firstWeekday = new Date(calViewYear, calViewMonth, 1).getDay();
+    var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+    var cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+    var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    for (var i = 0; i < cellCount; i++) {
+      var date = new Date(calViewYear, calViewMonth, i - firstWeekday + 1);
+      var y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+      var key = calDateKey(y, m, d);
+      var entry = calLoadEntry(key);
+      var cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "cal-day";
+      if (m !== calViewMonth) cell.classList.add("other-month");
+      if (date.getDay() === 0 || date.getDay() === 6) cell.classList.add("weekend");
+      if (key === todayKey) cell.classList.add("today");
+      if (key === calSelectedKey) cell.classList.add("selected");
+      cell.setAttribute("aria-label",
+        y + " 年 " + (m + 1) + " 月 " + d + " 日" + weekdays[date.getDay()] +
+        (key === todayKey ? "（今天）" : "") +
+        (entry ? "，行程：" + entry.replace(/\s+/g, " ") : "，點選輸入行程"));
+      var num = document.createElement("span");
+      num.className = "cal-day-num";
+      num.textContent = d;
+      cell.appendChild(num);
+      if (entry) {
+        var ev = document.createElement("span");
+        ev.className = "cal-day-event";
+        ev.textContent = entry;
+        cell.appendChild(ev);
+      }
+      (function (k, dt) {
+        cell.addEventListener("click", function () { openDayEditor(k, dt); });
+      })(key, date);
+      calGrid.appendChild(cell);
+    }
+  }
+
+  function openDayEditor(key, date) {
+    editingKey = key;
+    calSelectedKey = key;
+    var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    document.getElementById("dayEditTitle").textContent =
+      date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日・" + weekdays[date.getDay()];
+    dayEditArea.value = calLoadEntry(key);
+    dayEditClearBtn.hidden = !dayEditArea.value;
+    renderCalendar();
+    dayEditOverlay.classList.add("open");
+    setTimeout(function () {
+      dayEditArea.focus();
+      dayEditArea.setSelectionRange(dayEditArea.value.length, dayEditArea.value.length);
+    }, 30);
+  }
+  function closeDayEditor() {
+    dayEditOverlay.classList.remove("open");
+    editingKey = null;
+  }
+  document.getElementById("dayEditCancel").addEventListener("click", closeDayEditor);
+  dayEditOverlay.addEventListener("click", function (e) { if (e.target === dayEditOverlay) closeDayEditor(); });
+  document.addEventListener("keydown", function (e) {
+    if (!dayEditOverlay.classList.contains("open")) return;
+    if (e.key === "Escape") closeDayEditor();
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") document.getElementById("dayEditSave").click();
+  });
+  document.getElementById("dayEditSave").addEventListener("click", function () {
+    if (!editingKey) return;
+    var text = dayEditArea.value.replace(/\s+$/, "");
+    if (!calSaveEntry(editingKey, text)) {
+      calStatus.textContent = "注意：這個瀏覽器目前無法儲存行程，重新整理後會消失。";
+    } else {
+      calStatus.textContent = text ? "行程已儲存。" : "這天的行程已清除。";
+    }
+    closeDayEditor();
+    renderCalendar();
+    scheduleSyncUpload();
+  });
+  dayEditClearBtn.addEventListener("click", function () {
+    if (!editingKey) return;
+    if (!calSaveEntry(editingKey, "")) {
+      calStatus.textContent = "注意：這個瀏覽器目前無法儲存行程，重新整理後會消失。";
+    } else {
+      calStatus.textContent = "這天的行程已清除。";
+    }
+    closeDayEditor();
+    renderCalendar();
+    scheduleSyncUpload();
+  });
+
+  document.getElementById("calPrevBtn").addEventListener("click", function () {
+    calViewMonth -= 1;
+    if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
+    renderCalendar();
+  });
+  document.getElementById("calNextBtn").addEventListener("click", function () {
+    calViewMonth += 1;
+    if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
+    renderCalendar();
+  });
+  document.getElementById("calTodayBtn").addEventListener("click", function () {
+    var today = new Date();
+    calViewYear = today.getFullYear();
+    calViewMonth = today.getMonth();
+    calSelectedKey = calDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+    renderCalendar();
+  });
+  renderCalendar();
+
   /* ---------------- 記事（自動存 localStorage） ---------------- */
   var notesArea = document.getElementById("notesArea");
   var notesStatus = document.getElementById("notesStatus");
@@ -1093,6 +1404,7 @@
   } catch (e) { /* 讀不到就當空的 */ }
   var notesTimer = null;
   notesArea.addEventListener("input", function () {
+    scheduleSyncUpload();
     notesStatus.textContent = "儲存中…";
     clearTimeout(notesTimer);
     notesTimer = setTimeout(function () {
@@ -1107,6 +1419,324 @@
       }
     }, 350);
   });
+
+  /* ---------------- 跨電腦同步（GitHub 私人倉庫 pppchin3/homepage-data） ----------------
+     token 由使用者在「同步設定」貼上，只存 localStorage，絕不寫進程式碼。
+     同步內容：手動行事曆行程＋記事，存在該 repo 的 data.json。 */
+  var SYNC_TOKEN_KEY = "personal-homepage-github-token-v1";
+  var SYNC_STATE_KEY = "personal-homepage-sync-state-v1";
+  var SYNC_API_URL = "https://api.github.com/repos/pppchin3/homepage-data/contents/data.json";
+  var syncStatusEl = document.getElementById("syncStatus");
+  var syncModalStatusEl = document.getElementById("syncModalStatus");
+  var syncOverlay = document.getElementById("syncOverlay");
+  var syncTokenInput = document.getElementById("syncTokenInput");
+  var syncRemoveBtn = document.getElementById("syncRemoveBtn");
+  var syncTimer = null;
+  var syncRetryTimer = null;
+  var syncInFlight = false;
+  var syncQueued = false;
+
+  function syncToken() {
+    try { return window.localStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+  function syncLastKnown() {
+    try {
+      var state = JSON.parse(window.localStorage.getItem(SYNC_STATE_KEY) || "null");
+      return (state && state.cloudUpdatedAt) || null;
+    } catch (e) { return null; }
+  }
+  function syncRemember(cloudUpdatedAt) {
+    try {
+      window.localStorage.setItem(SYNC_STATE_KEY, JSON.stringify({ cloudUpdatedAt: cloudUpdatedAt }));
+    } catch (e) { /* 存不了就下次重新合併 */ }
+  }
+  function setSyncStatus(text) {
+    syncStatusEl.textContent = text;
+    syncModalStatusEl.textContent = text;
+  }
+  function syncTimeText() {
+    var now = new Date();
+    return ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+  }
+
+  /* 本機資料 <-> 同步資料 */
+  function collectLocalData() {
+    var calendar = {};
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var key = window.localStorage.key(i);
+        if (key && key.indexOf(CAL_KEY_PREFIX) === 0) {
+          var dateKey = key.slice(CAL_KEY_PREFIX.length);
+          var value = window.localStorage.getItem(key);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && value) calendar[dateKey] = value;
+        }
+      }
+    } catch (e) { /* 讀不到就當空的 */ }
+    return { calendar: calendar, notes: notesArea.value || "" };
+  }
+  function normalizeData(data) {
+    var calendar = {};
+    var src = (data && data.calendar) || {};
+    Object.keys(src).sort().forEach(function (k) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof src[k] === "string" && src[k]) calendar[k] = src[k];
+    });
+    return { calendar: calendar, notes: (data && typeof data.notes === "string") ? data.notes : "" };
+  }
+  function dataEquals(a, b) {
+    return JSON.stringify(normalizeData(a)) === JSON.stringify(normalizeData(b));
+  }
+  /* 合併：同一天衝突以雲端為準；記事 strict 時完全以雲端為準 */
+  function mergeCloudWins(local, cloud, strictNotes) {
+    var calendar = {};
+    var l = normalizeData(local), c = normalizeData(cloud);
+    Object.keys(l.calendar).forEach(function (k) { calendar[k] = l.calendar[k]; });
+    Object.keys(c.calendar).forEach(function (k) { calendar[k] = c.calendar[k]; });
+    return {
+      calendar: calendar,
+      notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes)
+    };
+  }
+  function applyData(data) {
+    var normalized = normalizeData(data);
+    try {
+      var toRemove = [];
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var key = window.localStorage.key(i);
+        if (key && key.indexOf(CAL_KEY_PREFIX) === 0) toRemove.push(key);
+      }
+      toRemove.forEach(function (k) { window.localStorage.removeItem(k); });
+      Object.keys(normalized.calendar).forEach(function (dateKey) {
+        window.localStorage.setItem(CAL_KEY_PREFIX + dateKey, normalized.calendar[dateKey]);
+      });
+      window.localStorage.setItem(NOTES_KEY, normalized.notes);
+    } catch (e) { /* 本機存不了，畫面仍更新 */ }
+    notesArea.value = normalized.notes;
+    renderCalendar();
+  }
+
+  /* GitHub Contents API（base64 注意中文 UTF-8） */
+  function encodeBase64Utf8(text) {
+    var bytes = new TextEncoder().encode(text);
+    var binary = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+  function decodeBase64Utf8(base64) {
+    var binary = atob(String(base64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+  function ghRequest(method, body) {
+    return fetch(SYNC_API_URL, {
+      method: method,
+      headers: {
+        "Authorization": "Bearer " + syncToken(),
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var json = null;
+        try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
+        return { status: res.status, json: json };
+      });
+    });
+  }
+  /* 網路錯誤或 5xx 自動重試一次 */
+  function ghRequestRetry(method, body) {
+    return ghRequest(method, body).then(function (res) {
+      if (res.status >= 500) throw { status: res.status, retryable: true };
+      return res;
+    }).catch(function (err) {
+      if (err && err.status && err.status < 500) throw err;
+      return new Promise(function (resolve) { setTimeout(resolve, 1000); })
+        .then(function () { return ghRequest(method, body); });
+    });
+  }
+  function getCloud() {
+    return ghRequestRetry("GET").then(function (res) {
+      if (res.status === 404) return null; /* data.json 還不存在 */
+      if (res.status !== 200 || !res.json) throw { status: res.status };
+      var data = JSON.parse(decodeBase64Utf8(res.json.content || ""));
+      return { sha: res.json.sha, data: normalizeData(data), updatedAt: data.updatedAt || null };
+    });
+  }
+  function putCloud(data, sha) {
+    var updatedAt = new Date().toISOString();
+    var normalized = normalizeData(data);
+    var payload = {
+      version: 1,
+      updatedAt: updatedAt,
+      calendar: normalized.calendar,
+      notes: normalized.notes
+    };
+    var body = {
+      message: "Update homepage data",
+      content: encodeBase64Utf8(JSON.stringify(payload, null, 2))
+    };
+    if (sha) body.sha = sha;
+    return ghRequestRetry("PUT", body).then(function (res) {
+      if (res.status !== 200 && res.status !== 201) throw { status: res.status };
+      syncRemember(updatedAt);
+      return updatedAt;
+    });
+  }
+  function syncFailed(err) {
+    if (err && (err.status === 401 || err.status === 403)) {
+      setSyncStatus("同步失敗：token 可能已失效或權限不足，請到「同步設定」檢查。");
+    } else {
+      setSyncStatus("同步失敗（本機已存好，稍後會自動再試）");
+      clearTimeout(syncRetryTimer);
+      syncRetryTimer = setTimeout(function () { uploadSync(); }, 30000);
+    }
+  }
+
+  /* 開啟頁面：先拉雲端，衝突以雲端為準 */
+  function pullSync() {
+    if (!syncToken()) {
+      setSyncStatus("本機模式（未設定同步）");
+      return;
+    }
+    setSyncStatus("同步中…");
+    getCloud().then(function (cloud) {
+      var local = collectLocalData();
+      if (!cloud) {
+        return putCloud(local, null).then(function () {
+          setSyncStatus("已同步（" + syncTimeText() + "）");
+        });
+      }
+      var lastKnown = syncLastKnown();
+      if (!lastKnown) {
+        /* 這台電腦第一次同步：本機與雲端合併，衝突以雲端為準 */
+        var merged = mergeCloudWins(local, cloud.data, false);
+        applyData(merged);
+        if (dataEquals(merged, cloud.data)) {
+          syncRemember(cloud.updatedAt);
+          setSyncStatus("已同步（" + syncTimeText() + "）");
+          return null;
+        }
+        return putCloud(merged, cloud.sha).then(function () {
+          setSyncStatus("已同步（" + syncTimeText() + "）");
+        });
+      }
+      if (cloud.updatedAt !== lastKnown) {
+        /* 雲端有較新資料：以雲端覆蓋本機 */
+        applyData(cloud.data);
+        syncRemember(cloud.updatedAt);
+        setSyncStatus("已同步（" + syncTimeText() + "）");
+        return null;
+      }
+      /* 雲端沒變，本機若有未上傳的修改就補上傳 */
+      if (!dataEquals(local, cloud.data)) {
+        return putCloud(local, cloud.sha).then(function () {
+          setSyncStatus("已同步（" + syncTimeText() + "）");
+        });
+      }
+      setSyncStatus("已同步（" + syncTimeText() + "）");
+      return null;
+    }).catch(syncFailed);
+  }
+
+  /* 編輯後上傳：先 GET 最新 sha 避免 409，409 時重抓合併再試一次 */
+  function uploadSync() {
+    if (!syncToken()) return;
+    if (syncInFlight) { syncQueued = true; return; }
+    syncInFlight = true;
+    setSyncStatus("同步中…");
+    function attempt(isRetry) {
+      return getCloud().then(function (cloud) {
+        var local = collectLocalData();
+        if (cloud && syncLastKnown() && cloud.updatedAt !== syncLastKnown()) {
+          var merged = mergeCloudWins(local, cloud.data, true);
+          applyData(merged);
+          if (dataEquals(merged, cloud.data)) {
+            syncRemember(cloud.updatedAt);
+            return null;
+          }
+          return putCloud(merged, cloud.sha);
+        }
+        if (cloud && dataEquals(local, cloud.data)) {
+          syncRemember(cloud.updatedAt);
+          return null;
+        }
+        return putCloud(local, cloud ? cloud.sha : null);
+      }).catch(function (err) {
+        if (err && err.status === 409 && !isRetry) return attempt(true);
+        throw err;
+      });
+    }
+    attempt(false).then(function () {
+      setSyncStatus("已同步（" + syncTimeText() + "）");
+    }).catch(syncFailed).then(function () {
+      syncInFlight = false;
+      if (syncQueued) {
+        syncQueued = false;
+        scheduleSyncUpload();
+      }
+    });
+  }
+  function scheduleSyncUpload() {
+    if (!syncToken()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(uploadSync, 1200);
+  }
+
+  /* 同步設定視窗 */
+  function updateSyncUI() {
+    var has = !!syncToken();
+    syncRemoveBtn.hidden = !has;
+    syncTokenInput.placeholder = has
+      ? "已設定 token（貼上新的可更換，留空按儲存會立即同步）"
+      : "貼上 GitHub token";
+  }
+  document.getElementById("syncSettingsBtn").addEventListener("click", function () {
+    updateSyncUI();
+    syncTokenInput.value = "";
+    if (!syncToken()) {
+      syncModalStatusEl.textContent = "目前是本機模式，設定同步後行程和記事可跨電腦使用。";
+    }
+    syncOverlay.classList.add("open");
+    setTimeout(function () { syncTokenInput.focus(); }, 30);
+  });
+  function closeSyncSettings() { syncOverlay.classList.remove("open"); }
+  document.getElementById("syncCloseBtn").addEventListener("click", closeSyncSettings);
+  syncOverlay.addEventListener("click", function (e) { if (e.target === syncOverlay) closeSyncSettings(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && syncOverlay.classList.contains("open")) closeSyncSettings();
+  });
+  document.getElementById("syncSaveBtn").addEventListener("click", function () {
+    var value = syncTokenInput.value.trim();
+    if (value) {
+      try {
+        window.localStorage.setItem(SYNC_TOKEN_KEY, value);
+      } catch (e) {
+        syncModalStatusEl.textContent = "這個瀏覽器無法儲存 token，同步無法啟用。";
+        return;
+      }
+      syncTokenInput.value = "";
+      updateSyncUI();
+    } else if (!syncToken()) {
+      syncModalStatusEl.textContent = "請先貼上 GitHub token。";
+      syncTokenInput.focus();
+      return;
+    }
+    pullSync();
+  });
+  syncRemoveBtn.addEventListener("click", function () {
+    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程和記事會保留，只是不再同步。", "移除", function () {
+      try { window.localStorage.removeItem(SYNC_TOKEN_KEY); } catch (e) { /* 忽略 */ }
+      updateSyncUI();
+      setSyncStatus("本機模式（未設定同步）");
+    });
+  });
+  window.addEventListener("online", function () { if (syncToken()) pullSync(); });
+  updateSyncUI();
+  pullSync();
 
   /* ---------------- 照片框（自己換照片、3 分鐘輪播） ---------------- */
   var photoImg = document.getElementById("photoImg");

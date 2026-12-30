@@ -81,34 +81,29 @@
     border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap;
   }
   @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
-  .daily-quote {
-    flex: 0 1 430px; min-width: 260px; text-align: left;
+  .today-info {
+    flex: 0 1 440px; min-width: 280px;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 18px 20px 15px; box-shadow: var(--shadow);
-    transition: background .15s ease, transform .15s ease;
+    padding: 16px 20px 14px; box-shadow: var(--shadow);
   }
-  .daily-quote:hover { background: var(--card-hover); }
-  .daily-quote:active { transform: scale(.995); }
-  .daily-quote .q-label {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--accent);
+  .today-info .info-row {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 7px 0;
   }
-  @media (prefers-color-scheme: dark) { .daily-quote .q-label { color: #a9cbf2; } }
-  .daily-quote .q-label .q-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: 0 0 auto; }
-  .daily-quote .q-text {
-    display: block; margin-top: 9px;
-    font-size: clamp(19px, 2.4vw, 22px); font-weight: 700; line-height: 1.65; color: var(--ink);
-    transition: opacity .22s ease;
+  .today-info .info-row:not([hidden]) ~ .info-row:not([hidden]) { border-top: 1px dashed var(--line); }
+  .today-info .info-label {
+    flex: 0 0 58px; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent);
+    white-space: nowrap;
   }
-  .daily-quote .q-text.fading { opacity: 0; }
-  .daily-quote .q-hint {
-    display: flex; align-items: center; gap: 5px; margin-top: 10px;
-    font-size: 12.5px; color: var(--ink-soft);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .daily-quote, .daily-quote .q-text { transition: none; }
-    .daily-quote:active { transform: none; }
-  }
+  @media (prefers-color-scheme: dark) { .today-info .info-label { color: #a9cbf2; } }
+  .today-info .info-label .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; align-self: center; }
+  .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; }
+  .today-info .info-value strong { font-weight: 800; }
+  .today-info .info-sub { color: var(--ink-soft); font-size: 13.5px; }
+  .today-info .wx-temp { font-size: 21px; font-weight: 800; }
+  .today-info .word-en { font-size: 19px; font-weight: 800; letter-spacing: .01em; }
+  .today-info .word-pos { color: var(--ink-soft); font-size: 13.5px; font-style: italic; }
 
   /* ---------- 按鈕 ---------- */
   .btn {
@@ -279,7 +274,7 @@
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
     header.top { flex-direction: column; align-items: stretch; padding: 18px 18px; border-radius: 18px; }
-    .daily-quote { flex: none; min-width: 0; width: 100%; }
+    .today-info { flex: none; min-width: 0; width: 100%; }
     .greeting .who { font-size: 14.5px; }
     .greeting .today { font-size: 13px; padding: 4px 10px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -310,11 +305,24 @@
       <p class="who"><strong>朱姷綺</strong></p>
       <span class="today" id="todayText"></span>
     </div>
-    <button class="daily-quote" id="dailyQuoteBtn" type="button" aria-label="每日小語，點一下換一句">
-      <span class="q-label"><span class="q-dot" aria-hidden="true"></span>每日小語</span>
-      <span class="q-text" id="dailyQuoteText" aria-live="polite"></span>
-      <span class="q-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>點一下換一句</span>
-    </button>
+    <div class="today-info" aria-label="今日資訊">
+      <div class="info-row" id="wxRow">
+        <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
+        <span class="info-value" id="wxValue"><span class="info-sub">冬山天氣載入中…</span></span>
+      </div>
+      <div class="info-row" id="holidayRow" hidden>
+        <span class="info-label"><span class="dot" style="background:#e4574d"></span>假日</span>
+        <span class="info-value" id="holidayValue"></span>
+      </div>
+      <div class="info-row" id="termRow" hidden>
+        <span class="info-label"><span class="dot" style="background:#10a37f"></span>節氣</span>
+        <span class="info-value" id="termValue"></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label"><span class="dot" style="background:#f2b33d"></span>單字</span>
+        <span class="info-value" id="wordValue"></span>
+      </div>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="頁面切換">
@@ -590,98 +598,236 @@
   updateHeader();
   setInterval(updateHeader, 60000);
 
-  /* ---------------- 每日小語（依日期換，點一下下一句） ---------------- */
-  var DAILY_QUOTES = [
-    "狗狗搖尾巴的樣子，就是今天最好的招呼。",
-    "和狗狗散步，煩惱會跟著腳步慢慢散掉。",
-    "狗狗睡午覺的模樣，提醒我們也要好好休息。",
-    "狗狗伸個大懶腰，今天也要舒舒服服地開始。",
-    "狗狗靠過來的時候，就先陪牠一下。",
-    "看狗狗追球，連心情都跟著跑起來。",
-    "狗狗的快樂很簡單：一餐好吃的、一次散步、一個擁抱。",
-    "狗狗歪頭看你的時候，世界就變可愛了。",
-    "狗狗在門口等你的樣子，是最溫暖的歡迎。",
-    "狗狗打哈欠的模樣，看了就想跟著放鬆。",
-    "狗狗曬太陽的時候，時間好像也慢了下來。",
-    "狗狗的鼻子忙著聞世界，我們也慢慢看世界。",
-    "狗狗跑起來的耳朵，飛得比風還開心。",
-    "摸摸狗狗的頭，肩膀就沒那麼緊了。",
-    "狗狗趴在腳邊，就是最安靜的陪伴。",
-    "狗狗聽見塑膠袋的聲音，耳朵馬上豎起來。",
-    "狗狗做夢時腳在動，大概正在草地上奔跑。",
-    "狗狗喝水的聲音，聽起來就很療癒。",
-    "狗狗把玩具叼過來，是在邀請你一起玩。",
-    "狗狗淋雨後甩水，煩惱好像也一起甩掉了。",
-    "狗狗的尾巴藏不住心情，開心就是開心。",
-    "狗狗靠著你睡覺，信任就是這麼簡單。",
-    "狗狗看著零食的眼睛，閃閃發亮。",
-    "狗狗在草地上打滾，快樂不用理由。",
-    "黑狗的眼睛亮亮的，像兩顆小星星。",
-    "黃狗的毛色暖暖的，像抱著一小團陽光。",
-    "土狗的耳朵一豎，精神就來了。",
-    "狗狗走路時屁股搖啊搖，心情看得一清二楚。",
-    "狗狗打呼的聲音，是家裡最安心的背景音。",
-    "狗狗把頭放在你腿上，今天就先這樣休息吧。",
-    "狗狗聞到喜歡的味道，尾巴搖得停不下來。",
-    "狗狗睡到四腳朝天，完全不設防的可愛。",
-    "狗狗追自己的尾巴，認真得讓人想笑。",
-    "狗狗聽見你的聲音，馬上跑過來。",
-    "狗狗的腳掌軟軟的，摸了就心情好。",
-    "狗狗在窗邊看外面，好像在等一個好消息。",
-    "和狗狗一起看夕陽，散步也變成小旅行。",
-    "狗狗吃飯吃得香，看著也跟著有食慾。",
-    "狗狗洗完澡香香的，抱起來特別舒服。",
-    "狗狗的舌頭吐出來，就是開心的證明。",
-    "狗狗趴著看你忙，默默陪你把事情做完。",
-    "狗狗在沙發上找好位置，一躺就是一下午。",
-    "狗狗聽見門鈴就衝去門口，盡責又可愛。",
-    "狗狗把下巴擱在你手上，撒嬌不用說話。",
-    "狗狗跑累了就趴下，休息從來不拖延。",
-    "狗狗的新玩具，永遠是全世界最好的玩具。",
-    "狗狗聞遍每棵樹，散步就是牠的探險。",
-    "狗狗睡醒先伸懶腰，再來找你討摸摸。",
-    "狗狗的陪伴不用言語，坐在旁邊就夠了。",
-    "狗狗看見你回家，開心得整隻都在搖。",
-    "狗狗在陽光下打盹，毛摸起來暖暖的。",
-    "狗狗學會新把戲，驕傲得尾巴都翹起來。",
-    "狗狗偷看你吃東西，眼神攻勢最難招架。",
-    "狗狗靠著牆睡著，姿勢奇怪也可愛。",
-    "狗狗的鼻子碰碰你的手，是在說我愛你。",
-    "狗狗陪你走同一條路，每天都有新發現。",
-    "狗狗在雨天穿雨衣，走路都變得神氣。",
-    "狗狗把球放你腳邊，遊戲還沒結束。",
-    "狗狗睡覺時嘆一口氣，好像一天很滿足。",
-    "狗狗跟著音樂搖尾巴，節奏感天生的。",
-    "狗狗的快樂會傳染，看牠笑你也笑。",
-    "狗狗在草地奔跑的樣子，自由又快樂。",
-    "狗狗把頭埋進毯子裡，睡得香甜又安心。",
-    "狗狗聽見零食罐的聲音，反應比誰都快。",
-    "狗狗陪你看電視，看到睡著也沒關係。",
-    "狗狗的眼睛只看著你，全世界就你最重要。",
-    "狗狗散步時回頭等你，怕你跟不上。",
-    "狗狗打噴嚏的樣子，傻得讓人笑出來。",
-    "狗狗趴在門口曬太陽，日子就該這樣過。",
-    "狗狗搖著尾巴迎接明天，今天先好好睡。",
-    "狗狗的擁抱毛茸茸的，煩惱都被擠走了。",
-    "有狗狗在身邊，平凡的一天也閃閃發亮。"
-  ];
-  var quoteOffset = 0;
-  function dailyQuoteIndex() {
-    var now = new Date();
-    var days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-    return ((days + quoteOffset) % DAILY_QUOTES.length + DAILY_QUOTES.length) % DAILY_QUOTES.length;
+  /* ---------------- 今日資訊：天氣／假日倒數／節氣／英文單字 ---------------- */
+  function dayNumber(d) {
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
-  var dailyQuoteText = document.getElementById("dailyQuoteText");
-  function showDailyQuote() { dailyQuoteText.textContent = DAILY_QUOTES[dailyQuoteIndex()]; }
-  showDailyQuote();
-  document.getElementById("dailyQuoteBtn").addEventListener("click", function () {
-    quoteOffset++;
-    dailyQuoteText.classList.add("fading");
-    setTimeout(function () {
-      showDailyQuote();
-      dailyQuoteText.classList.remove("fading");
-    }, 180);
-  });
+  function parseDay(str) {
+    var parts = str.split("-");
+    return Math.floor(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]) / 86400000);
+  }
+  function fmtMD(str) {
+    var parts = str.split("-");
+    return (+parts[1]) + "/" + (+parts[2]);
+  }
+
+  /* 台灣國定假日／連假（2026–2027，含補假的連假起訖） */
+  var HOLIDAYS = [
+    ["2026-01-01", "2026-01-01", "元旦"],
+    ["2026-02-14", "2026-02-22", "春節連假"],
+    ["2026-02-27", "2026-03-01", "228 連假"],
+    ["2026-04-03", "2026-04-06", "兒童節・清明節連假"],
+    ["2026-05-01", "2026-05-03", "勞動節連假"],
+    ["2026-06-19", "2026-06-21", "端午節連假"],
+    ["2026-09-25", "2026-09-28", "中秋節・教師節連假"],
+    ["2026-10-09", "2026-10-11", "國慶連假"],
+    ["2026-10-24", "2026-10-26", "光復節連假"],
+    ["2026-12-25", "2026-12-27", "行憲紀念日連假"],
+    ["2027-01-01", "2027-01-03", "元旦連假"],
+    ["2027-02-04", "2027-02-10", "春節連假"],
+    ["2027-02-27", "2027-03-01", "228 連假"],
+    ["2027-04-03", "2027-04-06", "兒童節・清明節連假"],
+    ["2027-04-30", "2027-05-02", "勞動節連假"],
+    ["2027-06-09", "2027-06-09", "端午節"],
+    ["2027-09-15", "2027-09-15", "中秋節"],
+    ["2027-09-28", "2027-09-28", "教師節"],
+    ["2027-10-09", "2027-10-11", "國慶連假"],
+    ["2027-10-25", "2027-10-25", "光復節"],
+    ["2027-12-24", "2027-12-26", "行憲紀念日連假"],
+    ["2027-12-31", "2028-01-02", "元旦連假"]
+  ];
+  function renderHoliday() {
+    var row = document.getElementById("holidayRow");
+    var el = document.getElementById("holidayValue");
+    var today = dayNumber(new Date());
+    for (var i = 0; i < HOLIDAYS.length; i++) {
+      var start = parseDay(HOLIDAYS[i][0]);
+      var end = parseDay(HOLIDAYS[i][1]);
+      var name = HOLIDAYS[i][2];
+      if (today > end) continue;
+      var range = HOLIDAYS[i][0] === HOLIDAYS[i][1]
+        ? fmtMD(HOLIDAYS[i][0])
+        : fmtMD(HOLIDAYS[i][0]) + "–" + fmtMD(HOLIDAYS[i][1]);
+      if (today >= start) {
+        el.innerHTML = "";
+        var b = document.createElement("strong");
+        b.textContent = "今天放假";
+        el.appendChild(b);
+        el.appendChild(document.createTextNode("・" + name + "（" + range + "）"));
+      } else {
+        var diff = start - today;
+        el.innerHTML = "";
+        el.appendChild(document.createTextNode("距離" + name + "還有 "));
+        var b2 = document.createElement("strong");
+        b2.textContent = diff + " 天";
+        el.appendChild(b2);
+        var sub = document.createElement("span");
+        sub.className = "info-sub";
+        sub.textContent = "（" + range + "）";
+        el.appendChild(sub);
+      }
+      row.hidden = false;
+      return;
+    }
+    row.hidden = true;
+  }
+
+  /* 二十四節氣日期表（2025 冬至 – 2028 小寒） */
+  var SOLAR_TERMS = [
+    ["2025-12-21", "冬至"],
+    ["2026-01-05", "小寒"], ["2026-01-20", "大寒"], ["2026-02-04", "立春"],
+    ["2026-02-18", "雨水"], ["2026-03-05", "驚蟄"], ["2026-03-20", "春分"],
+    ["2026-04-05", "清明"], ["2026-04-20", "穀雨"], ["2026-05-05", "立夏"],
+    ["2026-05-21", "小滿"], ["2026-06-05", "芒種"], ["2026-06-21", "夏至"],
+    ["2026-07-07", "小暑"], ["2026-07-23", "大暑"], ["2026-08-07", "立秋"],
+    ["2026-08-23", "處暑"], ["2026-09-07", "白露"], ["2026-09-23", "秋分"],
+    ["2026-10-08", "寒露"], ["2026-10-23", "霜降"], ["2026-11-07", "立冬"],
+    ["2026-11-22", "小雪"], ["2026-12-07", "大雪"], ["2026-12-22", "冬至"],
+    ["2027-01-05", "小寒"], ["2027-01-20", "大寒"], ["2027-02-04", "立春"],
+    ["2027-02-19", "雨水"], ["2027-03-06", "驚蟄"], ["2027-03-21", "春分"],
+    ["2027-04-05", "清明"], ["2027-04-20", "穀雨"], ["2027-05-06", "立夏"],
+    ["2027-05-21", "小滿"], ["2027-06-06", "芒種"], ["2027-06-21", "夏至"],
+    ["2027-07-07", "小暑"], ["2027-07-23", "大暑"], ["2027-08-08", "立秋"],
+    ["2027-08-23", "處暑"], ["2027-09-08", "白露"], ["2027-09-23", "秋分"],
+    ["2027-10-08", "寒露"], ["2027-10-24", "霜降"], ["2027-11-07", "立冬"],
+    ["2027-11-22", "小雪"], ["2027-12-07", "大雪"], ["2027-12-22", "冬至"],
+    ["2028-01-05", "小寒"]
+  ];
+  function renderSolarTerm() {
+    var row = document.getElementById("termRow");
+    var el = document.getElementById("termValue");
+    var today = dayNumber(new Date());
+    var current = null, next = null;
+    for (var i = 0; i < SOLAR_TERMS.length; i++) {
+      var d = parseDay(SOLAR_TERMS[i][0]);
+      if (d <= today) current = SOLAR_TERMS[i];
+      if (d > today) { next = SOLAR_TERMS[i]; break; }
+    }
+    if (!current && !next) { row.hidden = true; return; }
+    el.innerHTML = "";
+    if (current && parseDay(current[0]) === today) {
+      el.appendChild(document.createTextNode("今天是"));
+      var b = document.createElement("strong");
+      b.textContent = current[1];
+      el.appendChild(b);
+    } else if (current) {
+      el.appendChild(document.createTextNode("現在是"));
+      var b2 = document.createElement("strong");
+      b2.textContent = current[1];
+      el.appendChild(b2);
+    }
+    if (next) {
+      var diff = parseDay(next[0]) - today;
+      var sub = document.createElement("span");
+      sub.className = "info-sub";
+      sub.textContent = "・下一個" + next[1] + "還有 " + diff + " 天（" + fmtMD(next[0]) + "）";
+      el.appendChild(sub);
+    }
+    row.hidden = false;
+  }
+
+  /* 每日英文單字（依日期輪替，同一天固定） */
+  var DAILY_WORDS = [
+    ["brave", "adj.", "勇敢的"], ["curious", "adj.", "好奇的"], ["gentle", "adj.", "溫柔的"],
+    ["journey", "n.", "旅程"], ["harvest", "n.", "收穫；豐收"], ["rainbow", "n.", "彩虹"],
+    ["whisper", "v.", "低聲說"], ["sparkle", "v.", "閃爍"], ["cozy", "adj.", "舒適溫暖的"],
+    ["grateful", "adj.", "感恩的"], ["patient", "adj.", "有耐心的"], ["clever", "adj.", "聰明的"],
+    ["discover", "v.", "發現"], ["adventure", "n.", "冒險"], ["treasure", "n.", "寶藏"],
+    ["sunshine", "n.", "陽光"], ["breeze", "n.", "微風"], ["blossom", "n.", "花朵；開花"],
+    ["mountain", "n.", "山"], ["river", "n.", "河流"], ["ocean", "n.", "海洋"],
+    ["forest", "n.", "森林"], ["island", "n.", "島嶼"], ["village", "n.", "村莊"],
+    ["library", "n.", "圖書館"], ["museum", "n.", "博物館"], ["playground", "n.", "操場；遊樂場"],
+    ["classroom", "n.", "教室"], ["homework", "n.", "家庭作業"], ["practice", "v.", "練習"],
+    ["remember", "v.", "記得"], ["celebrate", "v.", "慶祝"], ["festival", "n.", "節慶"],
+    ["holiday", "n.", "假日"], ["lantern", "n.", "燈籠"], ["dumpling", "n.", "水餃"],
+    ["pineapple", "n.", "鳳梨"], ["butterfly", "n.", "蝴蝶"], ["elephant", "n.", "大象"],
+    ["penguin", "n.", "企鵝"], ["turtle", "n.", "烏龜"], ["rabbit", "n.", "兔子"],
+    ["giraffe", "n.", "長頸鹿"], ["kangaroo", "n.", "袋鼠"], ["dolphin", "n.", "海豚"],
+    ["weather", "n.", "天氣"], ["thunder", "n.", "雷聲"], ["lightning", "n.", "閃電"],
+    ["snowflake", "n.", "雪花"], ["umbrella", "n.", "雨傘"], ["bicycle", "n.", "腳踏車"],
+    ["airplane", "n.", "飛機"], ["train", "n.", "火車"], ["bridge", "n.", "橋"],
+    ["castle", "n.", "城堡"], ["garden", "n.", "花園"], ["kitchen", "n.", "廚房"],
+    ["breakfast", "n.", "早餐"], ["delicious", "adj.", "美味的"], ["healthy", "adj.", "健康的"],
+    ["exercise", "n.", "運動；練習"], ["basketball", "n.", "籃球"], ["pickleball", "n.", "匹克球"],
+    ["champion", "n.", "冠軍"], ["team", "n.", "團隊"], ["winner", "n.", "贏家"],
+    ["smile", "v.", "微笑"], ["laugh", "v.", "大笑"], ["dream", "n.", "夢想"],
+    ["wish", "n.", "願望"], ["future", "n.", "未來"], ["wonderful", "adj.", "精彩的；美好的"]
+  ];
+  function renderDailyWord() {
+    var el = document.getElementById("wordValue");
+    var idx = ((dayNumber(new Date()) % DAILY_WORDS.length) + DAILY_WORDS.length) % DAILY_WORDS.length;
+    var w = DAILY_WORDS[idx];
+    el.innerHTML = "";
+    var en = document.createElement("span");
+    en.className = "word-en";
+    en.textContent = w[0];
+    var pos = document.createElement("span");
+    pos.className = "word-pos";
+    pos.textContent = " " + w[1] + " ";
+    el.appendChild(en);
+    el.appendChild(pos);
+    el.appendChild(document.createTextNode(w[2]));
+  }
+
+  /* 冬山天氣（Open-Meteo，免金鑰；抓不到就整行隱藏） */
+  var WMO_TEXT = {
+    0: "晴", 1: "大致晴朗", 2: "多雲", 3: "陰天", 45: "有霧", 48: "有霧",
+    51: "毛毛雨", 53: "毛毛雨", 55: "毛毛雨", 56: "凍毛毛雨", 57: "凍毛毛雨",
+    61: "小雨", 63: "下雨", 65: "大雨", 66: "凍雨", 67: "凍雨",
+    71: "小雪", 73: "下雪", 75: "大雪", 77: "雪粒",
+    80: "陣雨", 81: "陣雨", 82: "大陣雨", 85: "陣雪", 86: "陣雪",
+    95: "雷雨", 96: "雷雨夾冰雹", 99: "雷雨夾冰雹"
+  };
+  function loadWeather() {
+    var row = document.getElementById("wxRow");
+    var el = document.getElementById("wxValue");
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=24.63&longitude=121.79" +
+      "&current=temperature_2m,weather_code" +
+      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Asia%2FTaipei&forecast_days=1";
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("weather http " + res.status);
+      return res.json();
+    }).then(function (data) {
+      var cur = data && data.current;
+      var daily = data && data.daily;
+      if (!cur || typeof cur.temperature_2m !== "number" || !daily ||
+          !daily.temperature_2m_max || !daily.temperature_2m_min) {
+        throw new Error("weather shape");
+      }
+      var cond = WMO_TEXT[cur.weather_code] || "";
+      el.innerHTML = "";
+      el.appendChild(document.createTextNode("冬山 "));
+      var temp = document.createElement("span");
+      temp.className = "wx-temp";
+      temp.textContent = Math.round(cur.temperature_2m) + "°C";
+      el.appendChild(temp);
+      if (cond) el.appendChild(document.createTextNode(" " + cond));
+      var sub = document.createElement("span");
+      sub.className = "info-sub";
+      var subText = "・今日 " + Math.round(daily.temperature_2m_min[0]) + "–" +
+        Math.round(daily.temperature_2m_max[0]) + "°C";
+      if (daily.precipitation_probability_max &&
+          typeof daily.precipitation_probability_max[0] === "number") {
+        subText += "・降雨機率 " + Math.round(daily.precipitation_probability_max[0]) + "%";
+      }
+      sub.textContent = subText;
+      el.appendChild(sub);
+      row.hidden = false;
+    }).catch(function () {
+      row.hidden = true;
+    });
+  }
+
+  function renderTodayInfo() {
+    renderHoliday();
+    renderSolarTerm();
+    renderDailyWord();
+  }
+  renderTodayInfo();
+  loadWeather();
+  setInterval(renderTodayInfo, 60000);
+  setInterval(loadWeather, 30 * 60 * 1000);
 
   /* ---------------- 渲染 ---------------- */
   var groupsEl = document.getElementById("groups");

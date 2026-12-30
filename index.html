@@ -100,10 +100,10 @@
   .today-info .info-label .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; align-self: center; }
   .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; }
   .today-info .info-value strong { font-weight: 800; }
-  .today-info .info-sub { color: var(--ink-soft); font-size: 13.5px; }
-  .today-info .wx-temp { font-size: 21px; font-weight: 800; }
-  .today-info .word-en { font-size: 19px; font-weight: 800; letter-spacing: .01em; }
-  .today-info .word-pos { color: var(--ink-soft); font-size: 13.5px; font-style: italic; }
+  .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
+  .today-info .wx-temp { font-size: inherit; font-weight: 800; }
+  .today-info .word-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
+  .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
 
   /* ---------- 按鈕 ---------- */
   .btn {
@@ -769,7 +769,7 @@
     el.appendChild(document.createTextNode(w[2]));
   }
 
-  /* 冬山天氣（Open-Meteo，免金鑰；抓不到就整行隱藏） */
+  /* 冬山天氣（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗才隱藏） */
   var WMO_TEXT = {
     0: "晴", 1: "大致晴朗", 2: "多雲", 3: "陰天", 45: "有霧", 48: "有霧",
     51: "毛毛雨", 53: "毛毛雨", 55: "毛毛雨", 56: "凍毛毛雨", 57: "凍毛毛雨",
@@ -778,44 +778,110 @@
     80: "陣雨", 81: "陣雨", 82: "大陣雨", 85: "陣雪", 86: "陣雪",
     95: "雷雨", 96: "雷雨夾冰雹", 99: "雷雨夾冰雹"
   };
-  function loadWeather() {
-    var row = document.getElementById("wxRow");
-    var el = document.getElementById("wxValue");
+  var weatherLoaded = false;
+  function fetchJson(url) {
+    var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
+    var opts = controller ? { signal: controller.signal } : undefined;
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("weather http " + res.status);
+      return res.json();
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+  function renderWeather(el, tempC, cond, minC, maxC, rainPct) {
+    el.innerHTML = "";
+    el.appendChild(document.createTextNode("冬山 "));
+    var temp = document.createElement("span");
+    temp.className = "wx-temp";
+    temp.textContent = Math.round(tempC) + "°C";
+    el.appendChild(temp);
+    if (cond) el.appendChild(document.createTextNode(" " + cond));
+    if (typeof minC === "number" && typeof maxC === "number") {
+      var sub = document.createElement("span");
+      sub.className = "info-sub";
+      var subText = "・今日 " + Math.round(minC) + "–" + Math.round(maxC) + "°C";
+      if (typeof rainPct === "number") {
+        subText += "・降雨機率 " + Math.round(rainPct) + "%";
+      }
+      sub.textContent = subText;
+      el.appendChild(sub);
+    }
+  }
+  function fetchOpenMeteo(el) {
     var url = "https://api.open-meteo.com/v1/forecast?latitude=24.63&longitude=121.79" +
       "&current=temperature_2m,weather_code" +
       "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
       "&timezone=Asia%2FTaipei&forecast_days=1";
-    fetch(url).then(function (res) {
-      if (!res.ok) throw new Error("weather http " + res.status);
-      return res.json();
-    }).then(function (data) {
+    return fetchJson(url).then(function (data) {
       var cur = data && data.current;
       var daily = data && data.daily;
       if (!cur || typeof cur.temperature_2m !== "number" || !daily ||
           !daily.temperature_2m_max || !daily.temperature_2m_min) {
         throw new Error("weather shape");
       }
-      var cond = WMO_TEXT[cur.weather_code] || "";
-      el.innerHTML = "";
-      el.appendChild(document.createTextNode("冬山 "));
-      var temp = document.createElement("span");
-      temp.className = "wx-temp";
-      temp.textContent = Math.round(cur.temperature_2m) + "°C";
-      el.appendChild(temp);
-      if (cond) el.appendChild(document.createTextNode(" " + cond));
-      var sub = document.createElement("span");
-      sub.className = "info-sub";
-      var subText = "・今日 " + Math.round(daily.temperature_2m_min[0]) + "–" +
-        Math.round(daily.temperature_2m_max[0]) + "°C";
-      if (daily.precipitation_probability_max &&
-          typeof daily.precipitation_probability_max[0] === "number") {
-        subText += "・降雨機率 " + Math.round(daily.precipitation_probability_max[0]) + "%";
+      var rain = (daily.precipitation_probability_max &&
+        typeof daily.precipitation_probability_max[0] === "number")
+        ? daily.precipitation_probability_max[0] : null;
+      renderWeather(el, cur.temperature_2m, WMO_TEXT[cur.weather_code] || "",
+        daily.temperature_2m_min[0], daily.temperature_2m_max[0], rain);
+    });
+  }
+  /* 備援來源：Open-Meteo 抓不到時改用 wttr.in（同樣免金鑰、支援 CORS） */
+  var WTTR_TEXT = {
+    "113": "晴", "116": "多雲", "119": "多雲", "122": "陰天", "143": "有霧",
+    "176": "局部陣雨", "179": "局部陣雪", "182": "凍雨", "185": "凍毛毛雨",
+    "200": "雷雨", "227": "吹雪", "230": "暴風雪", "248": "有霧", "260": "有霧",
+    "263": "毛毛雨", "266": "毛毛雨", "281": "凍毛毛雨", "284": "凍毛毛雨",
+    "293": "小雨", "296": "小雨", "299": "下雨", "302": "下雨",
+    "305": "大雨", "308": "大雨", "311": "凍雨", "314": "凍雨", "317": "雨夾雪",
+    "320": "小雪", "323": "小雪", "326": "小雪", "329": "下雪", "332": "下雪",
+    "335": "大雪", "338": "大雪", "350": "冰雹", "353": "陣雨", "356": "陣雨",
+    "359": "大陣雨", "362": "雨夾雪", "365": "雨夾雪", "368": "陣雪", "371": "陣雪",
+    "374": "冰雹", "377": "冰雹", "386": "雷雨", "389": "雷雨",
+    "392": "雷雨夾雪", "395": "雷雨夾雪"
+  };
+  function fetchWttr(el) {
+    return fetchJson("https://wttr.in/24.63,121.79?format=j1").then(function (data) {
+      var cur = data && data.current_condition && data.current_condition[0];
+      var today = data && data.weather && data.weather[0];
+      if (!cur || cur.temp_C == null || isNaN(+cur.temp_C)) {
+        throw new Error("weather shape");
       }
-      sub.textContent = subText;
-      el.appendChild(sub);
+      var rain = null;
+      if (today && today.hourly) {
+        today.hourly.forEach(function (h) {
+          var p = +h.chanceofrain;
+          if (!isNaN(p) && (rain === null || p > rain)) rain = p;
+        });
+      }
+      renderWeather(el, +cur.temp_C, WTTR_TEXT[String(cur.weatherCode)] || "",
+        today ? +today.mintempC : null, today ? +today.maxtempC : null, rain);
+    });
+  }
+  function loadWeather() {
+    var row = document.getElementById("wxRow");
+    var el = document.getElementById("wxValue");
+    /* 載入中先把整列顯示出來，不要消失；已有資料時保留舊資料等更新 */
+    row.hidden = false;
+    if (!weatherLoaded) {
+      el.innerHTML = '<span class="info-sub">冬山天氣載入中…</span>';
+    }
+    fetchOpenMeteo(el).catch(function () {
+      /* 第一次失敗先隔一下重試一次，再換備援來源 */
+      return new Promise(function (resolve) { setTimeout(resolve, 1500); })
+        .then(function () { return fetchOpenMeteo(el); });
+    }).catch(function () {
+      return fetchWttr(el);
+    }).then(function () {
+      weatherLoaded = true;
       row.hidden = false;
     }).catch(function () {
-      row.hidden = true;
+      /* 全部來源都失敗才隱藏（已有舊資料就保留顯示） */
+      if (!weatherLoaded) row.hidden = true;
     });
   }
 

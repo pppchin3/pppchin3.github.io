@@ -67,7 +67,7 @@
     box-shadow: var(--shadow);
     padding: 22px 26px;
   }
-  .greeting { min-width: 0; }
+  .greeting { flex: 0 1 300px; min-width: 0; }
   .greeting .hello {
     margin: 0; font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.25;
   }
@@ -82,7 +82,7 @@
   }
   @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
   .today-info {
-    flex: 0 1 440px; min-width: 280px;
+    flex: 1 0.3 600px; max-width: 650px; min-width: 320px;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 16px 20px 14px; box-shadow: var(--shadow);
   }
@@ -98,7 +98,7 @@
   }
   @media (prefers-color-scheme: dark) { .today-info .info-label { color: #a9cbf2; } }
   .today-info .info-label .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; align-self: center; }
-  .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; }
+  .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; white-space: nowrap; }
   .today-info .info-value strong { font-weight: 800; }
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
@@ -116,6 +116,12 @@
   .word-next:active { transform: translateY(1px); }
   @media (prefers-color-scheme: dark) { .word-next { color: #a9cbf2; } }
   @media (prefers-reduced-motion: reduce) { .word-next { transition: none; } .word-next:active { transform: none; } }
+  /* 窄一點就上下排，資訊框拿整寬，四列維持單行 */
+  @media (max-width: 900px) {
+    header.top { flex-direction: column; align-items: stretch; }
+    .greeting { flex: none; }
+    .today-info { flex: none; width: 100%; max-width: none; min-width: 0; }
+  }
 
   /* ---------- 按鈕 ---------- */
   .btn {
@@ -371,6 +377,7 @@
     .wrap { padding: 16px 14px 32px; }
     header.top { flex-direction: column; align-items: stretch; padding: 18px 18px; border-radius: 18px; }
     .today-info { flex: none; min-width: 0; width: 100%; }
+    .today-info .info-value { white-space: normal; }
     .greeting .who { font-size: 14.5px; }
     .greeting .today { font-size: 13px; padding: 4px 10px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 10px; }

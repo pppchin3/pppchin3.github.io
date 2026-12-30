@@ -362,10 +362,10 @@
   .panel-cal { grid-area: cal; padding: 14px 18px 12px; }
   .panel-photo { grid-area: photo; padding: 14px 18px; display: flex; flex-direction: column; }
   .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 14px 18px; }
-  /* 股市與 NBA 是兩個獨立區塊，上下各占一半，中間有分隔線 */
-  .stock-section { flex: 1 0 auto; display: flex; flex-direction: column; }
-  .nba-section {
-    flex: 1 0 auto; display: flex; flex-direction: column; min-height: 196px;
+  /* NBA 與股市是兩個獨立區塊，上下各占一半，中間有分隔線 */
+  .nba-section { flex: 1 0 auto; display: flex; flex-direction: column; min-height: 196px; }
+  .stock-section {
+    flex: 1 0 auto; display: flex; flex-direction: column;
     border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;
   }
   .nba-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
@@ -909,8 +909,22 @@
       <input id="photoInput" type="file" accept="image/*" multiple hidden aria-label="選擇照片" />
     </section>
 
-    <section class="panel panel-stock" id="jump-stock" aria-labelledby="stockTitle">
-     <div class="stock-section">
+    <section class="panel panel-stock" aria-labelledby="nbaTitle">
+     <div class="nba-section" id="jump-nba" aria-labelledby="nbaTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#552583"></span>
+        <h2 id="nbaTitle">NBA 湖人隊</h2>
+        <span class="spacer"></span>
+        <span class="stock-updated" id="nbaUpdated">讀取中</span>
+        <button class="stock-refresh-btn" id="nbaRefreshBtn" type="button" aria-label="立即更新湖人比分" title="立即更新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
+        </button>
+      </div>
+      <div class="nba-body" id="nbaBody" role="status">
+        <p class="nba-pending">讀取湖人比分中…</p>
+      </div>
+     </div>
+     <div class="stock-section" id="jump-stock" aria-labelledby="stockTitle">
       <div class="panel-head">
         <span class="dot" style="background:#e4574d"></span>
         <h2 id="stockTitle">股市</h2>
@@ -932,20 +946,6 @@
         <button class="btn small primary" type="submit">新增</button>
       </form>
       <p class="stock-status" id="stockStatus" role="status"></p>
-     </div>
-     <div class="nba-section" id="jump-nba" aria-labelledby="nbaTitle">
-      <div class="panel-head">
-        <span class="dot" style="background:#552583"></span>
-        <h2 id="nbaTitle">NBA 湖人隊</h2>
-        <span class="spacer"></span>
-        <span class="stock-updated" id="nbaUpdated">讀取中</span>
-        <button class="stock-refresh-btn" id="nbaRefreshBtn" type="button" aria-label="立即更新湖人比分" title="立即更新">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
-        </button>
-      </div>
-      <div class="nba-body" id="nbaBody" role="status">
-        <p class="nba-pending">讀取湖人比分中…</p>
-      </div>
      </div>
     </section>
   </div>
@@ -1631,8 +1631,8 @@
     if (currentPage === "home") {
       items.push({ label: "行事曆", color: "#4285f4", el: document.getElementById("jump-calendar") });
       items.push({ label: "照片", color: "#f2b33d", el: document.getElementById("jump-photo") });
-      items.push({ label: "股市", color: "#e4574d", el: document.getElementById("jump-stock") });
       items.push({ label: "湖人", color: "#552583", el: document.getElementById("jump-nba") });
+      items.push({ label: "股市", color: "#e4574d", el: document.getElementById("jump-stock") });
     }
     groupOrder().forEach(function (group, groupIdx) {
       var hasItems = links.some(function (l) { return l.group === group; });

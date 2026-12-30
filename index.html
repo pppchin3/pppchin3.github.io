@@ -29,6 +29,9 @@
     --holiday-ink: #c23a30;
     --festival-soft: #fdf0d5;
     --festival-ink: #96660d;
+    --range-soft: #d9f2e7;
+    --range-ink: #076b4a;
+    --range-line: #9fd8c0;
     --shadow: 0 1px 2px rgba(30, 60, 90, .05), 0 6px 18px rgba(30, 60, 90, .06);
     --shadow-hover: 0 2px 4px rgba(30, 60, 90, .07), 0 12px 26px rgba(30, 60, 90, .12);
     --radius: 16px;
@@ -52,6 +55,9 @@
       --holiday-ink: #ffaba2;
       --festival-soft: #3d331e;
       --festival-ink: #f2c96d;
+      --range-soft: #173d30;
+      --range-ink: #7fe3bb;
+      --range-line: #256b52;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
       --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.4);
     }
@@ -153,6 +159,81 @@
   .btn.primary:hover { filter: brightness(1.06); background: var(--accent); }
   .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
   .btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
+
+  /* ---------- 左側快速跳轉（固定在左邊，永遠顯示文字） ---------- */
+  .side-nav {
+    position: fixed; left: 12px; top: 50%; transform: translateY(-50%);
+    z-index: 40; display: flex; flex-direction: column; gap: 2px;
+    max-height: calc(100dvh - 24px); overflow-y: auto; scrollbar-width: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: var(--shadow-hover); padding: 8px 6px;
+  }
+  .side-nav::-webkit-scrollbar { display: none; }
+  /* 螢幕夠寬時停在內容左邊的空白處，不蓋到卡片 */
+  @media (min-width: 1420px) {
+    .side-nav { left: calc((100vw - 1080px) / 2 - 142px); }
+  }
+  .side-nav-btn {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 38px; padding: 0 12px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--ink-soft);
+    font-size: 14px; font-weight: 600; white-space: nowrap; text-align: left;
+    transition: background .15s ease, color .15s ease;
+  }
+  .side-nav-btn .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .side-nav-btn .side-nav-label { display: block; }
+  .side-nav-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .side-nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+  @media (prefers-color-scheme: dark) {
+    .side-nav-btn:hover, .side-nav-btn.active { color: #a9cbf2; }
+  }
+  @media (prefers-reduced-motion: reduce) { .side-nav-btn { transition: none; } }
+  /* 寬度不夠放進左邊空白時：內容往右讓出側欄的位置，側欄不蓋住卡片 */
+  @media (max-width: 1419px) and (min-width: 901px) {
+    .side-nav { left: 10px; }
+    .side-nav-btn { font-size: 13.5px; padding: 0 10px; gap: 7px; }
+    body .wrap {
+      width: min(1080px, calc(100vw - 188px));
+      margin-left: calc(156px + (100vw - 156px - min(1080px, calc(100vw - 188px))) / 2);
+      margin-right: 0;
+    }
+  }
+  @media (max-width: 900px) and (min-width: 641px) {
+    .side-nav { left: 8px; padding: 7px 5px; border-radius: 14px; }
+    .side-nav-btn { font-size: 12.5px; min-height: 36px; padding: 0 9px; gap: 6px; border-radius: 10px; }
+    .side-nav-btn .dot { width: 7px; height: 7px; }
+    body .wrap {
+      width: min(1080px, calc(100vw - 164px));
+      margin-left: calc(132px + (100vw - 132px - min(1080px, calc(100vw - 164px))) / 2);
+      margin-right: 0;
+    }
+  }
+  /* 手機：文字縮小、長名稱自動換兩行，側欄收窄；內容同樣往右讓位，不被擋住 */
+  @media (max-width: 640px) {
+    .side-nav { left: 6px; width: 62px; padding: 6px 4px; gap: 2px; border-radius: 14px; }
+    .side-nav-btn {
+      width: 100%; min-height: 36px; padding: 5px; gap: 0;
+      border-radius: 10px; justify-content: center;
+      font-size: 11.5px; line-height: 1.3; white-space: normal; text-align: center;
+    }
+    .side-nav-btn .dot { display: none; }
+    .side-nav-btn .side-nav-label { word-break: break-word; }
+    body .wrap {
+      width: calc(100vw - 86px);
+      margin-left: 74px; margin-right: 0;
+      padding-left: 6px; padding-right: 6px;
+    }
+  }
+  @media (max-width: 380px) {
+    .side-nav { left: 4px; width: 58px; }
+    .side-nav-btn { font-size: 11px; padding: 5px 4px; }
+    body .wrap {
+      width: calc(100vw - 78px);
+      margin-left: 68px;
+      padding-left: 4px; padding-right: 4px;
+    }
+  }
+  .panel, section.group { scroll-margin-top: 16px; }
 
   /* ---------- groups & cards ---------- */
   section.group { margin-top: 30px; }
@@ -270,7 +351,7 @@
   /* ---------- 首頁面板：行事曆／照片／股市 ---------- */
   .home-panels {
     display: grid; gap: 16px; margin-top: 18px; align-items: stretch;
-    grid-template-columns: 1fr 1.35fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     grid-template-areas: "cal cal" "photo stock";
   }
   .panel {
@@ -315,11 +396,13 @@
     .cal-weekdays span.weekend, .cal-day.weekend .cal-day-num { color: #ff9d94; }
   }
   .cal-day {
+    position: relative;
     min-height: 94px; padding: 7px 8px 8px; text-align: left;
     border: 1px solid var(--line); border-radius: 12px;
     background: var(--bg); color: var(--ink);
     display: flex; flex-direction: column; align-items: stretch; gap: 3px;
-    overflow: hidden; min-width: 0;
+    /* 色帶要延伸到格子外跨過間距，不能裁切 */
+    overflow: visible; min-width: 0;
     transition: border-color .15s ease, background .15s ease;
   }
   .cal-day:hover { border-color: var(--accent); background: var(--card-hover); }
@@ -352,6 +435,40 @@
   }
   .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
   .cal-day-tag.fest { background: var(--festival-soft); color: var(--festival-ink); }
+  .cal-day-tag.range { background: var(--range-soft); color: var(--range-ink); }
+  /* 區間行程：不間斷的連續色帶。色帶固定在格子底部（同一列等高所以對齊），
+     往左右延伸到格子邊緣並跨過格子間距與相鄰天接起來；名稱只寫在每週段落的第一天，
+     中間的天只有色帶、沒有分開的標籤和箭頭。跨週時週六齊右緣、週日齊左緣。 */
+  .cal-day-ranges {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1;
+    display: flex; flex-direction: column; gap: 3px; min-width: 0;
+  }
+  .cal-range {
+    display: flex; align-items: center;
+    min-height: 22px; margin: 0 -2px;
+    font-size: 12px; font-weight: 700; line-height: 1.35;
+    padding: 2px 9px; background: var(--range-soft); color: var(--range-ink);
+    border: 1px solid var(--range-line); border-radius: 999px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* 與左邊相鄰天相接：延伸 12px（內距 8＋邊框 1＋間距一半 3）到間距中點 */
+  .cal-range.cont-left {
+    margin-left: -12px; border-left: 0;
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+  }
+  .cal-range.cont-right {
+    margin-right: -12px; border-right: 0;
+    border-top-right-radius: 0; border-bottom-right-radius: 0;
+  }
+  /* 跨週延續：齊格子外緣，不圓角 */
+  .cal-range.cont-prev {
+    margin-left: -9px; border-left: 0;
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+  }
+  .cal-range.cont-next {
+    margin-right: -9px; border-right: 0;
+    border-top-right-radius: 0; border-bottom-right-radius: 0;
+  }
   .cal-legend { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12.5px; color: var(--ink-soft); }
   .cal-legend .cal-day-tag { font-size: 11.5px; }
   .cal-foot {
@@ -360,12 +477,46 @@
   }
   .cal-foot .spacer { flex: 1; }
   .day-edit-area {
-    display: block; width: 100%; min-height: 150px; resize: vertical;
+    display: block; width: 100%; min-height: 112px; resize: vertical;
     padding: 12px 15px; font-size: 16px; line-height: 1.65;
     border: 1px solid var(--line); border-radius: 13px; background: var(--bg); outline: none;
   }
   .day-edit-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .day-edit-area::placeholder { color: var(--ink-soft); }
+  /* 區間行程（例如一整週導護）編輯區 */
+  .range-section { margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .range-section h4 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+  .range-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .range-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--range-soft); border: 1px solid var(--range-line);
+    border-radius: 12px; padding: 9px 12px;
+  }
+  .range-item .range-item-text { flex: 1; min-width: 0; }
+  .range-item .range-item-title { display: block; font-size: 15px; font-weight: 800; color: var(--range-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .range-item .range-item-dates { display: block; font-size: 13px; color: var(--range-ink); opacity: .85; }
+  .range-delete-btn {
+    flex: 0 0 auto; min-height: 38px; padding: 0 13px; border-radius: 10px;
+    border: 1px solid var(--range-line); background: var(--card); color: var(--danger);
+    font-size: 13.5px; font-weight: 700;
+  }
+  .range-delete-btn.confirming { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .range-field label { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  .range-input {
+    display: block; width: 100%; min-width: 0; min-height: 48px; padding: 0 13px;
+    font-size: 15.5px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); outline: none;
+  }
+  .range-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .range-input::placeholder { color: var(--ink-soft); }
+  .range-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .range-add-btn {
+    width: 100%; margin-top: 14px; min-height: 48px;
+    background: var(--range-soft); border-color: var(--range-line); color: var(--range-ink);
+  }
+  .range-add-btn:hover { background: var(--range-soft); filter: brightness(.98); }
+  .range-status { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-soft); min-height: 1.4em; }
+  .range-status.error { color: var(--danger); font-weight: 600; }
   .modal-actions .spacer { flex: 1; }
   @media (prefers-reduced-motion: reduce) { .cal-day { transition: none; } }
   .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
@@ -467,18 +618,22 @@
     .greeting { padding-left: 8px; }
     .greeting .who { font-size: 14.5px; }
     .greeting .today { font-size: 13px; padding: 4px 10px; }
-    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .card a.main { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
     .card .name { white-space: normal; }
     .tabs { gap: 4px; padding: 5px; margin-top: 14px; }
     .tab { min-height: 48px; font-size: 15.5px; }
     .home-panels {
-      grid-template-columns: 1fr; gap: 13px; margin-top: 14px;
+      grid-template-columns: minmax(0, 1fr); gap: 13px; margin-top: 14px;
       grid-template-areas: "cal" "photo" "stock";
     }
-    .panel { padding: 15px 16px; border-radius: 17px; }
-    .panel-cal { padding: 15px 13px; }
-    .cal-month { font-size: 17.5px; }
+    .panel { padding: 15px 16px; border-radius: 17px; min-width: 0; }
+    .panel-cal { padding: 15px 10px; }
+    .cal-head { gap: 8px; }
+    .cal-toolbar { gap: 6px; }
+    .cal-nav-btn { width: 36px; height: 38px; }
+    .cal-today-btn { min-height: 38px; padding: 0 11px; font-size: 13.5px; }
+    .cal-month { font-size: 16.5px; margin: 0 2px; }
     .cal-hint { display: none; }
     .cal-weekdays, .cal-grid { gap: 4px; }
     .cal-day { min-height: 74px; padding: 5px 5px 6px; border-radius: 10px; gap: 2px; }
@@ -487,6 +642,15 @@
     .cal-day.has-tags .cal-day-event { -webkit-line-clamp: 1; }
     .cal-day-tags { gap: 2px; }
     .cal-day-tag { font-size: 9px; padding: 0 3px; line-height: 1.5; }
+    /* 手機色帶：格子內距 5、間距 4，延伸量跟著縮小，仍跨過間距相接 */
+    .cal-day-ranges { left: 5px; right: 5px; bottom: 6px; }
+    .cal-range { font-size: 10px; min-height: 20px; padding: 1px 6px; line-height: 1.4; }
+    .cal-range.cont-left { margin-left: -8px; }
+    .cal-range.cont-right { margin-right: -8px; }
+    .cal-range.cont-prev { margin-left: -6px; }
+    .cal-range.cont-next { margin-right: -6px; }
+    .range-dates { gap: 8px; }
+    .range-input { font-size: 14.5px; padding: 0 9px; }
     .cal-legend { font-size: 11.5px; }
     .cal-legend .cal-day-tag { font-size: 10.5px; padding: 0 5px; }
     .stock-row { gap: 8px; padding: 9px 0; }
@@ -545,15 +709,16 @@
   <p class="page-hint" id="pageHint" hidden></p>
 
   <div class="home-panels" id="homePanels">
-    <section class="panel panel-cal" aria-labelledby="calTitle">
+    <section class="panel panel-cal" id="jump-calendar" aria-labelledby="calTitle">
       <div class="cal-head">
         <div class="cal-title-row">
           <span class="dot" style="background:#4285f4"></span>
           <h2 id="calTitle">行事曆</h2>
         </div>
-        <span class="cal-legend" aria-label="圖例：紅色標籤是放假日，黃色標籤是節日">
+        <span class="cal-legend" aria-label="圖例：紅色標籤是放假日，黃色標籤是節日，綠色標籤是區間行程">
           <span class="cal-day-tag off">放假</span>
           <span class="cal-day-tag fest">節日</span>
+          <span class="cal-day-tag range">區間行程</span>
         </span>
       </div>
       <div class="cal-toolbar">
@@ -561,7 +726,7 @@
         <h3 class="cal-month" id="calMonthTitle"></h3>
         <button class="cal-nav-btn" id="calNextBtn" type="button" aria-label="下個月">›</button>
         <button class="btn cal-today-btn" id="calTodayBtn" type="button">回今天</button>
-        <span class="cal-hint">點某一天，就能輸入那天的行程。</span>
+        <span class="cal-hint">點某一天輸入行程，或新增一整段的區間行程。</span>
       </div>
       <div class="cal-weekdays" aria-hidden="true">
         <span class="weekend">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="weekend">六</span>
@@ -574,7 +739,7 @@
       </div>
     </section>
 
-    <section class="panel panel-photo" aria-labelledby="photoTitle">
+    <section class="panel panel-photo" id="jump-photo" aria-labelledby="photoTitle">
       <div class="panel-head">
         <span class="dot" style="background:#f2b33d"></span>
         <h2 id="photoTitle">照片</h2>
@@ -650,7 +815,7 @@
       <input id="photoInput" type="file" accept="image/*" multiple hidden aria-label="選擇照片" />
     </section>
 
-    <section class="panel panel-stock" aria-labelledby="stockTitle">
+    <section class="panel panel-stock" id="jump-stock" aria-labelledby="stockTitle">
       <div class="panel-head">
         <span class="dot" style="background:#e4574d"></span>
         <h2 id="stockTitle">股市</h2>
@@ -689,12 +854,35 @@
   </footer>
 </div>
 
+<!-- 側邊快速跳轉（按鈕依目前分頁由程式產生） -->
+<nav class="side-nav" id="sideNav" aria-label="快速跳轉到各區域"></nav>
+
 <!-- 行程編輯 -->
 <div class="overlay" id="dayEditOverlay" role="dialog" aria-modal="true" aria-labelledby="dayEditTitle">
   <div class="modal">
     <h3 id="dayEditTitle">行程</h3>
     <p class="sub">一行一件事就可以，存好後會顯示在月曆格子裡。</p>
     <textarea class="day-edit-area" id="dayEditArea" rows="6" placeholder="例如：&#10;09:00 教務會議&#10;下午交研習表件"></textarea>
+    <div class="range-section">
+      <h4>區間行程</h4>
+      <div id="rangeList"></div>
+      <div class="range-field">
+        <label for="rangeTitleInput">行程名稱</label>
+        <input class="range-input" id="rangeTitleInput" type="text" autocomplete="off" maxlength="40" placeholder="例如：導護" aria-label="區間行程名稱" />
+      </div>
+      <div class="range-dates">
+        <div class="range-field">
+          <label for="rangeStartInput">開始日期</label>
+          <input class="range-input" id="rangeStartInput" type="date" aria-label="區間行程開始日期" />
+        </div>
+        <div class="range-field">
+          <label for="rangeEndInput">結束日期</label>
+          <input class="range-input" id="rangeEndInput" type="date" aria-label="區間行程結束日期" />
+        </div>
+      </div>
+      <button class="btn range-add-btn" type="button" id="rangeAddBtn">新增區間行程</button>
+      <p class="range-status" id="rangeStatus" role="status"></p>
+    </div>
     <div class="modal-actions">
       <button class="btn" type="button" id="dayEditClear">清除這天</button>
       <span class="spacer"></span>
@@ -1312,15 +1500,97 @@
     return card;
   }
 
+  /* ---------------- 側邊快速跳轉 ----------------
+     按鈕依目前分頁產生：首頁是行事曆／照片／股市＋各連結分類，
+     教導／教學依該頁分類；切換分頁時 render() 會重建。 */
+  var sideNavEl = document.getElementById("sideNav");
+  var sideNavTargets = []; /* [{ btn, el }]，供捲動標示目前區域 */
+  function sideNavLabel(group) {
+    /* 去掉分類名稱前面的 emoji，側邊按鈕只留文字 */
+    return group.replace(/^[^0-9A-Za-z\u4e00-\u9fff]+/, "") || group;
+  }
+  function renderSideNav() {
+    sideNavEl.innerHTML = "";
+    sideNavTargets = [];
+    var items = [];
+    if (currentPage === "home") {
+      items.push({ label: "行事曆", color: "#4285f4", el: document.getElementById("jump-calendar") });
+      items.push({ label: "照片", color: "#f2b33d", el: document.getElementById("jump-photo") });
+      items.push({ label: "股市", color: "#e4574d", el: document.getElementById("jump-stock") });
+    }
+    groupOrder().forEach(function (group, groupIdx) {
+      var hasItems = links.some(function (l) { return l.group === group; });
+      if (!hasItems) return;
+      items.push({
+        label: sideNavLabel(group),
+        color: GROUP_COLORS[group] || "#3a7bd5",
+        el: document.getElementById("jump-group-" + groupIdx)
+      });
+    });
+    items.forEach(function (item) {
+      if (!item.el) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "side-nav-btn";
+      btn.title = "跳到「" + item.label + "」";
+      btn.setAttribute("aria-label", "跳到「" + item.label + "」區域");
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.background = item.color;
+      dot.setAttribute("aria-hidden", "true");
+      var label = document.createElement("span");
+      label.className = "side-nav-label";
+      label.textContent = item.label;
+      btn.appendChild(dot);
+      btn.appendChild(label);
+      (function (target, button) {
+        button.addEventListener("click", function () {
+          var reduceMotion = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          setSideNavActive(button);
+        });
+      })(item.el, btn);
+      sideNavEl.appendChild(btn);
+      sideNavTargets.push({ btn: btn, el: item.el });
+    });
+    sideNavEl.hidden = !sideNavTargets.length;
+    updateSideNavActive();
+  }
+  function setSideNavActive(activeBtn) {
+    sideNavTargets.forEach(function (t) {
+      t.btn.classList.toggle("active", t.btn === activeBtn);
+    });
+  }
+  function updateSideNavActive() {
+    if (!sideNavTargets.length) return;
+    var current = sideNavTargets[0];
+    sideNavTargets.forEach(function (t) {
+      if (t.el.getBoundingClientRect().top <= 180) current = t;
+    });
+    setSideNavActive(current.btn);
+  }
+  var sideNavScrollTicking = false;
+  window.addEventListener("scroll", function () {
+    if (sideNavScrollTicking) return;
+    sideNavScrollTicking = true;
+    window.requestAnimationFrame(function () {
+      sideNavScrollTicking = false;
+      updateSideNavActive();
+    });
+  }, { passive: true });
+
   function render() {
     groupsEl.innerHTML = "";
     var anyShown = false;
-    groupOrder().forEach(function (group) {
+    groupOrder().forEach(function (group, groupIdx) {
       var items = links.filter(function (l) { return l.group === group; });
       if (!items.length) return;
       anyShown = true;
       var section = document.createElement("section");
       section.className = "group";
+      section.id = "jump-group-" + groupIdx;
+      section.setAttribute("data-jump-group", group);
       var head = document.createElement("div");
       head.className = "group-head";
       var dot = document.createElement("span");
@@ -1352,6 +1622,7 @@
       empty.appendChild(document.createTextNode("目前沒有連結，要加連結跟阿丸說就好。"));
       groupsEl.appendChild(empty);
     }
+    renderSideNav();
   }
   render();
 
@@ -1442,6 +1713,65 @@
       else window.localStorage.removeItem(CAL_KEY_PREFIX + key);
       return true;
     } catch (e) { return false; }
+  }
+
+  /* 區間行程（例如 12/28–12/31 導護）：新增一次，整段每一天都標示。
+     存 localStorage，並納入 GitHub 同步 data.json 的 ranges 欄位。
+     key 不用 CAL_KEY_PREFIX 開頭，避免單日行程的收集／覆寫掃到它。 */
+  var RANGES_KEY = "personal-homepage-ranges-v1";
+  function isValidDateKey(key) {
+    if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    var p = key.split("-");
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return dt.getUTCFullYear() === +p[0] && dt.getUTCMonth() === +p[1] - 1 && dt.getUTCDate() === +p[2];
+  }
+  function rangeDayCount(start, end) {
+    var a = start.split("-"), b = end.split("-");
+    return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000) + 1;
+  }
+  function cleanRanges(list) {
+    var seen = {};
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (r) {
+      if (!r || typeof r !== "object") return;
+      var title = typeof r.title === "string" ? r.title.trim().slice(0, 40) : "";
+      if (!title || !isValidDateKey(r.start) || !isValidDateKey(r.end) || r.end < r.start) return;
+      if (rangeDayCount(r.start, r.end) > 366) return;
+      var id = (typeof r.id === "string" && r.id) ? r.id : uid();
+      if (seen[id]) id = uid();
+      seen[id] = true;
+      out.push({ id: id, title: title, start: r.start, end: r.end });
+    });
+    out.sort(function (a, b) {
+      if (a.start !== b.start) return a.start < b.start ? -1 : 1;
+      if (a.end !== b.end) return a.end < b.end ? -1 : 1;
+      return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+    });
+    return out;
+  }
+  function loadRanges() {
+    try {
+      var raw = window.localStorage.getItem(RANGES_KEY);
+      return raw ? cleanRanges(JSON.parse(raw)) : [];
+    } catch (e) { return []; }
+  }
+  function saveRanges(ranges) {
+    try {
+      window.localStorage.setItem(RANGES_KEY, JSON.stringify(cleanRanges(ranges)));
+      return true;
+    } catch (e) { return false; }
+  }
+  function rangesOnDay(ranges, key) {
+    return ranges.filter(function (r) { return r.start <= key && key <= r.end; });
+  }
+  function fmtRangeDates(r) {
+    function md(key, withYear) {
+      var p = key.split("-");
+      return (withYear ? (+p[0]) + "/" : "") + (+p[1]) + "/" + (+p[2]);
+    }
+    var crossYear = r.start.slice(0, 4) !== r.end.slice(0, 4);
+    if (r.start === r.end) return md(r.start, crossYear);
+    return md(r.start, crossYear) + "–" + md(r.end, crossYear) + "（共 " + rangeDayCount(r.start, r.end) + " 天）";
   }
 
   /* 台灣假日與節日（2026–2027，依人事行政總處辦公日曆表核對）
@@ -1556,6 +1886,7 @@
     var firstWeekday = new Date(calViewYear, calViewMonth, 1).getDay();
     var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
     var cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+    var allRanges = loadRanges();
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     for (var i = 0; i < cellCount; i++) {
       var date = new Date(calViewYear, calViewMonth, i - firstWeekday + 1);
@@ -1563,12 +1894,13 @@
       var key = calDateKey(y, m, d);
       var entry = calLoadEntry(key);
       var marks = calMarks(key);
+      var dayRanges = rangesOnDay(allRanges, key);
       var cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cal-day";
       if (m !== calViewMonth) cell.classList.add("other-month");
       if (date.getDay() === 0 || date.getDay() === 6) cell.classList.add("weekend");
-      if (marks.length) cell.classList.add("has-tags");
+      if (marks.length || dayRanges.length) cell.classList.add("has-tags");
       if (marks.some(function (mk) { return mk[1]; })) cell.classList.add("holiday");
       if (key === todayKey) cell.classList.add("today");
       if (key === calSelectedKey) cell.classList.add("selected");
@@ -1576,6 +1908,9 @@
         y + " 年 " + (m + 1) + " 月 " + d + " 日" + weekdays[date.getDay()] +
         (key === todayKey ? "（今天）" : "") +
         (marks.length ? "，" + calMarksText(key) : "") +
+        (dayRanges.length ? "，區間行程：" + dayRanges.map(function (r) {
+          return r.title + "（" + fmtRangeDates(r) + "）";
+        }).join("、") : "") +
         (entry ? "，行程：" + entry.replace(/\s+/g, " ") : "，點選輸入行程"));
       var num = document.createElement("span");
       num.className = "cal-day-num";
@@ -1592,6 +1927,38 @@
         });
         cell.appendChild(tags);
       }
+      if (dayRanges.length) {
+        /* 色帶固定在格子底部，先把底部空間留出來，行程文字才不會被色帶蓋住 */
+        var bandRows = Math.min(dayRanges.length, 3) + (dayRanges.length > 3 ? 1 : 0);
+        cell.style.paddingBottom = (8 + bandRows * 22 + (bandRows - 1) * 3 + 6) + "px";
+        var rangeWrap = document.createElement("span");
+        rangeWrap.className = "cal-day-ranges";
+        var weekday = date.getDay();
+        dayRanges.slice(0, 3).forEach(function (r) {
+          var label = document.createElement("span");
+          var isStart = key === r.start;
+          var isEnd = key === r.end;
+          /* 連續色帶：與相鄰天相接（cont-left/right 跨過格子間距），
+             跨週時週六齊右緣（cont-next）、週日齊左緣（cont-prev）；
+             名稱只寫在每週段落的第一天，其餘天只有色帶。 */
+          var classes = "cal-range";
+          if (!isStart && weekday !== 0) classes += " cont-left";
+          if (!isStart && weekday === 0) classes += " cont-prev";
+          if (!isEnd && weekday !== 6) classes += " cont-right";
+          if (!isEnd && weekday === 6) classes += " cont-next";
+          label.className = classes;
+          label.textContent = (isStart || weekday === 0) ? r.title : "\u00a0";
+          label.title = r.title + "（" + fmtRangeDates(r) + "）";
+          rangeWrap.appendChild(label);
+        });
+        if (dayRanges.length > 3) {
+          var more = document.createElement("span");
+          more.className = "cal-range";
+          more.textContent = "還有 " + (dayRanges.length - 3) + " 個";
+          rangeWrap.appendChild(more);
+        }
+        cell.appendChild(rangeWrap);
+      }
       if (entry) {
         var ev = document.createElement("span");
         ev.className = "cal-day-event";
@@ -1605,6 +1972,123 @@
     }
   }
 
+  var rangeListEl = document.getElementById("rangeList");
+  var rangeTitleInput = document.getElementById("rangeTitleInput");
+  var rangeStartInput = document.getElementById("rangeStartInput");
+  var rangeEndInput = document.getElementById("rangeEndInput");
+  var rangeStatusEl = document.getElementById("rangeStatus");
+  function setRangeStatus(text, isError) {
+    rangeStatusEl.textContent = text || "";
+    rangeStatusEl.classList.toggle("error", !!isError);
+  }
+  /* 列出涵蓋目前編輯這一天的區間行程，可直接刪除（點兩次確認，避免誤刪） */
+  function renderRangeList() {
+    rangeListEl.innerHTML = "";
+    var covering = editingKey ? rangesOnDay(loadRanges(), editingKey) : [];
+    if (!covering.length) return;
+    var list = document.createElement("div");
+    list.className = "range-list";
+    covering.forEach(function (r) {
+      var item = document.createElement("div");
+      item.className = "range-item";
+      var text = document.createElement("span");
+      text.className = "range-item-text";
+      var title = document.createElement("span");
+      title.className = "range-item-title";
+      title.textContent = r.title;
+      var dates = document.createElement("span");
+      dates.className = "range-item-dates";
+      dates.textContent = fmtRangeDates(r);
+      text.appendChild(title);
+      text.appendChild(dates);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "range-delete-btn";
+      del.textContent = "刪除";
+      del.setAttribute("aria-label", "刪除區間行程「" + r.title + "」" + fmtRangeDates(r));
+      del.addEventListener("click", function () {
+        if (!del.classList.contains("confirming")) {
+          del.classList.add("confirming");
+          del.textContent = "確定刪除？";
+          setTimeout(function () {
+            del.classList.remove("confirming");
+            del.textContent = "刪除";
+          }, 3500);
+          return;
+        }
+        var remaining = loadRanges().filter(function (x) { return x.id !== r.id; });
+        if (!saveRanges(remaining)) {
+          setRangeStatus("注意：這個瀏覽器目前無法儲存，重新整理後會恢復。", true);
+          return;
+        }
+        setRangeStatus("已刪除「" + r.title + "」（" + fmtRangeDates(r) + "）。");
+        calStatus.textContent = "區間行程已刪除。";
+        renderRangeList();
+        renderCalendar();
+        scheduleSyncUpload();
+      });
+      item.appendChild(text);
+      item.appendChild(del);
+      list.appendChild(item);
+    });
+    rangeListEl.appendChild(list);
+  }
+  document.getElementById("rangeAddBtn").addEventListener("click", function () {
+    var title = rangeTitleInput.value.trim();
+    var start = rangeStartInput.value;
+    var end = rangeEndInput.value;
+    if (!title) {
+      setRangeStatus("請先輸入行程名稱，例如：導護。", true);
+      rangeTitleInput.focus();
+      return;
+    }
+    if (!isValidDateKey(start) || !isValidDateKey(end)) {
+      setRangeStatus("請選開始日期和結束日期。", true);
+      return;
+    }
+    if (end < start) {
+      setRangeStatus("結束日期不能比開始日期早，請再檢查一次。", true);
+      rangeEndInput.focus();
+      return;
+    }
+    if (rangeDayCount(start, end) > 366) {
+      setRangeStatus("區間太長了，最多一年，請縮短一點。", true);
+      return;
+    }
+    var ranges = loadRanges();
+    var duplicate = ranges.some(function (r) {
+      return r.title === title && r.start === start && r.end === end;
+    });
+    if (duplicate) {
+      setRangeStatus("已經有一個一模一樣的區間行程了，不用重複新增。", true);
+      return;
+    }
+    var added = { id: uid(), title: title, start: start, end: end };
+    ranges.push(added);
+    if (!saveRanges(ranges)) {
+      setRangeStatus("注意：這個瀏覽器目前無法儲存，重新整理後會消失。", true);
+      return;
+    }
+    rangeTitleInput.value = "";
+    setRangeStatus("已新增「" + title + "」（" + fmtRangeDates(added) + "），月曆上每一天都標好了。");
+    calStatus.textContent = "區間行程已新增：" + title + "（" + fmtRangeDates(added) + "）。";
+    renderRangeList();
+    renderCalendar();
+    scheduleSyncUpload();
+  });
+  rangeStartInput.addEventListener("change", function () {
+    if (isValidDateKey(rangeStartInput.value) &&
+        (!isValidDateKey(rangeEndInput.value) || rangeEndInput.value < rangeStartInput.value)) {
+      rangeEndInput.value = rangeStartInput.value;
+    }
+  });
+  rangeTitleInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      document.getElementById("rangeAddBtn").click();
+    }
+  });
+
   function openDayEditor(key, date) {
     editingKey = key;
     calSelectedKey = key;
@@ -1615,6 +2099,11 @@
       (marksText ? "・" + marksText : "");
     dayEditArea.value = calLoadEntry(key);
     dayEditClearBtn.hidden = !dayEditArea.value;
+    rangeTitleInput.value = "";
+    rangeStartInput.value = key;
+    rangeEndInput.value = key;
+    setRangeStatus("");
+    renderRangeList();
     renderCalendar();
     dayEditOverlay.classList.add("open");
     setTimeout(function () {
@@ -2035,7 +2524,7 @@
     } catch (e) { /* 讀不到就當空的 */ }
     var storedNotes = "";
     try { storedNotes = window.localStorage.getItem(NOTES_KEY) || ""; } catch (e) { /* 保留相容用 */ }
-    return { calendar: calendar, notes: storedNotes, watchlist: watchlist.slice() };
+    return { calendar: calendar, notes: storedNotes, watchlist: watchlist.slice(), ranges: loadRanges() };
   }
   function normalizeData(data) {
     var calendar = {};
@@ -2047,23 +2536,39 @@
       calendar: calendar,
       notes: (data && typeof data.notes === "string") ? data.notes : "",
       /* 舊資料沒有 watchlist 欄位時回傳 null，代表「未知」，合併時保留本機自選 */
-      watchlist: (data && Array.isArray(data.watchlist)) ? cleanWatchlist(data.watchlist) : null
+      watchlist: (data && Array.isArray(data.watchlist)) ? cleanWatchlist(data.watchlist) : null,
+      /* 舊資料沒有 ranges 欄位時同樣回傳 null，保留本機區間行程 */
+      ranges: (data && Array.isArray(data.ranges)) ? cleanRanges(data.ranges) : null
     };
   }
   function dataEquals(a, b) {
     return JSON.stringify(normalizeData(a)) === JSON.stringify(normalizeData(b));
   }
   /* 合併：同一天衝突以雲端為準；notes strict 時完全以雲端為準（相容保留）；
-     watchlist 雲端有欄位就以雲端為準，舊資料沒有就保留本機 */
+     watchlist 雲端有欄位就以雲端為準，舊資料沒有就保留本機。
+     ranges：第一次同步（非 strict）本機與雲端依 id 合併不遺失；
+     之後雲端有較新資料（strict）以雲端為準，刪除才會同步過來。 */
   function mergeCloudWins(local, cloud, strictNotes) {
     var calendar = {};
     var l = normalizeData(local), c = normalizeData(cloud);
     Object.keys(l.calendar).forEach(function (k) { calendar[k] = l.calendar[k]; });
     Object.keys(c.calendar).forEach(function (k) { calendar[k] = c.calendar[k]; });
+    var ranges;
+    if (c.ranges === null) {
+      ranges = l.ranges;
+    } else if (strictNotes) {
+      ranges = c.ranges;
+    } else {
+      var byId = {};
+      (l.ranges || []).forEach(function (r) { byId[r.id] = r; });
+      c.ranges.forEach(function (r) { byId[r.id] = r; });
+      ranges = cleanRanges(Object.keys(byId).map(function (id) { return byId[id]; }));
+    }
     return {
       calendar: calendar,
       notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes),
-      watchlist: c.watchlist !== null ? c.watchlist : l.watchlist
+      watchlist: c.watchlist !== null ? c.watchlist : l.watchlist,
+      ranges: ranges
     };
   }
   function applyData(data) {
@@ -2079,6 +2584,9 @@
         window.localStorage.setItem(CAL_KEY_PREFIX + dateKey, normalized.calendar[dateKey]);
       });
       window.localStorage.setItem(NOTES_KEY, normalized.notes);
+      if (normalized.ranges !== null) {
+        window.localStorage.setItem(RANGES_KEY, JSON.stringify(normalized.ranges));
+      }
     } catch (e) { /* 本機存不了，畫面仍更新 */ }
     if (normalized.watchlist !== null &&
         JSON.stringify(normalized.watchlist) !== JSON.stringify(watchlist)) {
@@ -2161,7 +2669,8 @@
       updatedAt: updatedAt,
       calendar: normalized.calendar,
       notes: normalized.notes,
-      watchlist: normalized.watchlist !== null ? normalized.watchlist : watchlist.slice()
+      watchlist: normalized.watchlist !== null ? normalized.watchlist : watchlist.slice(),
+      ranges: normalized.ranges !== null ? normalized.ranges : loadRanges()
     };
     var body = {
       message: "Update homepage data",

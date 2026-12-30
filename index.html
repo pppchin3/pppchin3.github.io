@@ -67,7 +67,7 @@
     box-shadow: var(--shadow);
     padding: 22px 26px;
   }
-  .greeting { flex: 0 1 300px; min-width: 0; }
+  .greeting { flex: 0 1 260px; min-width: 0; }
   .greeting .hello {
     margin: 0; font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.25;
   }
@@ -82,7 +82,7 @@
   }
   @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
   .today-info {
-    flex: 1 0.3 600px; max-width: 650px; min-width: 320px;
+    flex: 1 1 660px; max-width: 740px; min-width: 340px;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 16px 20px 14px; box-shadow: var(--shadow);
   }
@@ -98,7 +98,7 @@
   }
   @media (prefers-color-scheme: dark) { .today-info .info-label { color: #a9cbf2; } }
   .today-info .info-label .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; align-self: center; }
-  .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; white-space: nowrap; }
+  .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .today-info .info-value strong { font-weight: 800; }
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
@@ -270,11 +270,6 @@
   .cal-title-row { display: flex; align-items: center; gap: 10px; }
   .cal-title-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
   .cal-title-row h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
-  .cal-btn {
-    flex: 0 0 auto; text-decoration: none; white-space: nowrap;
-    min-height: 46px; padding: 0 18px; font-size: 15px; border-radius: 13px;
-  }
-  .cal-btn svg { width: 18px; height: 18px; }
   .cal-toolbar {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     margin: 8px 0 12px;
@@ -376,8 +371,10 @@
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
     header.top { flex-direction: column; align-items: stretch; padding: 18px 18px; border-radius: 18px; }
-    .today-info { flex: none; min-width: 0; width: 100%; }
-    .today-info .info-value { white-space: normal; }
+    .today-info { flex: none; min-width: 0; width: 100%; padding: 14px 16px 12px; }
+    .today-info .info-row { gap: 8px; }
+    .today-info .info-label { flex-basis: 46px; }
+    .today-info .info-value { font-size: clamp(13px, 3.7vw, 15px); }
     .greeting .who { font-size: 14.5px; }
     .greeting .today { font-size: 13px; padding: 4px 10px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -391,8 +388,6 @@
     }
     .panel { padding: 15px 16px; border-radius: 17px; }
     .panel-cal { padding: 15px 13px; }
-    .cal-btn { min-height: 44px; padding: 0 13px; font-size: 14px; }
-    .cal-btn svg { width: 16px; height: 16px; }
     .cal-month { font-size: 17.5px; }
     .cal-hint { display: none; }
     .cal-weekdays, .cal-grid { gap: 4px; }
@@ -455,10 +450,6 @@
           <span class="dot" style="background:#4285f4"></span>
           <h2 id="calTitle">行事曆</h2>
         </div>
-        <a class="btn primary cal-btn" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="M7.5 14h3M7.5 17.5h6"/></svg>
-          開啟 Google 行事曆 ↗
-        </a>
       </div>
       <div class="cal-toolbar">
         <button class="cal-nav-btn" id="calPrevBtn" type="button" aria-label="上個月">‹</button>
@@ -1009,9 +1000,9 @@
     if (typeof minC === "number" && typeof maxC === "number") {
       var sub = document.createElement("span");
       sub.className = "info-sub";
-      var subText = "・今日 " + Math.round(minC) + "–" + Math.round(maxC) + "°C";
+      var subText = "・" + Math.round(minC) + "–" + Math.round(maxC) + "°C";
       if (typeof rainPct === "number") {
-        subText += "・降雨機率 " + Math.round(rainPct) + "%";
+        subText += "・降雨 " + Math.round(rainPct) + "%";
       }
       sub.textContent = subText;
       el.appendChild(sub);

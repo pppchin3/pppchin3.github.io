@@ -106,13 +106,12 @@
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
   .word-next {
     flex: 0 0 auto; align-self: center;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 10px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; padding: 0; border-radius: 50%;
     border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent);
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; white-space: nowrap;
     transition: background .15s ease, border-color .15s ease;
   }
-  .word-next svg { width: 13px; height: 13px; }
+  .word-next svg { width: 15px; height: 15px; }
   .word-next:hover { border-color: var(--accent); }
   .word-next:active { transform: translateY(1px); }
   @media (prefers-color-scheme: dark) { .word-next { color: #a9cbf2; } }
@@ -342,7 +341,7 @@
         <span class="info-label"><span class="dot" style="background:#f2b33d"></span>單字</span>
         <span class="info-value" id="wordValue"></span>
         <button class="word-next" id="wordNextBtn" type="button" aria-label="換下一個單字" title="下一個單字">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>下一個
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
         </button>
       </div>
     </div>

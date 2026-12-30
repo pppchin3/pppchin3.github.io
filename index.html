@@ -27,8 +27,6 @@
     --holiday-bg: #fdf1f0;
     --holiday-soft: #fbe3e1;
     --holiday-ink: #c23a30;
-    --festival-soft: #fdf0d5;
-    --festival-ink: #96660d;
     --range-soft: #fbd9ae;
     --range-ink: #7a4413;
     --range-line: #eda75c;
@@ -56,8 +54,6 @@
       --holiday-bg: #2e2429;
       --holiday-soft: #452c30;
       --holiday-ink: #ffaba2;
-      --festival-soft: #3d331e;
-      --festival-ink: #f2c96d;
       --range-soft: #5a3d1e;
       --range-ink: #f5c48d;
       --range-line: #8a5f2a;
@@ -435,7 +431,7 @@
   }
   /* 月曆格子：日期置中加粗、下方農曆小字。
      不用顏色區分星期或行程：格子一律白色（深色模式用卡片底色），
-     只有放假日格子帶一點淡紅、假日／節日標籤與區間色帶有顏色 */
+     只有放假日格子帶一點淡紅、國定假日標籤與區間色帶有顏色 */
   .cal-day {
     position: relative;
     min-height: 128px; padding: 7px 6px 8px; text-align: center;
@@ -477,7 +473,7 @@
     border: 1px solid var(--line);
   }
   .cal-chip.more { background: var(--card); color: var(--ink-soft); border-style: dashed; }
-  /* 假日（紅字）與節日標籤：和行程一樣滿版色塊 */
+  /* 國定假日（紅字）標籤：和行程一樣滿版色塊 */
   .cal-day.holiday:not(.today) .cal-day-num { color: var(--danger); }
   @media (prefers-color-scheme: dark) {
     .cal-day.holiday:not(.today) .cal-day-num { color: #ff9d94; }
@@ -489,8 +485,6 @@
     padding: 2px 6px; border-radius: 6px;
   }
   .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
-  .cal-day-tag.fest { background: var(--festival-soft); color: var(--festival-ink); }
-  .cal-day-tag.range { background: var(--range-soft); color: var(--range-ink); }
   .cal-legend .cal-day-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; }
   /* 區間行程：不間斷的連續色帶，固定在農曆下方同一高度（同一列對齊），
      往左右延伸跨過格子間距與相鄰天接起來；名稱只寫在每週段落的第一天，
@@ -776,10 +770,8 @@
           <span class="dot" style="background:#4285f4"></span>
           <h2 id="calTitle">行事曆</h2>
         </div>
-        <span class="cal-legend" aria-label="圖例：紅色標籤是放假日，黃色標籤是節日，淡橘色色帶是區間行程">
+        <span class="cal-legend" aria-label="圖例：紅色標籤是國定假日放假日">
           <span class="cal-day-tag off">放假</span>
-          <span class="cal-day-tag fest">節日</span>
-          <span class="cal-day-tag range">區間行程</span>
         </span>
       </div>
       <div class="cal-toolbar">
@@ -1851,8 +1843,9 @@
     return md(r.start, crossYear) + "–" + md(r.end, crossYear) + "（共 " + rangeDayCount(r.start, r.end) + " 天）";
   }
 
-  /* 台灣假日與節日（2026–2027，依人事行政總處辦公日曆表核對）
-     每筆 [名稱, 是否放假]：放假日紅字＋紅標籤，連假每一天都標；節日黃標籤。 */
+  /* 台灣國定假日（2026–2027，依人事行政總處辦公日曆表核對）
+     每筆 [名稱, 是否放假]：只顯示放假日（紅字＋紅標籤，連假每一天都標），
+     非放假節日（元宵、七夕、聖誕、跨年等）不寫出來。 */
   var CAL_MARKS = {
     /* ---- 2026 ---- */
     "2026-01-01": [["元旦", 1]],
@@ -1946,7 +1939,10 @@
     "2028-01-01": [["元旦", 1]],
     "2028-01-02": [["元旦連假", 1]]
   };
-  function calMarks(key) { return CAL_MARKS[key] || []; }
+  /* 只顯示國定假日／放假日；元宵、七夕、聖誕、跨年等非放假節日不標示 */
+  function calMarks(key) {
+    return (CAL_MARKS[key] || []).filter(function (mk) { return mk[1]; });
+  }
   function calMarksText(key) {
     var marks = calMarks(key);
     if (!marks.length) return "";
@@ -2109,7 +2105,7 @@
         tags.className = "cal-day-tags";
         marks.forEach(function (mk) {
           var tag = document.createElement("span");
-          tag.className = "cal-day-tag " + (mk[1] ? "off" : "fest");
+          tag.className = "cal-day-tag off";
           tag.textContent = mk[0];
           tags.appendChild(tag);
         });

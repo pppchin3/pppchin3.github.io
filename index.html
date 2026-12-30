@@ -81,29 +81,36 @@
     border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap;
   }
   @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
-  .dogs { flex: 0 0 auto; width: clamp(150px, 26vw, 230px); }
-  .dogs svg { display: block; width: 100%; height: auto; }
+  .daily-quote {
+    flex: 0 1 430px; min-width: 260px; text-align: left;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px 20px 15px; box-shadow: var(--shadow);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .daily-quote:hover { background: var(--card-hover); }
+  .daily-quote:active { transform: scale(.995); }
+  .daily-quote .q-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--accent);
+  }
+  @media (prefers-color-scheme: dark) { .daily-quote .q-label { color: #a9cbf2; } }
+  .daily-quote .q-label .q-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: 0 0 auto; }
+  .daily-quote .q-text {
+    display: block; margin-top: 9px;
+    font-size: clamp(19px, 2.4vw, 22px); font-weight: 700; line-height: 1.65; color: var(--ink);
+    transition: opacity .22s ease;
+  }
+  .daily-quote .q-text.fading { opacity: 0; }
+  .daily-quote .q-hint {
+    display: flex; align-items: center; gap: 5px; margin-top: 10px;
+    font-size: 12.5px; color: var(--ink-soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .daily-quote, .daily-quote .q-text { transition: none; }
+    .daily-quote:active { transform: none; }
+  }
 
-  /* ---------- toolbar ---------- */
-  .toolbar {
-    display: flex; gap: 10px; align-items: stretch; margin: 22px 0 6px; flex-wrap: wrap;
-  }
-  .searchbox {
-    flex: 1 1 260px; display: flex; align-items: center; gap: 9px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 0 14px; box-shadow: var(--shadow); min-height: 48px;
-  }
-  .searchbox svg { flex: 0 0 auto; color: var(--ink-soft); }
-  .searchbox input {
-    flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
-    font-size: 16px; min-height: 46px; padding: 0;
-  }
-  .searchbox input::placeholder { color: var(--ink-soft); }
-  .searchbox kbd {
-    flex: 0 0 auto; font-family: inherit; font-size: 12px; color: var(--ink-soft);
-    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px;
-    background: var(--bg);
-  }
+  /* ---------- 按鈕 ---------- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     min-height: 48px; padding: 0 18px; border-radius: 14px;
@@ -114,19 +121,8 @@
   .btn:hover { background: var(--card-hover); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .btn.primary:hover { filter: brightness(1.06); background: var(--accent); }
-  .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  @media (prefers-color-scheme: dark) { .btn[aria-pressed="true"] { color: #a9cbf2; } }
   .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
   .btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
-
-  .editbar {
-    display: none; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin-top: 12px; padding: 12px 16px;
-    background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: 14px;
-    font-size: 14px;
-  }
-  body.editing .editbar { display: flex; }
-  .editbar .spacer { flex: 1; }
 
   /* ---------- groups & cards ---------- */
   section.group { margin-top: 30px; }
@@ -170,19 +166,6 @@
     display: block; font-size: 13px; color: var(--ink-soft); line-height: 1.45; margin-top: 1px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .card-actions {
-    display: none; flex-direction: column; justify-content: center; gap: 6px;
-    padding: 8px 10px 8px 0;
-  }
-  body.editing .card-actions { display: flex; }
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 10px; padding: 0;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft);
-  }
-  .icon-btn:hover { color: var(--ink); background: var(--accent-soft); }
-  .icon-btn.del:hover { color: var(--danger); background: rgba(214,69,69,.1); border-color: var(--danger); }
-  .icon-btn svg { width: 17px; height: 17px; }
 
   .empty {
     text-align: center; color: var(--ink-soft); padding: 56px 20px;
@@ -197,7 +180,6 @@
     color: var(--ink-soft); font-size: 13px;
   }
   footer .spacer { flex: 1; }
-  .storage-note { color: var(--danger); font-weight: 600; }
 
   /* ---------- modal ---------- */
   .overlay {
@@ -213,16 +195,6 @@
   }
   .modal h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
   .modal .sub { margin: 0 0 16px; color: var(--ink-soft); font-size: 14px; }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
-  .field input, .field select {
-    width: 100%; min-height: 46px; padding: 9px 13px; font-size: 16px;
-    border: 1px solid var(--line); border-radius: 12px; background: var(--bg); outline: none;
-  }
-  .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .field .hint { font-size: 12.5px; color: var(--ink-soft); margin-top: 5px; }
-  .form-error { display: none; color: var(--danger); font-size: 14px; font-weight: 600; margin: 0 0 12px; }
-  .form-error.show { display: block; }
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
   .modal-actions .btn { min-height: 46px; }
 
@@ -310,15 +282,13 @@
 
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
-    header.top { padding: 18px 18px; border-radius: 18px; }
-    .dogs { width: 128px; }
+    header.top { flex-direction: column; align-items: stretch; padding: 18px 18px; border-radius: 18px; }
+    .daily-quote { flex: none; min-width: 0; width: 100%; }
     .greeting .who { font-size: 14.5px; }
     .greeting .today { font-size: 13px; padding: 4px 10px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
     .card a.main { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
     .card .name, .card .desc { white-space: normal; }
-    .searchbox kbd { display: none; }
-    .toolbar .btn { flex: 1; }
     .tabs { gap: 4px; padding: 5px; margin-top: 14px; }
     .tab { min-height: 48px; font-size: 15.5px; }
     .home-panels {
@@ -332,7 +302,6 @@
   @media (max-width: 380px) {
     .grid { grid-template-columns: 1fr; }
     .card a.main { flex-direction: row; align-items: center; }
-    .dogs { width: 104px; }
   }
 </style>
 </head>
@@ -345,9 +314,45 @@
       <p class="who"><strong>朱姷綺</strong></p>
       <span class="today" id="todayText"></span>
     </div>
-    <div class="dogs" aria-hidden="true">
-      <!-- 黑狗＋黃狗小插圖（內嵌 SVG，不拉伸變形） -->
-      <svg viewBox="0 0 230 146" role="img" aria-label="黑狗和黃狗">
+    <button class="daily-quote" id="dailyQuoteBtn" type="button" aria-label="每日小語，點一下換一句">
+      <span class="q-label"><span class="q-dot" aria-hidden="true"></span>每日小語</span>
+      <span class="q-text" id="dailyQuoteText" aria-live="polite"></span>
+      <span class="q-hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>點一下換一句</span>
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="頁面切換">
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-page="home">首頁</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-page="jiaodao">教導</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-page="xuewu">學務</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-page="jiaoxue">教學</button>
+  </nav>
+
+  <p class="page-hint" id="pageHint" hidden></p>
+
+  <div class="home-panels" id="homePanels">
+    <section class="panel panel-cal" aria-labelledby="calTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#4285f4"></span>
+        <h2 id="calTitle">行事曆</h2>
+        <span class="spacer"></span>
+        <a class="open-link" href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">開啟 Google 行事曆 ↗</a>
+      </div>
+      <iframe class="cal-frame" title="Google 行事曆（pppchin3@gmail.com）" loading="lazy"
+        src="https://calendar.google.com/calendar/embed?src=pppchin3%40gmail.com&amp;ctz=Asia%2FTaipei&amp;mode=AGENDA&amp;showTitle=0&amp;showNav=1&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0&amp;showTz=0"></iframe>
+      <div class="panel-foot">
+        <span>如果這裡是空白的，請確認 Chrome 已登入 pppchin3@gmail.com。</span>
+      </div>
+    </section>
+
+    <section class="panel panel-photo" aria-labelledby="photoTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#f2b33d"></span>
+        <h2 id="photoTitle">照片</h2>
+      </div>
+      <div class="photo-frame">
+        <div id="photoDefault" aria-hidden="true">
+          <svg viewBox="0 0 230 146" role="img" aria-label="黑狗和黃狗">
         <ellipse cx="115" cy="137" rx="100" ry="7" fill="#1e2a36" opacity="0.08"/>
         <!-- 星星點綴 -->
         <path d="M112 18l2.4 6.2L121 26l-6.6 1.8L112 34l-2.4-6.2L103 26l6.6-1.8z" fill="#f2b33d"/>
@@ -398,40 +403,7 @@
         <circle cx="114" cy="127" r="11" fill="#e4574d"/>
         <path d="M104 121 Q114 128 124 121" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
       </svg>
-    </div>
-  </header>
-
-  <nav class="tabs" role="tablist" aria-label="頁面切換">
-    <button class="tab active" type="button" role="tab" aria-selected="true" data-page="home">首頁</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-page="jiaodao">教導</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-page="xuewu">學務</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-page="jiaoxue">教學</button>
-  </nav>
-
-  <p class="page-hint" id="pageHint" hidden></p>
-
-  <div class="home-panels" id="homePanels">
-    <section class="panel panel-cal" aria-labelledby="calTitle">
-      <div class="panel-head">
-        <span class="dot" style="background:#4285f4"></span>
-        <h2 id="calTitle">行事曆</h2>
-        <span class="spacer"></span>
-        <a class="open-link" href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">開啟 Google 行事曆 ↗</a>
-      </div>
-      <iframe class="cal-frame" title="Google 行事曆（pppchin3@gmail.com）" loading="lazy"
-        src="https://calendar.google.com/calendar/embed?src=pppchin3%40gmail.com&amp;ctz=Asia%2FTaipei&amp;mode=AGENDA&amp;showTitle=0&amp;showNav=1&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0&amp;showTz=0"></iframe>
-      <div class="panel-foot">
-        <span>如果這裡是空白的，請確認 Chrome 已登入 pppchin3@gmail.com。</span>
-      </div>
-    </section>
-
-    <section class="panel panel-photo" aria-labelledby="photoTitle">
-      <div class="panel-head">
-        <span class="dot" style="background:#f2b33d"></span>
-        <h2 id="photoTitle">照片</h2>
-      </div>
-      <div class="photo-frame">
-        <div id="photoDefault" aria-hidden="true"></div>
+        </div>
         <img id="photoImg" alt="你放在首頁的照片" hidden />
       </div>
       <div class="photo-controls">
@@ -459,71 +431,13 @@
     </section>
   </div>
 
-  <div class="toolbar">
-    <label class="searchbox">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-      <input id="search" type="search" placeholder="搜尋連結…（例如：表單、論文、PDF）" autocomplete="off" aria-label="搜尋連結" />
-      <kbd>/</kbd>
-    </label>
-    <button class="btn primary" id="addBtn" type="button">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      新增連結
-    </button>
-    <button class="btn" id="editToggle" type="button" aria-pressed="false">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
-      編輯連結
-    </button>
-  </div>
-
-  <div class="editbar" role="status">
-    <span>編輯模式：點每張卡片右邊的鉛筆修改、垃圾桶刪除。變更會存在這台電腦的瀏覽器裡，每一頁分開存。</span>
-    <span class="spacer"></span>
-    <button class="btn small" id="restoreBtn" type="button">恢復預設連結</button>
-    <button class="btn small" id="doneEditBtn" type="button">完成</button>
-  </div>
-
   <main id="groups" aria-live="polite"></main>
 
   <footer>
-    <span>點卡片會在新分頁開啟。</span>
-    <span class="storage-note" id="storageNote" hidden>注意：這個瀏覽器目前無法儲存變更，重新整理後會回到預設連結。</span>
+    <span>點卡片會在新分頁開啟。要增刪連結，跟阿丸說就好。</span>
     <span class="spacer"></span>
     <span>朱姷綺的個人首頁</span>
   </footer>
-</div>
-
-<!-- 新增／編輯表單 -->
-<div class="overlay" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
-  <form class="modal" id="linkForm" novalidate>
-    <h3 id="formTitle">新增連結</h3>
-    <p class="sub">填好後按儲存，連結會出現在首頁上。</p>
-    <p class="form-error" id="formError"></p>
-    <div class="field">
-      <label for="fName">名稱</label>
-      <input id="fName" type="text" placeholder="例如：學校官網" autocomplete="off" />
-    </div>
-    <div class="field">
-      <label for="fUrl">網址</label>
-      <input id="fUrl" type="url" inputmode="url" placeholder="例如：www.example.com" autocomplete="off" />
-      <div class="hint">不用打 https://，我會自動補上。</div>
-    </div>
-    <div class="field">
-      <label for="fDesc">一句小說明（可留空）</label>
-      <input id="fDesc" type="text" placeholder="例如：公告與行事曆" autocomplete="off" />
-    </div>
-    <div class="field">
-      <label for="fGroup">分組</label>
-      <select id="fGroup"></select>
-    </div>
-    <div class="field" id="newGroupField" hidden>
-      <label for="fNewGroup">新分組名稱</label>
-      <input id="fNewGroup" type="text" placeholder="例如：學校行政" autocomplete="off" />
-    </div>
-    <div class="modal-actions">
-      <button class="btn" type="button" id="formCancel">取消</button>
-      <button class="btn primary" type="submit" id="formSave">儲存</button>
-    </div>
-  </form>
 </div>
 
 <!-- 確認對話框 -->
@@ -628,19 +542,10 @@
       jiaoxue: subpageDefaults(["Canva", "Classroom", "YouTube", "ChatGPT", "Gemini", "Google 翻譯", "雲端硬碟"], "教學常用")
     };
   }
-  function pageDefaults(page) {
-    return defaultPages()[page] || [];
-  }
 
-  /* ---------------- 儲存（localStorage，失敗時優雅降級） ----------------
-     新格式 v2：{ pages: { home: [...], jiaodao: [...], xuewu: [...], jiaoxue: [...] } }
-     舊格式 v1（單頁連結陣列）會自動搬到「首頁」，之前改的連結不會消失；
-     之後儲存時也會同步寫回 v1，萬一回到舊版首頁連結還在。 */
-  var STORAGE_KEY = "personal-homepage-links-v1";
-  var PAGES_KEY = "personal-homepage-pages-v2";
+  /* ---------------- 連結固定用預設（要增刪跟阿丸說） ---------------- */
   var NOTES_KEY = "personal-homepage-notes-v1";
   var PHOTOS_KEY = "personal-homepage-photos-v1";
-  var storageOK = true;
   var uidCounter = 0;
   function uid() { return "l" + Date.now().toString(36) + (uidCounter++).toString(36); }
   function cloneWithId(item) {
@@ -649,46 +554,9 @@
     copy.id = uid();
     return copy;
   }
-  function ensureIds(list) {
-    list.forEach(function (item) { if (!item.id) item.id = uid(); });
-    return list;
-  }
-  function loadPages() {
-    var pages = defaultPages();
-    try {
-      var rawV2 = window.localStorage.getItem(PAGES_KEY);
-      if (rawV2) {
-        var parsed = JSON.parse(rawV2);
-        if (parsed && parsed.pages) {
-          ["home", "jiaodao", "xuewu", "jiaoxue"].forEach(function (page) {
-            if (Array.isArray(parsed.pages[page])) pages[page] = ensureIds(parsed.pages[page]);
-          });
-          return pages;
-        }
-      }
-      var rawV1 = window.localStorage.getItem(STORAGE_KEY);
-      if (rawV1) {
-        var old = JSON.parse(rawV1);
-        if (Array.isArray(old) && old.length) pages.home = ensureIds(old);
-      }
-    } catch (e) { storageOK = false; }
-    return pages;
-  }
-  function saveLinks() {
-    pages[currentPage] = links;
-    try {
-      window.localStorage.setItem(PAGES_KEY, JSON.stringify({ pages: pages }));
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pages.home));
-    } catch (e) {
-      storageOK = false;
-      document.getElementById("storageNote").hidden = false;
-    }
-  }
-
-  var pages = loadPages();
+  var pages = defaultPages();
   var currentPage = "home";
   var links = pages.home;
-  if (!storageOK) document.getElementById("storageNote").hidden = false;
 
   /* ---------------- 問候語與日期 ---------------- */
   function updateHeader() {
@@ -703,9 +571,101 @@
   updateHeader();
   setInterval(updateHeader, 60000);
 
+  /* ---------------- 每日小語（依日期換，點一下下一句） ---------------- */
+  var DAILY_QUOTES = [
+    "今天先把一件事做好，就很好了。",
+    "慢慢來，事情也會慢慢完成。",
+    "喝口水，伸個懶腰，再繼續。",
+    "孩子的進步，常常藏在小地方。",
+    "今天的陽光，值得抬頭看一眼。",
+    "累的時候休息，不是偷懶。",
+    "狗狗搖尾巴的時候，煩惱先放旁邊。",
+    "把桌面整理好，心也跟著清爽一點。",
+    "不用一次做到完美，先完成就好。",
+    "一句好話，可以陪孩子一整天。",
+    "下課十分鐘，也要好好喘口氣。",
+    "今天吃一頓喜歡的，犒賞自己。",
+    "事情很多的時候，先做最重要的一件。",
+    "笑一笑，肩膀就沒那麼緊了。",
+    "陪孩子慢慢學，也是一種本事。",
+    "回家路上，看看天空的顏色。",
+    "睡個好覺，明天自然有力氣。",
+    "狗狗的快樂很簡單，我們也可以學一點。",
+    "今天留一點時間，什麼都不做。",
+    "問題想不通時，先去走一走。",
+    "教室裡的笑聲，是很好的回報。",
+    "把擔心寫下來，它就變小了。",
+    "一杯熱茶，剛好配一個安靜的片刻。",
+    "不比較進度，每個孩子都有自己的步調。",
+    "今天也辛苦了，記得對自己溫柔一點。",
+    "窗邊的風，吹一吹就清醒了。",
+    "先吃飽，再處理難題。",
+    "狗狗睡午覺的樣子，提醒我們放鬆。",
+    "小小的完成，也值得開心。",
+    "今天說一句謝謝，給身邊的人。",
+    "忙碌裡留一個空檔，給自己。",
+    "孩子舉手的那一刻，勇氣正在長大。",
+    "雨天就慢慢走，不用趕。",
+    "把手機放下五分鐘，看看四周。",
+    "今天的努力，明天會慢慢看見。",
+    "累了就坐下來，喝點喜歡的。",
+    "和狗狗散步，是很好的充電。",
+    "不順利的一天，也會過去。",
+    "先深呼吸，再回訊息。",
+    "教得慢一點，孩子記得久一點。",
+    "今天買一朵花，或看一棵樹。",
+    "把明天的事，留給明天。",
+    "一點點進步，累積起來很可觀。",
+    "下班後，換個心情再回家。",
+    "狗狗靠過來的時候，就陪牠一下。",
+    "今天的雲，形狀很好看。",
+    "事情做不完，先排好順序就好。",
+    "對孩子多等三秒，答案就出來了。",
+    "休息夠了，腦袋才轉得動。",
+    "吃點水果，補充今天的元氣。",
+    "今天也有一件小事，值得記下來。",
+    "不用把每件事都扛在肩上。",
+    "午休閉眼十分鐘，下午比較輕鬆。",
+    "孩子的笑臉，是教室最好的裝飾。",
+    "散步的時候，煩惱會自己排隊離開。",
+    "今天穿喜歡的衣服，心情會不一樣。",
+    "先照顧好自己，才有力氣照顧別人。",
+    "狗狗伸懶腰的樣子，看了就想笑。",
+    "把難題拆小，一步一步來。",
+    "今天早點休息，明天早點出門看晨光。",
+    "一句鼓勵，可能被孩子記很久。",
+    "週末就好好放空，不想工作的事。",
+    "熱湯下肚，整個人都暖起來。",
+    "今天不求快，求穩穩地做好。",
+    "看狗狗睡覺，心也會安靜下來。",
+    "把感謝說出口，關係就近一點。",
+    "忙完一段，記得站起來動一動。",
+    "孩子的問題，常常很有想像力。",
+    "今天留一首歌的時間給自己。",
+    "不開心的事，睡一覺再看。",
+    "小確幸不用找，留意就有。",
+    "明天又是新的一天，今晚先好好休息。"
+  ];
+  var quoteOffset = 0;
+  function dailyQuoteIndex() {
+    var now = new Date();
+    var days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    return ((days + quoteOffset) % DAILY_QUOTES.length + DAILY_QUOTES.length) % DAILY_QUOTES.length;
+  }
+  var dailyQuoteText = document.getElementById("dailyQuoteText");
+  function showDailyQuote() { dailyQuoteText.textContent = DAILY_QUOTES[dailyQuoteIndex()]; }
+  showDailyQuote();
+  document.getElementById("dailyQuoteBtn").addEventListener("click", function () {
+    quoteOffset++;
+    dailyQuoteText.classList.add("fading");
+    setTimeout(function () {
+      showDailyQuote();
+      dailyQuoteText.classList.remove("fading");
+    }, 180);
+  });
+
   /* ---------------- 渲染 ---------------- */
   var groupsEl = document.getElementById("groups");
-  var searchEl = document.getElementById("search");
 
   function groupOrder() {
     var seen = [], i;
@@ -765,44 +725,14 @@
     a.appendChild(text);
     card.appendChild(a);
 
-    var actions = document.createElement("div");
-    actions.className = "card-actions";
-    var editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "icon-btn";
-    editBtn.title = "編輯「" + item.name + "」";
-    editBtn.setAttribute("aria-label", "編輯「" + item.name + "」");
-    editBtn.innerHTML = svgIcon("pencil");
-    editBtn.addEventListener("click", function () { openForm(item); });
-    var delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "icon-btn del";
-    delBtn.title = "刪除「" + item.name + "」";
-    delBtn.setAttribute("aria-label", "刪除「" + item.name + "」");
-    delBtn.innerHTML = svgIcon("trash");
-    delBtn.addEventListener("click", function () {
-      askConfirm("刪除連結", "確定要刪除「" + item.name + "」嗎？刪掉之後可以用「恢復預設連結」找回預設的連結。", "刪除", function () {
-        links = links.filter(function (l) { return l.id !== item.id; });
-        saveLinks();
-        render();
-      });
-    });
-    actions.appendChild(editBtn);
-    actions.appendChild(delBtn);
-    card.appendChild(actions);
     return card;
   }
 
   function render() {
-    var q = searchEl.value.trim().toLowerCase();
     groupsEl.innerHTML = "";
     var anyShown = false;
     groupOrder().forEach(function (group) {
-      var items = links.filter(function (l) {
-        if (l.group !== group) return false;
-        if (!q) return true;
-        return (l.name + " " + (l.desc || "") + " " + l.group + " " + l.url).toLowerCase().indexOf(q) !== -1;
-      });
+      var items = links.filter(function (l) { return l.group === group; });
       if (!items.length) return;
       anyShown = true;
       var section = document.createElement("section");
@@ -835,147 +765,13 @@
       paw.className = "paw";
       paw.innerHTML = '<svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="20" cy="44" rx="10" ry="14"/><ellipse cx="40" cy="30" rx="10" ry="15"/><ellipse cx="62" cy="30" rx="10" ry="15"/><ellipse cx="82" cy="44" rx="10" ry="14"/></g></svg>';
       empty.appendChild(paw);
-      empty.appendChild(document.createTextNode(
-        q ? "找不到符合「" + searchEl.value.trim() + "」的連結，換個關鍵字試試。" : "目前沒有連結，按上面的「新增連結」加第一個吧。"
-      ));
+      empty.appendChild(document.createTextNode("目前沒有連結，要加連結跟阿丸說就好。"));
       groupsEl.appendChild(empty);
     }
   }
   render();
 
-  /* ---------------- 搜尋 ---------------- */
-  searchEl.addEventListener("input", render);
-  document.addEventListener("keydown", function (e) {
-    var tag = (e.target && e.target.tagName) || "";
-    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-    if (e.key === "/" && !typing) {
-      e.preventDefault();
-      searchEl.focus();
-      searchEl.select();
-    } else if (e.key === "Escape") {
-      if (formOverlay.classList.contains("open")) closeForm();
-      else if (confirmOverlay.classList.contains("open")) closeConfirm();
-      else if (document.activeElement === searchEl && searchEl.value) {
-        searchEl.value = "";
-        render();
-      }
-    }
-  });
-
-  /* ---------------- 編輯模式 ---------------- */
-  var editToggle = document.getElementById("editToggle");
-  function setEditing(on) {
-    document.body.classList.toggle("editing", on);
-    editToggle.setAttribute("aria-pressed", on ? "true" : "false");
-    editToggle.lastChild.textContent = on ? " 完成編輯" : " 編輯連結";
-  }
-  editToggle.addEventListener("click", function () {
-    setEditing(!document.body.classList.contains("editing"));
-  });
-  document.getElementById("doneEditBtn").addEventListener("click", function () { setEditing(false); });
-
-  /* ---------------- 新增／編輯表單 ---------------- */
-  var formOverlay = document.getElementById("formOverlay");
-  var linkForm = document.getElementById("linkForm");
-  var fName = document.getElementById("fName");
-  var fUrl = document.getElementById("fUrl");
-  var fDesc = document.getElementById("fDesc");
-  var fGroup = document.getElementById("fGroup");
-  var fNewGroup = document.getElementById("fNewGroup");
-  var newGroupField = document.getElementById("newGroupField");
-  var formError = document.getElementById("formError");
-  var editingId = null;
-  var NEW_GROUP = "__new__";
-
-  function fillGroupOptions(selected) {
-    fGroup.innerHTML = "";
-    groupOrder().forEach(function (g) {
-      var opt = document.createElement("option");
-      opt.value = g;
-      opt.textContent = g;
-      fGroup.appendChild(opt);
-    });
-    var optNew = document.createElement("option");
-    optNew.value = NEW_GROUP;
-    optNew.textContent = "＋ 新增分組…";
-    fGroup.appendChild(optNew);
-    if (selected && groupOrder().indexOf(selected) !== -1) fGroup.value = selected;
-    syncNewGroupField();
-  }
-  function syncNewGroupField() {
-    newGroupField.hidden = fGroup.value !== NEW_GROUP;
-  }
-  fGroup.addEventListener("change", function () {
-    syncNewGroupField();
-    if (!newGroupField.hidden) fNewGroup.focus();
-  });
-
-  function openForm(item) {
-    editingId = item ? item.id : null;
-    document.getElementById("formTitle").textContent = item ? "編輯連結" : "新增連結";
-    formError.classList.remove("show");
-    fName.value = item ? item.name : "";
-    fUrl.value = item ? item.url : "";
-    fDesc.value = item ? (item.desc || "") : "";
-    fNewGroup.value = "";
-    fillGroupOptions(item ? item.group : null);
-    if (!item && groupOrder().length === 0) {
-      fNewGroup.value = currentPage === "home" ? "常用服務" : PAGE_NAMES[currentPage] + "常用";
-    }
-    formOverlay.classList.add("open");
-    setTimeout(function () { fName.focus(); fName.select(); }, 30);
-  }
-  function closeForm() { formOverlay.classList.remove("open"); }
-  document.getElementById("addBtn").addEventListener("click", function () { openForm(null); });
-  document.getElementById("formCancel").addEventListener("click", closeForm);
-  formOverlay.addEventListener("click", function (e) { if (e.target === formOverlay) closeForm(); });
-
-  function normalizeUrl(raw) {
-    var url = raw.trim();
-    if (!url) return "";
-    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
-    return url;
-  }
-  linkForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = fName.value.trim();
-    var url = normalizeUrl(fUrl.value);
-    var desc = fDesc.value.trim();
-    var group = fGroup.value === NEW_GROUP ? fNewGroup.value.trim() : fGroup.value;
-    function fail(msg, field) {
-      formError.textContent = msg;
-      formError.classList.add("show");
-      if (field) field.focus();
-    }
-    if (!name) return fail("請填連結名稱。", fName);
-    if (!url) return fail("請填網址。", fUrl);
-    try {
-      var parsed = new URL(url);
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("bad");
-    } catch (err) {
-      return fail("這個網址看起來不太對，請檢查一下（例如：www.example.com）。", fUrl);
-    }
-    if (!group) return fail("請填新分組的名稱。", fNewGroup);
-
-    if (editingId) {
-      for (var i = 0; i < links.length; i++) {
-        if (links[i].id === editingId) {
-          links[i].name = name;
-          links[i].url = url;
-          links[i].desc = desc;
-          links[i].group = group;
-          break;
-        }
-      }
-    } else {
-      links.push({ id: uid(), group: group, name: name, url: url, desc: desc });
-    }
-    saveLinks();
-    closeForm();
-    render();
-  });
-
-  /* ---------------- 確認對話框與恢復預設 ---------------- */
+  /* ---------------- 確認對話框 ---------------- */
   var confirmOverlay = document.getElementById("confirmOverlay");
   var confirmCallback = null;
   function askConfirm(title, text, okLabel, cb) {
@@ -998,13 +794,8 @@
     if (cb) cb();
   });
 
-  document.getElementById("restoreBtn").addEventListener("click", function () {
-    var pageName = PAGE_NAMES[currentPage];
-    askConfirm("恢復預設連結", "確定要把「" + pageName + "」這一頁恢復成最初的預設連結嗎？你在這一頁自己新增或修改的連結會被清掉，其他頁不受影響。", "恢復預設", function () {
-      links = pageDefaults(currentPage);
-      saveLinks();
-      render();
-    });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && confirmOverlay.classList.contains("open")) closeConfirm();
   });
 
   /* ---------------- 頁籤切換 ---------------- */
@@ -1025,11 +816,9 @@
       pageHint.hidden = true;
     } else {
       pageHint.hidden = false;
-      pageHint.textContent = "「" + PAGE_NAMES[page] + "」這一頁先放了協作平台常用的連結，之後可以自己增刪（按「編輯連結」），或跟阿丸說幫你加。";
+      pageHint.textContent = "「" + PAGE_NAMES[page] + "」這一頁的連結，要增刪跟阿丸說就好。";
     }
-    document.getElementById("restoreBtn").textContent = "恢復「" + PAGE_NAMES[page] + "」預設連結";
     document.title = page === "home" ? "個人首頁｜朱姷綺" : "個人首頁｜" + PAGE_NAMES[page];
-    searchEl.value = "";
     render();
   }
   tabButtons.forEach(function (btn, idx) {
@@ -1077,9 +866,7 @@
   var photoDeleteBtn = document.getElementById("photoDeleteBtn");
   var photoResetBtn = document.getElementById("photoResetBtn");
 
-  /* 預設插圖：複用頁首的黑狗＋黃狗 SVG（等比例，不拉伸） */
-  var headerDogs = document.querySelector(".dogs svg");
-  if (headerDogs) photoDefault.appendChild(headerDogs.cloneNode(true));
+  /* 預設插圖：黑狗＋黃狗 SVG 直接放在照片框裡（等比例，不拉伸） */
 
   var photos = [];
   try {

@@ -103,11 +103,6 @@
   .today-info .info-value strong { font-weight: 800; }
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
-  .today-info a.info-row { text-decoration: none; color: inherit; cursor: pointer; }
-  .today-info a.info-row:hover .info-value { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  @media (prefers-color-scheme: dark) { .today-info a.info-row:hover .info-value { color: #a9cbf2; } }
-  .today-info .wx-arrow { flex: 0 0 auto; align-self: center; color: var(--accent); font-size: 13px; font-weight: 700; }
-  @media (prefers-color-scheme: dark) { .today-info .wx-arrow { color: #a9cbf2; } }
   .today-info .word-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
   .word-next {
@@ -414,11 +409,10 @@
       <span class="today" id="todayText"></span>
     </div>
     <div class="today-info" aria-label="今日資訊">
-      <a class="info-row" id="wxRow" href="https://soso20261213.github.io/pppchin12/" target="_blank" rel="noopener noreferrer" title="開啟天氣資訊網站">
+      <div class="info-row" id="wxRow">
         <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
-        <span class="info-value" id="wxValue"><span class="info-sub">冬山天氣載入中…</span></span>
-        <span class="wx-arrow" aria-hidden="true">↗</span>
-      </a>
+        <span class="info-value" id="wxValue"><span class="info-sub">冬山天氣讀取中</span></span>
+      </div>
       <div class="info-row" id="holidayRow" hidden>
         <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
         <span class="info-value" id="holidayValue"></span>
@@ -926,9 +920,9 @@
     renderDailyWord();
   });
 
-  /* 冬山天氣（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗也保留整列顯示可點的連結文字） */
+  /* 冬山天氣基本資訊直接顯示（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗也保留整列） */
   var WMO_TEXT = {
-    0: "晴", 1: "大致晴朗", 2: "多雲", 3: "陰天", 45: "有霧", 48: "有霧",
+    0: "晴朗", 1: "晴朗", 2: "多雲", 3: "陰天", 45: "有霧", 48: "有霧",
     51: "毛毛雨", 53: "毛毛雨", 55: "毛毛雨", 56: "凍毛毛雨", 57: "凍毛毛雨",
     61: "小雨", 63: "下雨", 65: "大雨", 66: "凍雨", 67: "凍雨",
     71: "小雪", 73: "下雪", 75: "大雪", 77: "雪粒",
@@ -936,6 +930,7 @@
     95: "雷雨", 96: "雷雨夾冰雹", 99: "雷雨夾冰雹"
   };
   var weatherLoaded = false;
+  var weatherRetryTimer = null;
   function fetchJson(url) {
     var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, 8000) : null;
@@ -949,29 +944,36 @@
       throw err;
     });
   }
-  function renderWeather(el, tempC, cond, minC, maxC, rainPct) {
+  /* 格式：冬山 晴朗 26°・18–26°・體感 28°・降雨 0% */
+  function renderWeather(el, tempC, cond, minC, maxC, apparentC, rainPct) {
     el.innerHTML = "";
-    el.appendChild(document.createTextNode("冬山 "));
+    el.appendChild(document.createTextNode("冬山" + (cond ? " " + cond + " " : " ")));
     var temp = document.createElement("span");
     temp.className = "wx-temp";
-    temp.textContent = Math.round(tempC) + "°C";
+    temp.textContent = Math.round(tempC) + "°";
     el.appendChild(temp);
-    if (cond) el.appendChild(document.createTextNode(" " + cond));
-    if (typeof minC === "number" && typeof maxC === "number") {
+    var parts = [];
+    if (typeof minC === "number" && typeof maxC === "number" && !isNaN(minC) && !isNaN(maxC)) {
+      parts.push(Math.round(minC) + "–" + Math.round(maxC) + "°");
+    }
+    if (typeof apparentC === "number" && !isNaN(apparentC)) {
+      parts.push("體感 " + Math.round(apparentC) + "°");
+    }
+    if (typeof rainPct === "number" && !isNaN(rainPct)) {
+      parts.push("降雨 " + Math.round(rainPct) + "%");
+    }
+    if (parts.length) {
       var sub = document.createElement("span");
       sub.className = "info-sub";
-      var subText = "・" + Math.round(minC) + "–" + Math.round(maxC) + "°C";
-      if (typeof rainPct === "number") {
-        subText += "・降雨 " + Math.round(rainPct) + "%";
-      }
-      sub.textContent = subText;
+      sub.textContent = "・" + parts.join("・");
       el.appendChild(sub);
     }
   }
   function fetchOpenMeteo(el) {
     var url = "https://api.open-meteo.com/v1/forecast?latitude=24.63&longitude=121.79" +
-      "&current=temperature_2m,weather_code" +
-      "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&current=temperature_2m,apparent_temperature,weather_code" +
+      "&hourly=precipitation_probability" +
+      "&daily=temperature_2m_max,temperature_2m_min" +
       "&timezone=Asia%2FTaipei&forecast_days=1";
     return fetchJson(url).then(function (data) {
       var cur = data && data.current;
@@ -980,16 +982,26 @@
           !daily.temperature_2m_max || !daily.temperature_2m_min) {
         throw new Error("weather shape");
       }
-      var rain = (daily.precipitation_probability_max &&
-        typeof daily.precipitation_probability_max[0] === "number")
-        ? daily.precipitation_probability_max[0] : null;
+      /* 降雨機率取目前這一小時，不要用全天最大值 */
+      var rain = null;
+      var hourly = data.hourly;
+      if (hourly && hourly.time && hourly.precipitation_probability) {
+        var hourPrefix = (cur.time || "").slice(0, 13); /* 例如 2026-12-30T12 */
+        var idx = hourly.time.findIndex(function (t) { return t.slice(0, 13) === hourPrefix; });
+        if (idx === -1) idx = Math.min(new Date().getHours(), hourly.precipitation_probability.length - 1);
+        if (idx >= 0 && typeof hourly.precipitation_probability[idx] === "number") {
+          rain = hourly.precipitation_probability[idx];
+        }
+      }
       renderWeather(el, cur.temperature_2m, WMO_TEXT[cur.weather_code] || "",
-        daily.temperature_2m_min[0], daily.temperature_2m_max[0], rain);
+        daily.temperature_2m_min[0], daily.temperature_2m_max[0],
+        typeof cur.apparent_temperature === "number" ? cur.apparent_temperature : null,
+        rain);
     });
   }
   /* 備援來源：Open-Meteo 抓不到時改用 wttr.in（同樣免金鑰、支援 CORS） */
   var WTTR_TEXT = {
-    "113": "晴", "116": "多雲", "119": "多雲", "122": "陰天", "143": "有霧",
+    "113": "晴朗", "116": "多雲", "119": "多雲", "122": "陰天", "143": "有霧",
     "176": "局部陣雨", "179": "局部陣雪", "182": "凍雨", "185": "凍毛毛雨",
     "200": "雷雨", "227": "吹雪", "230": "暴風雪", "248": "有霧", "260": "有霧",
     "263": "毛毛雨", "266": "毛毛雨", "281": "凍毛毛雨", "284": "凍毛毛雨",
@@ -1008,24 +1020,30 @@
       if (!cur || cur.temp_C == null || isNaN(+cur.temp_C)) {
         throw new Error("weather shape");
       }
+      /* 降雨機率取目前時段，不要用全天最大值 */
       var rain = null;
-      if (today && today.hourly) {
+      if (today && today.hourly && today.hourly.length) {
+        var nowHour = new Date().getHours();
+        var chosen = today.hourly[0];
         today.hourly.forEach(function (h) {
-          var p = +h.chanceofrain;
-          if (!isNaN(p) && (rain === null || p > rain)) rain = p;
+          if ((+h.time) / 100 <= nowHour) chosen = h;
         });
+        var p = +chosen.chanceofrain;
+        if (!isNaN(p)) rain = p;
       }
       renderWeather(el, +cur.temp_C, WTTR_TEXT[String(cur.weatherCode)] || "",
-        today ? +today.mintempC : null, today ? +today.maxtempC : null, rain);
+        today ? +today.mintempC : null, today ? +today.maxtempC : null,
+        cur.FeelsLikeC != null && !isNaN(+cur.FeelsLikeC) ? +cur.FeelsLikeC : null,
+        rain);
     });
   }
   function loadWeather() {
     var row = document.getElementById("wxRow");
     var el = document.getElementById("wxValue");
-    /* 載入中先把整列顯示出來，不要消失；已有資料時保留舊資料等更新 */
+    /* 讀取中先把整列顯示出來，不要消失；已有資料時保留舊資料等更新 */
     row.hidden = false;
     if (!weatherLoaded) {
-      el.innerHTML = '<span class="info-sub">冬山天氣載入中…</span>';
+      el.innerHTML = '<span class="info-sub">冬山天氣讀取中</span>';
     }
     fetchOpenMeteo(el).catch(function () {
       /* 第一次失敗先隔一下重試一次，再換備援來源 */
@@ -1037,10 +1055,16 @@
       weatherLoaded = true;
       row.hidden = false;
     }).catch(function () {
-      /* 全部來源都失敗也不隱藏：顯示可點的連結文字（已有舊資料就保留顯示） */
+      /* 全部來源都失敗也不隱藏：顯示讀取中並稍後重試（已有舊資料就保留顯示） */
       row.hidden = false;
       if (!weatherLoaded) {
-        el.innerHTML = '冬山天氣 <span class="info-sub">・點我看詳細天氣</span>';
+        el.innerHTML = '<span class="info-sub">冬山天氣讀取中</span>';
+      }
+      if (!weatherRetryTimer) {
+        weatherRetryTimer = setTimeout(function () {
+          weatherRetryTimer = null;
+          loadWeather();
+        }, 60000);
       }
     });
   }

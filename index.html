@@ -103,6 +103,11 @@
   .today-info .info-value strong { font-weight: 800; }
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
+  .today-info a.info-row { text-decoration: none; color: inherit; cursor: pointer; }
+  .today-info a.info-row:hover .info-value { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  @media (prefers-color-scheme: dark) { .today-info a.info-row:hover .info-value { color: #a9cbf2; } }
+  .today-info .wx-arrow { flex: 0 0 auto; align-self: center; color: var(--accent); font-size: 13px; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .today-info .wx-arrow { color: #a9cbf2; } }
   .today-info .word-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
   .word-next {
@@ -409,10 +414,11 @@
       <span class="today" id="todayText"></span>
     </div>
     <div class="today-info" aria-label="今日資訊">
-      <div class="info-row" id="wxRow">
+      <a class="info-row" id="wxRow" href="https://soso20261213.github.io/pppchin12/" target="_blank" rel="noopener noreferrer" title="開啟天氣資訊網站">
         <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
         <span class="info-value" id="wxValue"><span class="info-sub">冬山天氣載入中…</span></span>
-      </div>
+        <span class="wx-arrow" aria-hidden="true">↗</span>
+      </a>
       <div class="info-row" id="holidayRow" hidden>
         <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
         <span class="info-value" id="holidayValue"></span>
@@ -920,7 +926,7 @@
     renderDailyWord();
   });
 
-  /* 冬山天氣（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗才隱藏） */
+  /* 冬山天氣（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗也保留整列顯示可點的連結文字） */
   var WMO_TEXT = {
     0: "晴", 1: "大致晴朗", 2: "多雲", 3: "陰天", 45: "有霧", 48: "有霧",
     51: "毛毛雨", 53: "毛毛雨", 55: "毛毛雨", 56: "凍毛毛雨", 57: "凍毛毛雨",
@@ -1031,8 +1037,11 @@
       weatherLoaded = true;
       row.hidden = false;
     }).catch(function () {
-      /* 全部來源都失敗才隱藏（已有舊資料就保留顯示） */
-      if (!weatherLoaded) row.hidden = true;
+      /* 全部來源都失敗也不隱藏：顯示可點的連結文字（已有舊資料就保留顯示） */
+      row.hidden = false;
+      if (!weatherLoaded) {
+        el.innerHTML = '冬山天氣 <span class="info-sub">・點我看詳細天氣</span>';
+      }
     });
   }
 

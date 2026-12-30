@@ -429,12 +429,12 @@
   @media (prefers-color-scheme: dark) {
     .cal-weekdays span.sun { color: #ff9d94; }
   }
-  /* 月曆格子：日期置中加粗、下方農曆小字。
-     不用顏色區分星期或行程：格子一律白色（深色模式用卡片底色），
-     只有放假日格子帶一點淡紅、國定假日標籤與區間色帶有顏色 */
+  /* 月曆格子：國曆日期置中加粗，農曆小字標在日期右邊同一行（不佔一行高度），
+     節氣當天改顯示節氣名。不用顏色區分星期或行程：格子一律白色
+     （深色模式用卡片底色），只有放假日格子帶一點淡紅、國定假日標籤與區間色帶有顏色 */
   .cal-day {
     position: relative;
-    min-height: 94px; padding: 5px 5px 6px; text-align: center;
+    min-height: 80px; padding: 5px 5px 6px; text-align: center;
     border: 1px solid var(--line); border-radius: 11px;
     background: var(--card); color: var(--ink);
     display: flex; flex-direction: column; align-items: stretch; gap: 2px;
@@ -447,11 +447,22 @@
   .cal-day.other-month { opacity: .42; }
   .cal-day.today { border-color: var(--ink); }
   .cal-day.selected { box-shadow: 0 0 0 2px var(--accent); }
+  /* 日期列：國曆數字＋右邊農曆小字，整組置中；高度與原來一樣，色帶位置不用改 */
+  .cal-day-head {
+    align-self: center; max-width: 100%; height: 26px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
   .cal-day-num {
-    align-self: center; min-width: 26px; height: 26px; padding: 0 5px;
+    min-width: 26px; height: 26px; padding: 0 5px;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 15.5px; font-weight: 800; border-radius: 8px; line-height: 1;
   }
+  .cal-lunar {
+    font-size: 11px; font-weight: 600; line-height: 1;
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  .cal-lunar.term { color: #a86e12; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .cal-lunar.term { color: #f2c66d; } }
   .cal-day.sun .cal-day-num { color: var(--danger); }
   .cal-day.sat .cal-day-num { color: var(--sat); }
   @media (prefers-color-scheme: dark) {
@@ -459,10 +470,6 @@
   }
   /* 今天：黑底白字（深色模式反白） */
   .cal-day.today .cal-day-num { background: var(--today-bg); color: var(--today-ink); }
-  .cal-day-lunar {
-    align-self: center; font-size: 11px; line-height: 1.3;
-    color: var(--ink-soft); opacity: .85; white-space: nowrap;
-  }
   /* 一般行程：預設白色色塊＋細邊框；新增時可選框框顏色（--ev-* 由程式帶入），文字換行完整顯示 */
   .cal-events { display: flex; flex-direction: column; gap: 2px; width: 100%; }
   .cal-chip {
@@ -486,13 +493,13 @@
   }
   .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
   .cal-legend .cal-day-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; }
-  /* 區間行程：不間斷的連續色帶，固定在農曆下方同一高度（同一列對齊），
+  /* 區間行程：不間斷的連續色帶，固定在日期下方同一高度（同一列對齊），
      往左右延伸跨過格子間距與相鄰天接起來；名稱只寫在每週段落的第一天，
      中間的天只有色帶。跨週時週六齊右緣、週日齊左緣。
      下面的標籤與行程用 spacer 留出色帶的高度，不會被蓋住。 */
   .cal-range-spacer { height: calc(var(--band-rows, 1) * 22px); flex: 0 0 auto; }
   .cal-day-ranges {
-    position: absolute; left: 5px; right: 5px; top: 51px; z-index: 1;
+    position: absolute; left: 5px; right: 5px; top: 33px; z-index: 1;
     display: flex; flex-direction: column; gap: 2px; min-width: 0;
   }
   .cal-range {
@@ -731,15 +738,16 @@
     .cal-hint { display: none; }
     .cal-weekdays, .cal-grid { gap: 3px; }
     .cal-weekdays span { font-size: 12px; letter-spacing: 0; }
-    .cal-day { min-height: 74px; padding: 4px 3px 5px; border-radius: 9px; gap: 2px; }
+    .cal-day { min-height: 64px; padding: 4px 3px 5px; border-radius: 9px; gap: 2px; }
+    .cal-day-head { height: 22px; gap: 3px; }
     .cal-day-num { min-width: 22px; height: 22px; font-size: 13.5px; padding: 0 4px; border-radius: 6px; }
-    .cal-day-lunar { font-size: 10px; }
+    .cal-lunar { font-size: 10px; }
     .cal-chip { font-size: 10px; line-height: 1.3; padding: 1px 3px; border-radius: 4px; }
     .cal-day-tags { gap: 2px; }
     .cal-day-tag { font-size: 10px; padding: 0 3px; line-height: 1.35; border-radius: 4px; }
-    /* 手機色帶：位置跟著日期＋農曆高度上移，延伸量縮小，仍跨過間距相接 */
+    /* 手機色帶：位置跟著日期高度（4 padding +22 日期 +2 gap），延伸量縮小，仍跨過間距相接 */
     .cal-range-spacer { height: calc(var(--band-rows, 1) * 20px); }
-    .cal-day-ranges { left: 3px; right: 3px; top: 44px; gap: 2px; }
+    .cal-day-ranges { left: 3px; right: 3px; top: 28px; gap: 2px; }
     .cal-range { font-size: 10px; min-height: 18px; margin: 0 -1px; padding: 0 5px; line-height: 1.35; }
     .cal-range.cont-left { margin-left: -6px; }
     .cal-range.cont-right { margin-right: -6px; }
@@ -2120,76 +2128,60 @@
     return names + (anyOff ? "（放假）" : "");
   }
 
-  /* 農曆小字（初一、十五、廿二…）與節氣：節氣當天顯示節氣名（如冬至、大雪），
-     農曆初一顯示月份名（如十一月），其餘顯示農曆日。
-     農曆用瀏覽器內建 chinese 曆換算；節氣用太陽黃經推算交節日（台灣時間）。 */
+  /* 農曆：用瀏覽器內建中國曆換算，標在國曆日期右邊小字（例如 30 廿二）；
+     農曆初一改標月份（正月、冬月、閏六月…），讓人看得出換月 */
   var lunarFmt = null;
   try {
-    lunarFmt = new Intl.DateTimeFormat("zh-TW-u-ca-chinese", { month: "long", day: "numeric" });
-    lunarFmt.format(new Date());
+    lunarFmt = new Intl.DateTimeFormat("en-u-ca-chinese", { month: "numeric", day: "numeric" });
   } catch (e) { lunarFmt = null; }
-  var LUNAR_DAY_NAMES = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+  var LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "臘"];
+  var LUNAR_DAYS = ["", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
     "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
     "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"];
-  var SOLAR_TERM_NAMES = ["春分", "清明", "穀雨", "立夏", "小滿", "芒種", "夏至", "小暑", "大暑", "立秋", "處暑", "白露",
-    "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "驚蟄"];
-  var solarTermCache = {};
-  function sunLongitude(jd) {
-    var T = (jd - 2451545) / 36525;
-    var L0 = 280.46646 + T * (36000.76983 + 0.0003032 * T);
-    var M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) * Math.PI / 180;
-    var C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(M)
-      + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
-    var om = (125.04 - 1934.136 * T) * Math.PI / 180;
-    return ((L0 + C - 0.00569 - 0.00478 * Math.sin(om)) % 360 + 360) % 360;
-  }
-  function solarTermsOfYear(year) {
-    if (solarTermCache[year]) return solarTermCache[year];
-    var map = {};
-    var jd0 = Date.UTC(year, 0, 1) / 86400000 + 2440587.5;
-    for (var k = 0; k < 24; k++) {
-      var target = k * 15, prev = sunLongitude(jd0), found = null;
-      for (var d = 0.25; d < 370; d += 0.25) {
-        var jd = jd0 + d, lon = sunLongitude(jd);
-        var diff = ((lon - target) % 360 + 360) % 360;
-        var pdiff = ((prev - target) % 360 + 360) % 360;
-        if (pdiff > 350 && diff < 10) {
-          var lo = jd - 0.25, hi = jd;
-          for (var i = 0; i < 40; i++) {
-            var mid = (lo + hi) / 2;
-            if (((sunLongitude(mid) - target) % 360 + 360) % 360 > 180) lo = mid; else hi = mid;
-          }
-          found = (lo + hi) / 2;
-          break;
-        }
-        prev = lon;
-      }
-      if (found !== null) {
-        var tw = new Date((found - 2440587.5) * 86400000 + 8 * 3600000);
-        map[calDateKey(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate())] = SOLAR_TERM_NAMES[k];
-      }
-    }
-    solarTermCache[year] = map;
-    return map;
-  }
-  function lunarLabel(date, key) {
-    var term = solarTermsOfYear(date.getFullYear())[key];
-    if (term) return term;
-    if (!lunarFmt) return "";
+  function lunarInfo(date) {
+    if (!lunarFmt) return null;
     try {
-      var parts = lunarFmt.formatToParts(date), month = "", day = 0;
-      parts.forEach(function (pt) {
-        if (pt.type === "month") month = pt.value;
-        if (pt.type === "day") day = parseInt(pt.value, 10);
+      var parts = lunarFmt.formatToParts(date);
+      var monthRaw = "", day = 0;
+      parts.forEach(function (p) {
+        if (p.type === "month") monthRaw = p.value;
+        if (p.type === "day") day = parseInt(p.value, 10);
       });
-      if (day === 1) {
-        if (month === "冬月") month = "十一月";
-        if (month === "臘月") month = "十二月";
-        return month;
-      }
-      return LUNAR_DAY_NAMES[day] || "";
-    } catch (e) { return ""; }
+      var month = parseInt(monthRaw, 10);
+      if (!month || !day || !LUNAR_DAYS[day]) return null;
+      var monthName = (/bis/.test(monthRaw) ? "閏" : "") + LUNAR_MONTHS[month - 1] + "月";
+      return {
+        label: day === 1 ? monthName : LUNAR_DAYS[day],
+        full: "農曆" + monthName + LUNAR_DAYS[day]
+      };
+    } catch (e) { return null; }
   }
+  /* 節氣：太陽視黃經每跨過 15° 的倍數就是一個節氣（春分 0°、清明 15°…小寒 285°）。
+     用 Meeus 低精度太陽位置公式算當天午夜前後的黃經，跨過就標節氣名取代農曆小字。 */
+  var SOLAR_TERMS = ["春分", "清明", "穀雨", "立夏", "小滿", "芒種", "夏至", "小暑",
+    "大暑", "立秋", "處暑", "白露", "秋分", "寒露", "霜降", "立冬",
+    "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "驚蟄"];
+  function sunLongitude(ms) {
+    var jd = ms / 86400000 + 2440587.5;
+    var t = (jd - 2451545) / 36525;
+    var l0 = 280.46646 + t * (36000.76983 + 0.0003032 * t);
+    var m = (357.52911 + t * (35999.05029 - 0.0001537 * t)) * Math.PI / 180;
+    var c = (1.914602 - t * (0.004817 + 0.000014 * t)) * Math.sin(m)
+      + (0.019993 - 0.000101 * t) * Math.sin(2 * m) + 0.000289 * Math.sin(3 * m);
+    var omega = (125.04 - 1934.136 * t) * Math.PI / 180;
+    var lon = l0 + c - 0.00569 - 0.00478 * Math.sin(omega);
+    return ((lon % 360) + 360) % 360;
+  }
+  function solarTermOn(date) {
+    var start = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+    var end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+    var a = sunLongitude(start), b = sunLongitude(end);
+    if (b < a) b += 360;
+    var k = Math.ceil(a / 15);
+    if (k * 15 < b) return SOLAR_TERMS[k % 24];
+    return "";
+  }
+
   function renderCalendar() {
     calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
     calGrid.innerHTML = "";
@@ -2217,26 +2209,34 @@
       if (marks.some(function (mk) { return mk[1]; })) cell.classList.add("holiday");
       if (key === todayKey) cell.classList.add("today");
       if (key === calSelectedKey) cell.classList.add("selected");
-      var lunar = lunarLabel(date, key);
+      var lunar = lunarInfo(date);
+      var term = solarTermOn(date);
       cell.setAttribute("aria-label",
         y + " 年 " + (m + 1) + " 月 " + d + " 日" + weekdays[date.getDay()] +
-        (lunar ? "，農曆" + lunar : "") +
         (key === todayKey ? "（今天）" : "") +
+        (lunar ? "，" + lunar.full : "") +
+        (term ? "，" + term : "") +
         (marks.length ? "，" + calMarksText(key) : "") +
         (dayRanges.length ? "，區間行程：" + dayRanges.map(function (r) {
           return r.title + "（" + fmtRangeDates(r) + "）";
         }).join("、") : "") +
         (entry ? "，行程：" + entry.replace(/\s+/g, " ") : "，點選輸入行程"));
+      var head = document.createElement("span");
+      head.className = "cal-day-head";
       var num = document.createElement("span");
       num.className = "cal-day-num";
       num.textContent = d;
-      cell.appendChild(num);
-      var lunarEl = document.createElement("span");
-      lunarEl.className = "cal-day-lunar";
-      lunarEl.textContent = lunar || "\u00a0";
-      cell.appendChild(lunarEl);
+      head.appendChild(num);
+      var lunarLabel = term || (lunar ? lunar.label : "");
+      if (lunarLabel) {
+        var lunarEl = document.createElement("span");
+        lunarEl.className = "cal-lunar" + (term ? " term" : "");
+        lunarEl.textContent = lunarLabel;
+        head.appendChild(lunarEl);
+      }
+      cell.appendChild(head);
       if (dayRanges.length) {
-        /* 色帶固定在農曆下方；先留出等高空間，下面的標籤與行程才不會被蓋住 */
+        /* 色帶固定在日期下方；先留出等高空間，下面的標籤與行程才不會被蓋住 */
         var bandRows = Math.min(dayRanges.length, 3) + (dayRanges.length > 3 ? 1 : 0);
         cell.style.setProperty("--band-rows", bandRows);
         var spacer = document.createElement("span");

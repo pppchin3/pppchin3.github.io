@@ -97,7 +97,7 @@
   @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
   .today-info {
     /* 寬度貼合最長一列（天氣列約 300px + 標籤 + 內距），不留多餘空白 */
-    flex: 0 1 auto; width: fit-content; max-width: 470px; min-width: 0;
+    flex: 0 1 auto; width: fit-content; max-width: 535px; min-width: 0;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 10px 20px; box-shadow: var(--shadow);
   }
@@ -119,6 +119,7 @@
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
   .today-info .word-en, .today-info .travel-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
+  .today-info .travel-zh { font-size: .82em; }
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
   .word-next {
     flex: 0 0 auto; align-self: center;
@@ -987,9 +988,32 @@
     en.className = "travel-en";
     en.textContent = phrase[0];
     el.appendChild(en);
-    el.appendChild(document.createTextNode(" " + phrase[1]));
+    var zh = document.createElement("span");
+    zh.className = "travel-zh";
+    zh.textContent = " " + phrase[1];
+    el.appendChild(zh);
     el.title = phrase[0] + " " + phrase[1];
+    fitTravelPhrase();
   }
+  /* 窄螢幕自動縮放：整句（英文＋中文）塞不下單行就逐步縮小字體，確保中文不被截斷 */
+  function fitTravelPhrase() {
+    var el = document.getElementById("travelValue");
+    if (!el || !el.clientWidth) return;
+    el.style.fontSize = "";
+    var size = parseFloat(window.getComputedStyle(el).fontSize) || 15;
+    var guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && size > 9 && guard < 40) {
+      size -= 0.5;
+      el.style.fontSize = size + "px";
+      guard += 1;
+    }
+  }
+  var travelFitTimer = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(travelFitTimer);
+    travelFitTimer = window.setTimeout(fitTravelPhrase, 120);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTravelPhrase);
   document.getElementById("travelNextBtn").addEventListener("click", function () {
     travelOffset += 1;
     renderTravelPhrase();

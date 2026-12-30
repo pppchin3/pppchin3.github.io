@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%233a7bd5'%3E%3Cellipse cx='50' cy='66' rx='24' ry='19'/%3E%3Cellipse cx='20' cy='44' rx='10' ry='14'/%3E%3Cellipse cx='40' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='62' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='82' cy='44' rx='10' ry='14'/%3E%3C/g%3E%3C/svg%3E" />
+<title>個人首頁｜朱姷綺</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef3f8;
+    --bg-soft: #e2ecf6;
+    --card: #ffffff;
+    --card-hover: #fbfdff;
+    --ink: #1e2a36;
+    --ink-soft: #5b6b7a;
+    --line: #dce6ef;
+    --accent: #3a7bd5;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3eefb;
+    --amber: #f2b33d;
+    --danger: #d64545;
+    --shadow: 0 1px 2px rgba(30, 60, 90, .05), 0 6px 18px rgba(30, 60, 90, .06);
+    --shadow-hover: 0 2px 4px rgba(30, 60, 90, .07), 0 12px 26px rgba(30, 60, 90, .12);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141a21;
+      --bg-soft: #1a232e;
+      --card: #1f2935;
+      --card-hover: #243140;
+      --ink: #e8eef4;
+      --ink-soft: #9db0c1;
+      --line: #2e3d4e;
+      --accent: #5b9be6;
+      --accent-ink: #0d1622;
+      --accent-soft: #24394f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
+      --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", "Hiragino Sans TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  /* ---------- header ---------- */
+  header.top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: linear-gradient(120deg, var(--card) 55%, var(--bg-soft));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 22px 26px;
+  }
+  .greeting { min-width: 0; }
+  .greeting .hello {
+    margin: 0; font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.25;
+  }
+  .greeting .hello .wave { color: var(--amber); }
+  .greeting .who { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
+  .greeting .who strong { color: var(--ink); font-weight: 700; }
+  .greeting .today {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 12px; padding: 4px 12px;
+    background: var(--accent-soft); color: var(--accent);
+    border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
+  .dogs { flex: 0 0 auto; width: clamp(150px, 26vw, 230px); }
+  .dogs svg { display: block; width: 100%; height: auto; }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex; gap: 10px; align-items: stretch; margin: 22px 0 6px; flex-wrap: wrap;
+  }
+  .searchbox {
+    flex: 1 1 260px; display: flex; align-items: center; gap: 9px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 0 14px; box-shadow: var(--shadow); min-height: 48px;
+  }
+  .searchbox svg { flex: 0 0 auto; color: var(--ink-soft); }
+  .searchbox input {
+    flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+    font-size: 16px; min-height: 46px; padding: 0;
+  }
+  .searchbox input::placeholder { color: var(--ink-soft); }
+  .searchbox kbd {
+    flex: 0 0 auto; font-family: inherit; font-size: 12px; color: var(--ink-soft);
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px;
+    background: var(--bg);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 48px; padding: 0 18px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 15px; font-weight: 600; box-shadow: var(--shadow);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { background: var(--card-hover); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.06); background: var(--accent); }
+  .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  @media (prefers-color-scheme: dark) { .btn[aria-pressed="true"] { color: #a9cbf2; } }
+  .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 11px; }
+
+  .editbar {
+    display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; padding: 12px 16px;
+    background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: 14px;
+    font-size: 14px;
+  }
+  body.editing .editbar { display: flex; }
+  .editbar .spacer { flex: 1; }
+
+  /* ---------- groups & cards ---------- */
+  section.group { margin-top: 30px; }
+  .group-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 13px; }
+  .group-head .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gcolor, var(--accent)); flex: 0 0 auto; }
+  .group-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .group-head .count { color: var(--ink-soft); font-size: 13px; }
+  .grid {
+    display: grid; gap: 13px;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  }
+  .card {
+    position: relative; display: flex; align-items: stretch;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); background: var(--card-hover); }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .btn { transition: none; }
+    .card:hover { transform: none; }
+  }
+  .card a.main {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px;
+    padding: 15px 16px; text-decoration: none; color: inherit; border-radius: var(--radius);
+  }
+  .tile {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 21px; font-weight: 800; line-height: 1;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,.12);
+  }
+  .tile svg { width: 25px; height: 25px; }
+  .tile .glyph { font-size: 19px; }
+  .card .text { min-width: 0; }
+  .card .name {
+    display: block; font-size: 16px; font-weight: 700; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .card .desc {
+    display: block; font-size: 13px; color: var(--ink-soft); line-height: 1.45; margin-top: 1px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .card-actions {
+    display: none; flex-direction: column; justify-content: center; gap: 6px;
+    padding: 8px 10px 8px 0;
+  }
+  body.editing .card-actions { display: flex; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 10px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft);
+  }
+  .icon-btn:hover { color: var(--ink); background: var(--accent-soft); }
+  .icon-btn.del:hover { color: var(--danger); background: rgba(214,69,69,.1); border-color: var(--danger); }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  .empty {
+    text-align: center; color: var(--ink-soft); padding: 56px 20px;
+    background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+    margin-top: 30px; font-size: 15px;
+  }
+  .empty .paw { font-size: 30px; display: block; margin-bottom: 8px; color: var(--amber); }
+
+  footer {
+    margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    color: var(--ink-soft); font-size: 13px;
+  }
+  footer .spacer { flex: 1; }
+  .storage-note { color: var(--danger); font-weight: 600; }
+
+  /* ---------- modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(18, 30, 44, .48);
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 440px; max-height: calc(100dvh - 36px); overflow-y: auto;
+    background: var(--card); border-radius: 20px; box-shadow: var(--shadow-hover);
+    padding: 24px 24px 20px;
+  }
+  .modal h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+  .modal .sub { margin: 0 0 16px; color: var(--ink-soft); font-size: 14px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; min-height: 46px; padding: 9px 13px; font-size: 16px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--bg); outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field .hint { font-size: 12.5px; color: var(--ink-soft); margin-top: 5px; }
+  .form-error { display: none; color: var(--danger); font-size: 14px; font-weight: 600; margin: 0 0 12px; }
+  .form-error.show { display: block; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .modal-actions .btn { min-height: 46px; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 16px 14px 32px; }
+    header.top { padding: 18px 18px; border-radius: 18px; }
+    .dogs { width: 128px; }
+    .greeting .who { font-size: 14.5px; }
+    .greeting .today { font-size: 13px; padding: 4px 10px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card a.main { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+    .card .name, .card .desc { white-space: normal; }
+    .searchbox kbd { display: none; }
+    .toolbar .btn { flex: 1; }
+  }
+  @media (max-width: 380px) {
+    .grid { grid-template-columns: 1fr; }
+    .card a.main { flex-direction: row; align-items: center; }
+    .dogs { width: 104px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="greeting">
+      <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>姷綺老師</h1>
+      <p class="who"><strong>朱姷綺</strong>・武淵國小教導主任</p>
+      <span class="today" id="todayText"></span>
+    </div>
+    <div class="dogs" aria-hidden="true">
+      <!-- 黑狗＋黃狗小插圖（內嵌 SVG，不拉伸變形） -->
+      <svg viewBox="0 0 230 146" role="img" aria-label="黑狗和黃狗">
+        <ellipse cx="115" cy="137" rx="100" ry="7" fill="#1e2a36" opacity="0.08"/>
+        <!-- 星星點綴 -->
+        <path d="M112 18l2.4 6.2L121 26l-6.6 1.8L112 34l-2.4-6.2L103 26l6.6-1.8z" fill="#f2b33d"/>
+        <path d="M206 40l1.8 4.6 4.9 1.4-4.9 1.4L206 52l-1.8-4.6-4.9-1.4 4.9-1.4z" fill="#3a7bd5" opacity="0.75"/>
+        <path d="M16 52l1.6 4.2 4.4 1.2-4.4 1.2L16 63l-1.6-4.4L10 57.4l4.4-1.2z" fill="#f28ba8"/>
+
+        <!-- 黑狗 -->
+        <path d="M40 120 Q16 116 18 94" fill="none" stroke="#2b2b30" stroke-width="10" stroke-linecap="round"/>
+        <ellipse cx="70" cy="110" rx="31" ry="26" fill="#2b2b30"/>
+        <ellipse cx="70" cy="116" rx="17" ry="18" fill="#45454f"/>
+        <path d="M45 44 Q36 14 52 12 Q66 11 67 32 Z" fill="#2b2b30"/>
+        <path d="M95 44 Q104 14 88 12 Q74 11 73 32 Z" fill="#2b2b30"/>
+        <path d="M49 37 Q44 20 53 19 Q60 19 60 31 Z" fill="#f28ba8" opacity="0.85"/>
+        <path d="M91 37 Q96 20 87 19 Q80 19 80 31 Z" fill="#f28ba8" opacity="0.85"/>
+        <circle cx="70" cy="60" r="31" fill="#2b2b30"/>
+        <ellipse cx="70" cy="74" rx="18" ry="13" fill="#4a4a55"/>
+        <ellipse cx="70" cy="66" rx="7.5" ry="5.5" fill="#141416"/>
+        <rect x="63" y="75" width="14" height="13" rx="7" fill="#f28ba8"/>
+        <path d="M70 77v8" stroke="#e0708f" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="57" cy="55" r="3.4" fill="#ffffff"/>
+        <circle cx="83" cy="55" r="3.4" fill="#ffffff"/>
+        <ellipse cx="48" cy="68" rx="6.5" ry="4.2" fill="#f28ba8" opacity="0.55"/>
+        <ellipse cx="92" cy="68" rx="6.5" ry="4.2" fill="#f28ba8" opacity="0.55"/>
+        <ellipse cx="50" cy="133" rx="12" ry="7" fill="#2b2b30"/>
+        <ellipse cx="90" cy="133" rx="12" ry="7" fill="#2b2b30"/>
+        <path d="M46 130v5M54 130v5M86 130v5M94 130v5" stroke="#55555f" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- 黃狗 -->
+        <path d="M182 122 Q204 120 203 100" fill="none" stroke="#e09a2b" stroke-width="9" stroke-linecap="round"/>
+        <ellipse cx="156" cy="114" rx="28" ry="23" fill="#f2b33d"/>
+        <ellipse cx="156" cy="119" rx="15" ry="16" fill="#ffe9bd"/>
+        <ellipse cx="131" cy="66" rx="10.5" ry="20" fill="#e09a2b" transform="rotate(16 131 66)"/>
+        <ellipse cx="181" cy="66" rx="10.5" ry="20" fill="#e09a2b" transform="rotate(-16 181 66)"/>
+        <circle cx="156" cy="68" r="28" fill="#f6c453"/>
+        <ellipse cx="156" cy="80" rx="15" ry="11" fill="#fff1d6"/>
+        <ellipse cx="156" cy="73" rx="6" ry="4.6" fill="#4a3220"/>
+        <rect x="150" y="82" width="13" height="12" rx="6.5" fill="#f28ba8"/>
+        <path d="M156.5 84v7" stroke="#e0708f" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="145" cy="64" r="3.2" fill="#33241a"/>
+        <circle cx="167" cy="64" r="3.2" fill="#33241a"/>
+        <ellipse cx="136" cy="75" rx="6" ry="4" fill="#f28ba8" opacity="0.6"/>
+        <ellipse cx="176" cy="75" rx="6" ry="4" fill="#f28ba8" opacity="0.6"/>
+        <ellipse cx="138" cy="134" rx="11" ry="6.5" fill="#f2b33d"/>
+        <ellipse cx="174" cy="134" rx="11" ry="6.5" fill="#f2b33d"/>
+        <path d="M134 131v5M142 131v5M170 131v5M178 131v5" stroke="#d18f24" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- 小球 -->
+        <circle cx="114" cy="127" r="11" fill="#e4574d"/>
+        <path d="M104 121 Q114 128 124 121" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="searchbox">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="search" type="search" placeholder="搜尋連結…（例如：表單、論文、PDF）" autocomplete="off" aria-label="搜尋連結" />
+      <kbd>/</kbd>
+    </label>
+    <button class="btn primary" id="addBtn" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      新增連結
+    </button>
+    <button class="btn" id="editToggle" type="button" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
+      編輯連結
+    </button>
+  </div>
+
+  <div class="editbar" role="status">
+    <span>編輯模式：點每張卡片右邊的鉛筆修改、垃圾桶刪除。變更會存在這台電腦的瀏覽器裡。</span>
+    <span class="spacer"></span>
+    <button class="btn small" id="restoreBtn" type="button">恢復預設連結</button>
+    <button class="btn small" id="doneEditBtn" type="button">完成</button>
+  </div>
+
+  <main id="groups" aria-live="polite"></main>
+
+  <footer>
+    <span>點卡片會在新分頁開啟。</span>
+    <span class="storage-note" id="storageNote" hidden>注意：這個瀏覽器目前無法儲存變更，重新整理後會回到預設連結。</span>
+    <span class="spacer"></span>
+    <span>朱姷綺的個人首頁</span>
+  </footer>
+</div>
+
+<!-- 新增／編輯表單 -->
+<div class="overlay" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <form class="modal" id="linkForm" novalidate>
+    <h3 id="formTitle">新增連結</h3>
+    <p class="sub">填好後按儲存，連結會出現在首頁上。</p>
+    <p class="form-error" id="formError"></p>
+    <div class="field">
+      <label for="fName">名稱</label>
+      <input id="fName" type="text" placeholder="例如：學校官網" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="fUrl">網址</label>
+      <input id="fUrl" type="url" inputmode="url" placeholder="例如：www.example.com" autocomplete="off" />
+      <div class="hint">不用打 https://，我會自動補上。</div>
+    </div>
+    <div class="field">
+      <label for="fDesc">一句小說明（可留空）</label>
+      <input id="fDesc" type="text" placeholder="例如：公告與行事曆" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="fGroup">分組</label>
+      <select id="fGroup"></select>
+    </div>
+    <div class="field" id="newGroupField" hidden>
+      <label for="fNewGroup">新分組名稱</label>
+      <input id="fNewGroup" type="text" placeholder="例如：學校行政" autocomplete="off" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="formCancel">取消</button>
+      <button class="btn primary" type="submit" id="formSave">儲存</button>
+    </div>
+  </form>
+</div>
+
+<!-- 確認對話框 -->
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal">
+    <h3 id="confirmTitle">確定嗎？</h3>
+    <p class="sub" id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="confirmCancel">取消</button>
+      <button class="btn danger" type="button" id="confirmOk">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- 預設連結 ---------------- */
+  var DEFAULTS = [
+    { group: "常用服務", name: "Canva", url: "https://www.canva.com", desc: "設計教材、海報與簡報", icon: "letter", glyph: "C", color: "linear-gradient(135deg,#00c4cc,#7d2ae8)" },
+    { group: "常用服務", name: "Gmail", url: "https://mail.google.com", desc: "學校信箱", icon: "mail", color: "#ea4335" },
+    { group: "常用服務", name: "Facebook", url: "https://www.facebook.com", desc: "查看動態與訊息", icon: "letter", glyph: "f", color: "#1877f2" },
+    { group: "常用服務", name: "Instagram", url: "https://www.instagram.com", desc: "貼文與限時動態", icon: "camera", color: "linear-gradient(45deg,#f9a825,#d62976 55%,#962fbf)" },
+    { group: "常用服務", name: "YouTube", url: "https://www.youtube.com", desc: "影片與教學素材", icon: "play", color: "#e62117" },
+
+    { group: "AI 工具", name: "ChatGPT", url: "https://chatgpt.com", desc: "AI 對話助手", icon: "chat", color: "#10a37f" },
+    { group: "AI 工具", name: "Gemini", url: "https://gemini.google.com", desc: "Google AI 助手", icon: "sparkle", color: "linear-gradient(135deg,#4285f4,#9b72cb)" },
+
+    { group: "Google 工具", name: "雲端硬碟", url: "https://drive.google.com", desc: "檔案存放與分享", icon: "drive", color: "#34a853" },
+    { group: "Google 工具", name: "Google 表單", url: "https://forms.google.com", desc: "問卷與報名表", icon: "list", color: "#673ab7" },
+    { group: "Google 工具", name: "Google 文件", url: "https://docs.google.com", desc: "線上文件編輯", icon: "doc", color: "#4285f4" },
+    { group: "Google 工具", name: "Google 試算表", url: "https://sheets.google.com", desc: "線上試算表", icon: "grid", color: "#137333" },
+    { group: "Google 工具", name: "Classroom", url: "https://classroom.google.com", desc: "課程與作業管理", icon: "people", color: "#e8a00c" },
+    { group: "Google 工具", name: "Google 翻譯", url: "https://translate.google.com", desc: "中英翻譯", icon: "letter", glyph: "譯", color: "#1a73e8" },
+
+    { group: "研究資源", name: "臺灣博碩士論文", url: "https://ndltd.ncl.edu.tw", desc: "論文查詢與下載", icon: "book", color: "#00695c" },
+    { group: "研究資源", name: "華藝線上圖書館", url: "https://www.airitilibrary.com", desc: "期刊與電子書", icon: "books", color: "#b03a5b" },
+
+    { group: "檔案工具", name: "iLovePDF", url: "https://www.ilovepdf.com/zh-tw", desc: "PDF 合併、分割與轉檔", icon: "heart", color: "#e5322d" },
+    { group: "檔案工具", name: "影音下載", url: "https://vd6s.com/zh-tw", desc: "下載線上影音", icon: "download", color: "#5b5bd6" },
+    { group: "檔案工具", name: "圖片分割", url: "https://products.aspose.app/imaging/splitter", desc: "把圖片切成小塊", icon: "split", color: "#00838f" }
+  ];
+
+  var GROUP_COLORS = {
+    "常用服務": "#3a7bd5", "AI 工具": "#10a37f", "Google 工具": "#f2b33d",
+    "研究資源": "#00695c", "檔案工具": "#5b5bd6"
+  };
+  var TILE_PALETTE = ["#3a7bd5", "#10a37f", "#e8710a", "#9334e6", "#d93025", "#00838f", "#b03a5b", "#5f6368"];
+
+  var ICONS = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    camera: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>',
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M12 8l.9 2.1L15 11l-2.1.9L12 14l-.9-2.1L9 11l2.1-.9z" fill="currentColor" stroke="none"/>',
+    sparkle: '<path d="M12 3l2 6.5L20.5 12 14 14l-2 6.5L10 14 3.5 12 10 9.5z" fill="currentColor" stroke="none"/>',
+    drive: '<path d="M8.5 4h7L21 14l-3 5.5H6L3 14z"/><path d="M8.5 4L3 14h18M12 9.5L8 19.5M12 9.5l4 10" opacity="0"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/>',
+    doc: '<path d="M6 2.5h8L19 7.5v14H6z"/><path d="M13.5 2.5v5.5H19M9 12h6M9 15.5h6"/>',
+    grid: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17M15.5 3.5v17"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6"/>',
+    book: '<path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5A1.5 1.5 0 0 0 3.5 5v13A1.5 1.5 0 0 0 5 19.5M8.5 8h6M8.5 11.5h6"/>',
+    books: '<path d="M4 20V6a2 2 0 0 1 2-2h2v16zM10 20V4h4v16z"/><path d="M16.5 5.2l3.8 1-3.9 14.6-3.8-1z"/>',
+    heart: '<path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z"/>',
+    download: '<path d="M12 3v12M6.5 10.5L12 16l5.5-5.5"/><path d="M4 20.5h16"/>',
+    split: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17" stroke-dasharray="3.5 3"/>',
+    layout: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9.5 9v11.5"/>',
+    link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+    trash: '<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13.5h9L17.5 7M10 11v6M14 11v6"/>'
+  };
+  function svgIcon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.link) + "</svg>";
+  }
+
+  /* ---------------- 儲存（localStorage，失敗時優雅降級） ---------------- */
+  var STORAGE_KEY = "personal-homepage-links-v1";
+  var storageOK = true;
+  function loadLinks() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (e) { storageOK = false; }
+    return DEFAULTS.map(cloneWithId);
+  }
+  function saveLinks() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+    } catch (e) {
+      storageOK = false;
+      document.getElementById("storageNote").hidden = false;
+    }
+  }
+  var uidCounter = 0;
+  function uid() { return "l" + Date.now().toString(36) + (uidCounter++).toString(36); }
+  function cloneWithId(item) {
+    var copy = {};
+    for (var k in item) copy[k] = item[k];
+    copy.id = uid();
+    return copy;
+  }
+
+  var links = loadLinks();
+  if (!storageOK) document.getElementById("storageNote").hidden = false;
+
+  /* ---------------- 問候語與日期 ---------------- */
+  function updateHeader() {
+    var now = new Date();
+    var h = now.getHours();
+    var hello = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 14 ? "午安" : h < 18 ? "下午好" : "晚上好";
+    document.getElementById("helloText").textContent = hello;
+    var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    document.getElementById("todayText").textContent =
+      now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日・" + weekdays[now.getDay()];
+  }
+  updateHeader();
+  setInterval(updateHeader, 60000);
+
+  /* ---------------- 渲染 ---------------- */
+  var groupsEl = document.getElementById("groups");
+  var searchEl = document.getElementById("search");
+
+  function groupOrder() {
+    var seen = [], i;
+    for (i = 0; i < links.length; i++) {
+      if (seen.indexOf(links[i].group) === -1) seen.push(links[i].group);
+    }
+    return seen;
+  }
+  function tileColor(item) {
+    if (item.color) return item.color;
+    var sum = 0, s = item.name || "";
+    for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+    return TILE_PALETTE[sum % TILE_PALETTE.length];
+  }
+  function makeCard(item) {
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var a = document.createElement("a");
+    a.className = "main";
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = item.name + "（在新分頁開啟）";
+
+    var tile = document.createElement("span");
+    tile.className = "tile";
+    tile.style.background = tileColor(item);
+    tile.setAttribute("aria-hidden", "true");
+    if (item.icon === "letter" && item.glyph) {
+      var g = document.createElement("span");
+      g.className = "glyph";
+      g.textContent = item.glyph;
+      tile.appendChild(g);
+    } else if (item.icon && ICONS[item.icon]) {
+      tile.innerHTML = svgIcon(item.icon);
+    } else {
+      var first = document.createElement("span");
+      first.className = "glyph";
+      first.textContent = (item.name || "?").trim().charAt(0).toUpperCase();
+      tile.appendChild(first);
+    }
+
+    var text = document.createElement("span");
+    text.className = "text";
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = item.name;
+    text.appendChild(name);
+    if (item.desc) {
+      var desc = document.createElement("span");
+      desc.className = "desc";
+      desc.textContent = item.desc;
+      text.appendChild(desc);
+    }
+    a.appendChild(tile);
+    a.appendChild(text);
+    card.appendChild(a);
+
+    var actions = document.createElement("div");
+    actions.className = "card-actions";
+    var editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "icon-btn";
+    editBtn.title = "編輯「" + item.name + "」";
+    editBtn.setAttribute("aria-label", "編輯「" + item.name + "」");
+    editBtn.innerHTML = svgIcon("pencil");
+    editBtn.addEventListener("click", function () { openForm(item); });
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "icon-btn del";
+    delBtn.title = "刪除「" + item.name + "」";
+    delBtn.setAttribute("aria-label", "刪除「" + item.name + "」");
+    delBtn.innerHTML = svgIcon("trash");
+    delBtn.addEventListener("click", function () {
+      askConfirm("刪除連結", "確定要刪除「" + item.name + "」嗎？刪掉之後可以用「恢復預設連結」找回預設的連結。", "刪除", function () {
+        links = links.filter(function (l) { return l.id !== item.id; });
+        saveLinks();
+        render();
+      });
+    });
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+    return card;
+  }
+
+  function render() {
+    var q = searchEl.value.trim().toLowerCase();
+    groupsEl.innerHTML = "";
+    var anyShown = false;
+    groupOrder().forEach(function (group) {
+      var items = links.filter(function (l) {
+        if (l.group !== group) return false;
+        if (!q) return true;
+        return (l.name + " " + (l.desc || "") + " " + l.group + " " + l.url).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!items.length) return;
+      anyShown = true;
+      var section = document.createElement("section");
+      section.className = "group";
+      var head = document.createElement("div");
+      head.className = "group-head";
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.setProperty("--gcolor", GROUP_COLORS[group] || "#3a7bd5");
+      dot.style.background = GROUP_COLORS[group] || "#3a7bd5";
+      var h2 = document.createElement("h2");
+      h2.textContent = group;
+      var count = document.createElement("span");
+      count.className = "count";
+      count.textContent = items.length + " 個連結";
+      head.appendChild(dot);
+      head.appendChild(h2);
+      head.appendChild(count);
+      section.appendChild(head);
+      var grid = document.createElement("div");
+      grid.className = "grid";
+      items.forEach(function (item) { grid.appendChild(makeCard(item)); });
+      section.appendChild(grid);
+      groupsEl.appendChild(section);
+    });
+    if (!anyShown) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      var paw = document.createElement("span");
+      paw.className = "paw";
+      paw.innerHTML = '<svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="20" cy="44" rx="10" ry="14"/><ellipse cx="40" cy="30" rx="10" ry="15"/><ellipse cx="62" cy="30" rx="10" ry="15"/><ellipse cx="82" cy="44" rx="10" ry="14"/></g></svg>';
+      empty.appendChild(paw);
+      empty.appendChild(document.createTextNode(
+        q ? "找不到符合「" + searchEl.value.trim() + "」的連結，換個關鍵字試試。" : "目前沒有連結，按上面的「新增連結」加第一個吧。"
+      ));
+      groupsEl.appendChild(empty);
+    }
+  }
+  render();
+
+  /* ---------------- 搜尋 ---------------- */
+  searchEl.addEventListener("input", render);
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      searchEl.focus();
+      searchEl.select();
+    } else if (e.key === "Escape") {
+      if (formOverlay.classList.contains("open")) closeForm();
+      else if (confirmOverlay.classList.contains("open")) closeConfirm();
+      else if (document.activeElement === searchEl && searchEl.value) {
+        searchEl.value = "";
+        render();
+      }
+    }
+  });
+
+  /* ---------------- 編輯模式 ---------------- */
+  var editToggle = document.getElementById("editToggle");
+  function setEditing(on) {
+    document.body.classList.toggle("editing", on);
+    editToggle.setAttribute("aria-pressed", on ? "true" : "false");
+    editToggle.lastChild.textContent = on ? " 完成編輯" : " 編輯連結";
+  }
+  editToggle.addEventListener("click", function () {
+    setEditing(!document.body.classList.contains("editing"));
+  });
+  document.getElementById("doneEditBtn").addEventListener("click", function () { setEditing(false); });
+
+  /* ---------------- 新增／編輯表單 ---------------- */
+  var formOverlay = document.getElementById("formOverlay");
+  var linkForm = document.getElementById("linkForm");
+  var fName = document.getElementById("fName");
+  var fUrl = document.getElementById("fUrl");
+  var fDesc = document.getElementById("fDesc");
+  var fGroup = document.getElementById("fGroup");
+  var fNewGroup = document.getElementById("fNewGroup");
+  var newGroupField = document.getElementById("newGroupField");
+  var formError = document.getElementById("formError");
+  var editingId = null;
+  var NEW_GROUP = "__new__";
+
+  function fillGroupOptions(selected) {
+    fGroup.innerHTML = "";
+    groupOrder().forEach(function (g) {
+      var opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g;
+      fGroup.appendChild(opt);
+    });
+    var optNew = document.createElement("option");
+    optNew.value = NEW_GROUP;
+    optNew.textContent = "＋ 新增分組…";
+    fGroup.appendChild(optNew);
+    if (selected && groupOrder().indexOf(selected) !== -1) fGroup.value = selected;
+    syncNewGroupField();
+  }
+  function syncNewGroupField() {
+    newGroupField.hidden = fGroup.value !== NEW_GROUP;
+  }
+  fGroup.addEventListener("change", function () {
+    syncNewGroupField();
+    if (!newGroupField.hidden) fNewGroup.focus();
+  });
+
+  function openForm(item) {
+    editingId = item ? item.id : null;
+    document.getElementById("formTitle").textContent = item ? "編輯連結" : "新增連結";
+    formError.classList.remove("show");
+    fName.value = item ? item.name : "";
+    fUrl.value = item ? item.url : "";
+    fDesc.value = item ? (item.desc || "") : "";
+    fNewGroup.value = "";
+    fillGroupOptions(item ? item.group : null);
+    formOverlay.classList.add("open");
+    setTimeout(function () { fName.focus(); fName.select(); }, 30);
+  }
+  function closeForm() { formOverlay.classList.remove("open"); }
+  document.getElementById("addBtn").addEventListener("click", function () { openForm(null); });
+  document.getElementById("formCancel").addEventListener("click", closeForm);
+  formOverlay.addEventListener("click", function (e) { if (e.target === formOverlay) closeForm(); });
+
+  function normalizeUrl(raw) {
+    var url = raw.trim();
+    if (!url) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
+    return url;
+  }
+  linkForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = fName.value.trim();
+    var url = normalizeUrl(fUrl.value);
+    var desc = fDesc.value.trim();
+    var group = fGroup.value === NEW_GROUP ? fNewGroup.value.trim() : fGroup.value;
+    function fail(msg, field) {
+      formError.textContent = msg;
+      formError.classList.add("show");
+      if (field) field.focus();
+    }
+    if (!name) return fail("請填連結名稱。", fName);
+    if (!url) return fail("請填網址。", fUrl);
+    try {
+      var parsed = new URL(url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("bad");
+    } catch (err) {
+      return fail("這個網址看起來不太對，請檢查一下（例如：www.example.com）。", fUrl);
+    }
+    if (!group) return fail("請填新分組的名稱。", fNewGroup);
+
+    if (editingId) {
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].id === editingId) {
+          links[i].name = name;
+          links[i].url = url;
+          links[i].desc = desc;
+          links[i].group = group;
+          break;
+        }
+      }
+    } else {
+      links.push({ id: uid(), group: group, name: name, url: url, desc: desc });
+    }
+    saveLinks();
+    closeForm();
+    render();
+  });
+
+  /* ---------------- 確認對話框與恢復預設 ---------------- */
+  var confirmOverlay = document.getElementById("confirmOverlay");
+  var confirmCallback = null;
+  function askConfirm(title, text, okLabel, cb) {
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    document.getElementById("confirmOk").textContent = okLabel;
+    confirmCallback = cb;
+    confirmOverlay.classList.add("open");
+    setTimeout(function () { document.getElementById("confirmCancel").focus(); }, 30);
+  }
+  function closeConfirm() {
+    confirmOverlay.classList.remove("open");
+    confirmCallback = null;
+  }
+  document.getElementById("confirmCancel").addEventListener("click", closeConfirm);
+  confirmOverlay.addEventListener("click", function (e) { if (e.target === confirmOverlay) closeConfirm(); });
+  document.getElementById("confirmOk").addEventListener("click", function () {
+    var cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
+  });
+
+  document.getElementById("restoreBtn").addEventListener("click", function () {
+    askConfirm("恢復預設連結", "確定要恢復成最初的預設連結嗎？你自己新增或修改的連結會被清掉。", "恢復預設", function () {
+      links = DEFAULTS.map(cloneWithId);
+      saveLinks();
+      render();
+    });
+  });
+})();
+</script>
+</body>
+</html>

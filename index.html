@@ -359,7 +359,7 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     box-shadow: var(--shadow); padding: 18px 20px;
   }
-  .panel-cal { grid-area: cal; }
+  .panel-cal { grid-area: cal; padding: 14px 18px 12px; }
   .panel-photo { grid-area: photo; padding: 14px 18px; display: flex; flex-direction: column; }
   .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 14px 18px; }
   /* 股市與 NBA 是兩個獨立區塊，上下各占一半，中間有分隔線 */
@@ -397,31 +397,31 @@
   .panel-stock .panel-head h2 { font-size: 16.5px; }
   .cal-head {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 2px;
   }
   .cal-title-row { display: flex; align-items: center; gap: 10px; }
   .cal-title-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
-  .cal-title-row h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .cal-title-row h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: .02em; }
   .cal-toolbar {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin: 8px 0 12px;
+    margin: 5px 0 8px;
   }
-  .cal-month { margin: 0 4px; font-size: 19px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .cal-month { margin: 0 4px; font-size: 17.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
   .cal-nav-btn {
-    width: 42px; height: 42px; padding: 0; border-radius: 12px;
+    width: 38px; height: 38px; padding: 0; border-radius: 11px;
     border: 1px solid var(--line); background: var(--card); color: var(--ink);
     font-size: 20px; line-height: 1; box-shadow: var(--shadow);
     display: inline-flex; align-items: center; justify-content: center;
   }
   .cal-nav-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-  .cal-today-btn { min-height: 42px; padding: 0 15px; font-size: 14.5px; border-radius: 12px; }
+  .cal-today-btn { min-height: 38px; padding: 0 15px; font-size: 14.5px; border-radius: 12px; }
   .cal-hint { margin-left: auto; font-size: 13.5px; color: var(--ink-soft); }
   .cal-weekdays, .cal-grid {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
   }
-  .cal-weekdays { margin-bottom: 6px; }
+  .cal-weekdays { margin-bottom: 4px; }
   .cal-weekdays span {
-    text-align: center; font-size: 14px; font-weight: 700;
+    text-align: center; font-size: 13px; font-weight: 700;
     letter-spacing: .06em; color: var(--ink-soft); padding: 2px 0;
   }
   .cal-weekdays span.sun { color: var(--danger); }
@@ -434,10 +434,10 @@
      只有放假日格子帶一點淡紅、國定假日標籤與區間色帶有顏色 */
   .cal-day {
     position: relative;
-    min-height: 128px; padding: 7px 6px 8px; text-align: center;
-    border: 1px solid var(--line); border-radius: 12px;
+    min-height: 94px; padding: 5px 5px 6px; text-align: center;
+    border: 1px solid var(--line); border-radius: 11px;
     background: var(--card); color: var(--ink);
-    display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 2px;
     /* 色帶要延伸到格子外跨過間距，不能裁切 */
     overflow: visible; min-width: 0;
     transition: border-color .15s ease, background .15s ease;
@@ -448,9 +448,9 @@
   .cal-day.today { border-color: var(--ink); }
   .cal-day.selected { box-shadow: 0 0 0 2px var(--accent); }
   .cal-day-num {
-    align-self: center; min-width: 30px; height: 30px; padding: 0 6px;
+    align-self: center; min-width: 26px; height: 26px; padding: 0 5px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 17px; font-weight: 800; border-radius: 9px; line-height: 1;
+    font-size: 15.5px; font-weight: 800; border-radius: 8px; line-height: 1;
   }
   .cal-day.sun .cal-day-num { color: var(--danger); }
   .cal-day.sat .cal-day-num { color: var(--sat); }
@@ -460,15 +460,15 @@
   /* 今天：黑底白字（深色模式反白） */
   .cal-day.today .cal-day-num { background: var(--today-bg); color: var(--today-ink); }
   .cal-day-lunar {
-    align-self: center; font-size: 12px; line-height: 1.35;
+    align-self: center; font-size: 11px; line-height: 1.3;
     color: var(--ink-soft); opacity: .85; white-space: nowrap;
   }
   /* 一般行程：預設白色色塊＋細邊框；新增時可選框框顏色（--ev-* 由程式帶入），文字換行完整顯示 */
-  .cal-events { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .cal-events { display: flex; flex-direction: column; gap: 2px; width: 100%; }
   .cal-chip {
     display: block; text-align: left; word-break: break-word;
-    font-size: 12.5px; font-weight: 600; line-height: 1.4;
-    padding: 2px 6px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600; line-height: 1.35;
+    padding: 1px 5px; border-radius: 5px;
     background: var(--ev-bg, var(--card)); color: var(--ev-ink, var(--ink));
     border: 1px solid var(--ev-border, var(--line));
   }
@@ -478,11 +478,11 @@
   @media (prefers-color-scheme: dark) {
     .cal-day.holiday:not(.today) .cal-day-num { color: #ff9d94; }
   }
-  .cal-day-tags { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .cal-day-tags { display: flex; flex-direction: column; gap: 2px; width: 100%; }
   .cal-day-tag {
     display: block; text-align: left; word-break: break-word;
-    font-size: 12px; font-weight: 700; line-height: 1.4;
-    padding: 2px 6px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; line-height: 1.35;
+    padding: 1px 5px; border-radius: 5px;
   }
   .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
   .cal-legend .cal-day-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; }
@@ -490,42 +490,42 @@
      往左右延伸跨過格子間距與相鄰天接起來；名稱只寫在每週段落的第一天，
      中間的天只有色帶。跨週時週六齊右緣、週日齊左緣。
      下面的標籤與行程用 spacer 留出色帶的高度，不會被蓋住。 */
-  .cal-range-spacer { height: calc(var(--band-rows, 1) * 25px); flex: 0 0 auto; }
+  .cal-range-spacer { height: calc(var(--band-rows, 1) * 22px); flex: 0 0 auto; }
   .cal-day-ranges {
-    position: absolute; left: 6px; right: 6px; top: 63px; z-index: 1;
-    display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    position: absolute; left: 5px; right: 5px; top: 51px; z-index: 1;
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
   }
   .cal-range {
     display: flex; align-items: center;
-    min-height: 22px; margin: 0 -2px;
-    font-size: 12px; font-weight: 700; line-height: 1.35;
-    padding: 2px 9px; background: var(--ev-bg, var(--range-soft)); color: var(--ev-ink, var(--range-ink));
+    min-height: 20px; margin: 0 -1px;
+    font-size: 11.5px; font-weight: 700; line-height: 1.3;
+    padding: 1px 8px; background: var(--ev-bg, var(--range-soft)); color: var(--ev-ink, var(--range-ink));
     border: 1px solid var(--ev-border, var(--range-line)); border-radius: 7px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   /* 與左邊相鄰天相接：延伸到間距中點 */
   .cal-range.cont-left {
-    margin-left: -11px; border-left: 0;
+    margin-left: -9px; border-left: 0;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
   }
   .cal-range.cont-right {
-    margin-right: -11px; border-right: 0;
+    margin-right: -9px; border-right: 0;
     border-top-right-radius: 0; border-bottom-right-radius: 0;
   }
   /* 跨週延續：齊格子外緣，不圓角 */
   .cal-range.cont-prev {
-    margin-left: -8px; border-left: 0;
+    margin-left: -7px; border-left: 0;
     border-top-left-radius: 0; border-bottom-left-radius: 0;
   }
   .cal-range.cont-next {
-    margin-right: -8px; border-right: 0;
+    margin-right: -7px; border-right: 0;
     border-top-right-radius: 0; border-bottom-right-radius: 0;
   }
   .cal-legend { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12.5px; color: var(--ink-soft); }
   .cal-legend .cal-day-tag { font-size: 11.5px; }
   .cal-foot {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    margin-top: 11px; font-size: 13px; color: var(--ink-soft);
+    margin-top: 8px; font-size: 12.5px; color: var(--ink-soft);
   }
   .cal-foot .spacer { flex: 1; }
   /* 單日行程：一筆一列，每筆各自選框框顏色，列底色即時預覽 */
@@ -722,7 +722,7 @@
       grid-template-areas: "cal" "photo" "stock";
     }
     .panel { padding: 15px 16px; border-radius: 17px; min-width: 0; }
-    .panel-cal { padding: 15px 10px; }
+    .panel-cal { padding: 12px 8px 10px; }
     .cal-head { gap: 8px; }
     .cal-toolbar { gap: 6px; }
     .cal-nav-btn { width: 36px; height: 38px; }
@@ -731,20 +731,20 @@
     .cal-hint { display: none; }
     .cal-weekdays, .cal-grid { gap: 3px; }
     .cal-weekdays span { font-size: 12px; letter-spacing: 0; }
-    .cal-day { min-height: 98px; padding: 5px 4px 6px; border-radius: 10px; gap: 2px; }
-    .cal-day-num { min-width: 24px; height: 24px; font-size: 14.5px; padding: 0 4px; border-radius: 7px; }
-    .cal-day-lunar { font-size: 10.5px; }
-    .cal-chip { font-size: 10.5px; line-height: 1.35; padding: 1px 4px; border-radius: 5px; }
+    .cal-day { min-height: 74px; padding: 4px 3px 5px; border-radius: 9px; gap: 2px; }
+    .cal-day-num { min-width: 22px; height: 22px; font-size: 13.5px; padding: 0 4px; border-radius: 6px; }
+    .cal-day-lunar { font-size: 10px; }
+    .cal-chip { font-size: 10px; line-height: 1.3; padding: 1px 3px; border-radius: 4px; }
     .cal-day-tags { gap: 2px; }
-    .cal-day-tag { font-size: 10px; padding: 1px 4px; line-height: 1.4; border-radius: 5px; }
+    .cal-day-tag { font-size: 10px; padding: 0 3px; line-height: 1.35; border-radius: 4px; }
     /* 手機色帶：位置跟著日期＋農曆高度上移，延伸量縮小，仍跨過間距相接 */
-    .cal-range-spacer { height: calc(var(--band-rows, 1) * 23px); }
-    .cal-day-ranges { left: 4px; right: 4px; top: 50px; }
-    .cal-range { font-size: 10px; min-height: 20px; padding: 1px 6px; line-height: 1.4; }
-    .cal-range.cont-left { margin-left: -8px; }
-    .cal-range.cont-right { margin-right: -8px; }
-    .cal-range.cont-prev { margin-left: -6px; }
-    .cal-range.cont-next { margin-right: -6px; }
+    .cal-range-spacer { height: calc(var(--band-rows, 1) * 20px); }
+    .cal-day-ranges { left: 3px; right: 3px; top: 44px; gap: 2px; }
+    .cal-range { font-size: 10px; min-height: 18px; margin: 0 -1px; padding: 0 5px; line-height: 1.35; }
+    .cal-range.cont-left { margin-left: -6px; }
+    .cal-range.cont-right { margin-right: -6px; }
+    .cal-range.cont-prev { margin-left: -5px; }
+    .cal-range.cont-next { margin-right: -5px; }
     .range-dates { gap: 8px; }
     .range-input { font-size: 14.5px; padding: 0 9px; }
     .cal-legend { font-size: 11.5px; }

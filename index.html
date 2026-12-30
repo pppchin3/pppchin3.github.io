@@ -67,7 +67,7 @@
     box-shadow: var(--shadow);
     padding: 22px 26px;
   }
-  .greeting { flex: 0 1 260px; min-width: 0; }
+  .greeting { flex: 1 1 auto; min-width: 0; }
   .greeting .hello {
     margin: 0; font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.25;
   }
@@ -82,7 +82,8 @@
   }
   @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
   .today-info {
-    flex: 1 1 660px; max-width: 740px; min-width: 340px;
+    /* 寬度貼合最長一列（天氣列約 300px + 標籤 + 內距），不留多餘空白 */
+    flex: 0 1 auto; width: fit-content; max-width: 470px; min-width: 0;
     background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 16px 20px 14px; box-shadow: var(--shadow);
   }
@@ -418,7 +419,7 @@
         <span class="info-value" id="wxValue"><span class="info-sub">冬山天氣載入中…</span></span>
       </div>
       <div class="info-row" id="holidayRow" hidden>
-        <span class="info-label"><span class="dot" style="background:#e4574d"></span>假日</span>
+        <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
         <span class="info-value" id="holidayValue"></span>
       </div>
       <div class="info-row" id="termRow" hidden>
@@ -775,61 +776,38 @@
     return (+parts[1]) + "/" + (+parts[2]);
   }
 
-  /* 台灣國定假日／連假（2026–2027，含補假的連假起訖） */
-  var HOLIDAYS = [
-    ["2026-01-01", "2026-01-01", "元旦"],
-    ["2026-02-14", "2026-02-22", "春節連假"],
-    ["2026-02-27", "2026-03-01", "228 連假"],
-    ["2026-04-03", "2026-04-06", "兒童節・清明節連假"],
-    ["2026-05-01", "2026-05-03", "勞動節連假"],
-    ["2026-06-19", "2026-06-21", "端午節連假"],
-    ["2026-09-25", "2026-09-28", "中秋節・教師節連假"],
-    ["2026-10-09", "2026-10-11", "國慶連假"],
-    ["2026-10-24", "2026-10-26", "光復節連假"],
-    ["2026-12-25", "2026-12-27", "行憲紀念日連假"],
-    ["2027-01-01", "2027-01-03", "元旦連假"],
-    ["2027-02-04", "2027-02-10", "春節連假"],
-    ["2027-02-27", "2027-03-01", "228 連假"],
-    ["2027-04-03", "2027-04-06", "兒童節・清明節連假"],
-    ["2027-04-30", "2027-05-02", "勞動節連假"],
-    ["2027-06-09", "2027-06-09", "端午節"],
-    ["2027-09-15", "2027-09-15", "中秋節"],
-    ["2027-09-28", "2027-09-28", "教師節"],
-    ["2027-10-09", "2027-10-11", "國慶連假"],
-    ["2027-10-25", "2027-10-25", "光復節"],
-    ["2027-12-24", "2027-12-26", "行憲紀念日連假"],
-    ["2027-12-31", "2028-01-02", "元旦連假"]
-  ];
+  /* 寒假／暑假倒數（台灣國小約定日期：寒假 1/21 開始、2/11 開學；暑假 7/1 開始、8/30 開學） */
+  var BREAKS = [];
+  for (var by = 2026; by <= 2028; by++) {
+    BREAKS.push([by + "-01-21", by + "-02-11", "寒假"]);
+    BREAKS.push([by + "-07-01", by + "-08-30", "暑假"]);
+  }
   function renderHoliday() {
     var row = document.getElementById("holidayRow");
     var el = document.getElementById("holidayValue");
     var today = dayNumber(new Date());
-    for (var i = 0; i < HOLIDAYS.length; i++) {
-      var start = parseDay(HOLIDAYS[i][0]);
-      var end = parseDay(HOLIDAYS[i][1]);
-      var name = HOLIDAYS[i][2];
-      if (today > end) continue;
-      var range = HOLIDAYS[i][0] === HOLIDAYS[i][1]
-        ? fmtMD(HOLIDAYS[i][0])
-        : fmtMD(HOLIDAYS[i][0]) + "–" + fmtMD(HOLIDAYS[i][1]);
+    for (var i = 0; i < BREAKS.length; i++) {
+      var start = parseDay(BREAKS[i][0]);
+      var resume = parseDay(BREAKS[i][1]);
+      var name = BREAKS[i][2];
+      if (today >= resume) continue;
+      el.innerHTML = "";
+      var b = document.createElement("strong");
+      var sub = document.createElement("span");
+      sub.className = "info-sub";
       if (today >= start) {
-        el.innerHTML = "";
-        var b = document.createElement("strong");
-        b.textContent = "今天放假";
+        el.appendChild(document.createTextNode(name + "中・還有 "));
+        b.textContent = (resume - today) + " 天";
         el.appendChild(b);
-        el.appendChild(document.createTextNode("・" + name + "（" + range + "）"));
+        el.appendChild(document.createTextNode("開學"));
+        sub.textContent = "（" + fmtMD(BREAKS[i][1]) + " 開學）";
       } else {
-        var diff = start - today;
-        el.innerHTML = "";
-        el.appendChild(document.createTextNode("距離" + name + "還有 "));
-        var b2 = document.createElement("strong");
-        b2.textContent = diff + " 天";
-        el.appendChild(b2);
-        var sub = document.createElement("span");
-        sub.className = "info-sub";
-        sub.textContent = "（" + range + "）";
-        el.appendChild(sub);
+        el.appendChild(document.createTextNode(name + "還有 "));
+        b.textContent = (start - today) + " 天";
+        el.appendChild(b);
+        sub.textContent = "（" + fmtMD(BREAKS[i][0]) + " 開始）";
       }
+      el.appendChild(sub);
       row.hidden = false;
       return;
     }

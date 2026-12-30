@@ -433,34 +433,20 @@
   @media (prefers-color-scheme: dark) {
     .cal-weekdays span.sun { color: #ff9d94; }
   }
-  /* 月曆格子（像手機行事曆）：日期置中加粗、下方農曆小字、
-     每欄淡淡的底色、行程是滿版彩色色塊 */
+  /* 月曆格子：日期置中加粗、下方農曆小字。
+     不用顏色區分星期或行程：格子一律白色（深色模式用卡片底色），
+     只有放假日格子帶一點淡紅、假日／節日標籤與區間色帶有顏色 */
   .cal-day {
     position: relative;
     min-height: 128px; padding: 7px 6px 8px; text-align: center;
-    border: 1px solid transparent; border-radius: 12px;
-    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--card); color: var(--ink);
     display: flex; flex-direction: column; align-items: stretch; gap: 3px;
     /* 色帶要延伸到格子外跨過間距，不能裁切 */
     overflow: visible; min-width: 0;
     transition: border-color .15s ease, background .15s ease;
   }
-  .cal-day.wd0 { background: #fdf2f1; }
-  .cal-day.wd1 { background: #fdf8ec; }
-  .cal-day.wd2 { background: #f3f1fb; }
-  .cal-day.wd3 { background: #eef7ef; }
-  .cal-day.wd4 { background: #edf5fb; }
-  .cal-day.wd5 { background: #f7f3ea; }
-  .cal-day.wd6 { background: #f1f7ec; }
-  @media (prefers-color-scheme: dark) {
-    .cal-day.wd0 { background: #2b2326; }
-    .cal-day.wd1 { background: #2a2721; }
-    .cal-day.wd2 { background: #26242e; }
-    .cal-day.wd3 { background: #212b24; }
-    .cal-day.wd4 { background: #212a33; }
-    .cal-day.wd5 { background: #2a2620; }
-    .cal-day.wd6 { background: #232b21; }
-  }
+  .cal-day.holiday { background: var(--holiday-bg); }
   .cal-day:hover { border-color: var(--accent); }
   .cal-day.other-month { opacity: .42; }
   .cal-day.today { border-color: var(--ink); }
@@ -481,14 +467,16 @@
     align-self: center; font-size: 12px; line-height: 1.35;
     color: var(--ink-soft); opacity: .85; white-space: nowrap;
   }
-  /* 行程色塊：每行一塊柔和顏色，文字換行完整顯示 */
+  /* 一般行程：一律白色色塊＋細邊框，不用顏色區分，文字換行完整顯示 */
   .cal-events { display: flex; flex-direction: column; gap: 3px; width: 100%; }
   .cal-chip {
     display: block; text-align: left; word-break: break-word;
     font-size: 12.5px; font-weight: 600; line-height: 1.4;
     padding: 2px 6px; border-radius: 6px;
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line);
   }
-  .cal-chip.more { background: var(--bg-soft); color: var(--ink-soft); }
+  .cal-chip.more { background: var(--card); color: var(--ink-soft); border-style: dashed; }
   /* 假日（紅字）與節日標籤：和行程一樣滿版色塊 */
   .cal-day.holiday:not(.today) .cal-day-num { color: var(--danger); }
   @media (prefers-color-scheme: dark) {
@@ -788,7 +776,7 @@
           <span class="dot" style="background:#4285f4"></span>
           <h2 id="calTitle">行事曆</h2>
         </div>
-        <span class="cal-legend" aria-label="圖例：紅色標籤是放假日，黃色標籤是節日，綠色標籤是區間行程">
+        <span class="cal-legend" aria-label="圖例：紅色標籤是放假日，黃色標籤是節日，淡橘色色帶是區間行程">
           <span class="cal-day-tag off">放假</span>
           <span class="cal-day-tag fest">節日</span>
           <span class="cal-day-tag range">區間行程</span>
@@ -2038,20 +2026,6 @@
       return LUNAR_DAY_NAMES[day] || "";
     } catch (e) { return ""; }
   }
-  /* 行程色塊顏色（柔和粉彩＋深色字，深淺模式都看得清楚）：
-     依行程文字決定顏色，同一則行程每次都同色 */
-  var CHIP_COLORS = [
-    ["#bfe0f7", "#17456e"], ["#dccdf5", "#46306e"], ["#fbd9ae", "#7a4413"],
-    ["#c3e8c8", "#1e5c2e"], ["#f8cdd8", "#7c2740"], ["#b5e6e0", "#0f5a52"],
-    ["#f7e6a2", "#6e5410"], ["#d9dee6", "#3c4a5a"], ["#c9d9fb", "#274a86"],
-    ["#f5cfc0", "#7c3a22"]
-  ];
-  function chipColor(text, idx) {
-    var h = idx * 7;
-    for (var i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
-    return CHIP_COLORS[h % CHIP_COLORS.length];
-  }
-
   function renderCalendar() {
     calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
     calGrid.innerHTML = "";
@@ -2073,7 +2047,6 @@
       cell.type = "button";
       cell.className = "cal-day";
       if (m !== calViewMonth) cell.classList.add("other-month");
-      cell.classList.add("wd" + date.getDay());
       if (date.getDay() === 0) cell.classList.add("sun");
       if (date.getDay() === 6) cell.classList.add("sat");
       if (marks.some(function (mk) { return mk[1]; })) cell.classList.add("holiday");
@@ -2149,12 +2122,9 @@
         if (lines.length) {
           var evWrap = document.createElement("span");
           evWrap.className = "cal-events";
-          lines.slice(0, 4).forEach(function (line, li) {
+          lines.slice(0, 4).forEach(function (line) {
             var chip = document.createElement("span");
             chip.className = "cal-chip";
-            var c = chipColor(line, li);
-            chip.style.background = c[0];
-            chip.style.color = c[1];
             chip.textContent = line;
             evWrap.appendChild(chip);
           });

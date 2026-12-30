@@ -226,6 +226,88 @@
   .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
   .modal-actions .btn { min-height: 46px; }
 
+  [hidden] { display: none !important; }
+
+  /* ---------- 頁籤 ---------- */
+  .tabs {
+    display: flex; gap: 6px; margin-top: 20px; padding: 6px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 17px;
+    box-shadow: var(--shadow);
+  }
+  .tab {
+    flex: 1; min-height: 50px; padding: 0 8px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--ink-soft);
+    font-size: 16.5px; font-weight: 700; letter-spacing: .04em;
+    transition: background .15s ease, color .15s ease;
+  }
+  .tab:hover { background: var(--accent-soft); color: var(--accent); }
+  .tab.active { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow); }
+  .tab.active:hover { color: var(--accent-ink); filter: brightness(1.05); }
+  @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+
+  .page-hint {
+    margin-top: 18px; padding: 13px 17px; font-size: 14.5px;
+    background: var(--accent-soft); border: 1px solid var(--line); border-radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) { .page-hint { color: #c9dcf2; } }
+
+  /* ---------- 首頁面板：行事曆／照片／記事 ---------- */
+  .home-panels {
+    display: grid; gap: 16px; margin-top: 18px; align-items: start;
+    grid-template-columns: 1.45fr 1fr;
+    grid-template-areas: "cal photo" "notes notes";
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    box-shadow: var(--shadow); padding: 18px 20px;
+  }
+  .panel-cal { grid-area: cal; }
+  .panel-photo { grid-area: photo; }
+  .panel-notes { grid-area: notes; }
+  .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+  .panel-head .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .panel-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .panel-head .spacer { flex: 1; }
+  .panel-foot {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 11px; font-size: 13px; color: var(--ink-soft);
+  }
+  .panel-foot .spacer { flex: 1; }
+  .open-link { color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .open-link:hover { text-decoration: underline; }
+  @media (prefers-color-scheme: dark) { .open-link { color: #a9cbf2; } }
+
+  .cal-frame {
+    display: block; width: 100%; height: 382px; border: 0; border-radius: 13px;
+    background: var(--bg-soft);
+  }
+
+  .photo-frame {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(140deg, var(--accent-soft), var(--bg-soft));
+    display: flex; align-items: center; justify-content: center;
+  }
+  #photoDefault { width: 74%; max-width: 300px; }
+  #photoDefault svg { display: block; width: 100%; height: auto; }
+  #photoImg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; opacity: 1; transition: opacity .55s ease;
+  }
+  #photoImg.fading { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #photoImg { transition: none; } }
+  .photo-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+  .photo-controls .btn.small { flex: 1 1 auto; }
+  .photo-controls .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .photo-status { margin: 10px 2px 0; font-size: 13px; color: var(--ink-soft); min-height: 1.45em; }
+
+  .notes-area {
+    display: block; width: 100%; min-height: 112px; resize: vertical;
+    padding: 12px 15px; font-size: 16px; line-height: 1.65;
+    border: 1px solid var(--line); border-radius: 13px; background: var(--bg); outline: none;
+  }
+  .notes-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .notes-area::placeholder { color: var(--ink-soft); }
+
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
     header.top { padding: 18px 18px; border-radius: 18px; }
@@ -237,6 +319,15 @@
     .card .name, .card .desc { white-space: normal; }
     .searchbox kbd { display: none; }
     .toolbar .btn { flex: 1; }
+    .tabs { gap: 4px; padding: 5px; margin-top: 14px; }
+    .tab { min-height: 48px; font-size: 15.5px; }
+    .home-panels {
+      grid-template-columns: 1fr; gap: 13px; margin-top: 14px;
+      grid-template-areas: "photo" "cal" "notes";
+    }
+    .panel { padding: 15px 16px; border-radius: 17px; }
+    .cal-frame { height: 340px; }
+    .photo-controls .btn.small { padding: 0 10px; }
   }
   @media (max-width: 380px) {
     .grid { grid-template-columns: 1fr; }
@@ -250,8 +341,8 @@
 
   <header class="top">
     <div class="greeting">
-      <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>姷綺老師</h1>
-      <p class="who"><strong>朱姷綺</strong>・武淵國小教導主任</p>
+      <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸</h1>
+      <p class="who"><strong>朱姷綺</strong>・武淵國小</p>
       <span class="today" id="todayText"></span>
     </div>
     <div class="dogs" aria-hidden="true">
@@ -310,6 +401,64 @@
     </div>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="頁面切換">
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-page="home">首頁</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-page="jiaodao">教導</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-page="xuewu">學務</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-page="jiaoxue">教學</button>
+  </nav>
+
+  <p class="page-hint" id="pageHint" hidden></p>
+
+  <div class="home-panels" id="homePanels">
+    <section class="panel panel-cal" aria-labelledby="calTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#4285f4"></span>
+        <h2 id="calTitle">行事曆</h2>
+        <span class="spacer"></span>
+        <a class="open-link" href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">開啟 Google 行事曆 ↗</a>
+      </div>
+      <iframe class="cal-frame" title="Google 行事曆（pppchin3@gmail.com）" loading="lazy"
+        src="https://calendar.google.com/calendar/embed?src=pppchin3%40gmail.com&amp;ctz=Asia%2FTaipei&amp;mode=AGENDA&amp;showTitle=0&amp;showNav=1&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0&amp;showTz=0"></iframe>
+      <div class="panel-foot">
+        <span>如果這裡是空白的，請確認 Chrome 已登入 pppchin3@gmail.com。</span>
+      </div>
+    </section>
+
+    <section class="panel panel-photo" aria-labelledby="photoTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#f2b33d"></span>
+        <h2 id="photoTitle">照片</h2>
+      </div>
+      <div class="photo-frame">
+        <div id="photoDefault" aria-hidden="true"></div>
+        <img id="photoImg" alt="你放在首頁的照片" hidden />
+      </div>
+      <div class="photo-controls">
+        <button class="btn small primary" id="photoChangeBtn" type="button">換照片</button>
+        <button class="btn small" id="photoPrevBtn" type="button" disabled>← 上一張</button>
+        <button class="btn small" id="photoNextBtn" type="button" disabled>下一張 →</button>
+        <button class="btn small" id="photoDeleteBtn" type="button" disabled>刪除這張</button>
+        <button class="btn small" id="photoResetBtn" type="button" disabled>恢復預設插圖</button>
+      </div>
+      <input id="photoInput" type="file" accept="image/*" multiple hidden aria-label="選擇照片" />
+      <p class="photo-status" id="photoStatus" role="status"></p>
+    </section>
+
+    <section class="panel panel-notes" aria-labelledby="notesTitle">
+      <div class="panel-head">
+        <span class="dot" style="background:#10a37f"></span>
+        <h2 id="notesTitle">記事</h2>
+      </div>
+      <textarea class="notes-area" id="notesArea" rows="4" placeholder="隨手記在這裡，例如：明天要交的表、要提醒自己的事…打完會自動存好，下次打開還在。"></textarea>
+      <div class="panel-foot">
+        <span id="notesStatus">打字後會自動儲存。</span>
+        <span class="spacer"></span>
+        <span>記事只存在這台電腦的瀏覽器裡。</span>
+      </div>
+    </section>
+  </div>
+
   <div class="toolbar">
     <label class="searchbox">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -327,7 +476,7 @@
   </div>
 
   <div class="editbar" role="status">
-    <span>編輯模式：點每張卡片右邊的鉛筆修改、垃圾桶刪除。變更會存在這台電腦的瀏覽器裡。</span>
+    <span>編輯模式：點每張卡片右邊的鉛筆修改、垃圾桶刪除。變更會存在這台電腦的瀏覽器裡，每一頁分開存。</span>
     <span class="spacer"></span>
     <button class="btn small" id="restoreBtn" type="button">恢復預設連結</button>
     <button class="btn small" id="doneEditBtn" type="button">完成</button>
@@ -421,7 +570,8 @@
 
   var GROUP_COLORS = {
     "常用服務": "#3a7bd5", "AI 工具": "#10a37f", "Google 工具": "#f2b33d",
-    "研究資源": "#00695c", "檔案工具": "#5b5bd6"
+    "研究資源": "#00695c", "檔案工具": "#5b5bd6",
+    "教導常用": "#3a7bd5", "學務常用": "#e8710a", "教學常用": "#10a37f"
   };
   var TILE_PALETTE = ["#3a7bd5", "#10a37f", "#e8710a", "#9334e6", "#d93025", "#00838f", "#b03a5b", "#5f6368"];
 
@@ -442,6 +592,7 @@
     download: '<path d="M12 3v12M6.5 10.5L12 16l5.5-5.5"/><path d="M4 20.5h16"/>',
     split: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17" stroke-dasharray="3.5 3"/>',
     layout: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9.5 9v11.5"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="M7.5 14h3M7.5 17.5h6"/>',
     link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
     pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
     trash: '<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13.5h9L17.5 7M10 11v6M14 11v6"/>'
@@ -450,27 +601,46 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.link) + "</svg>";
   }
 
-  /* ---------------- 儲存（localStorage，失敗時優雅降級） ---------------- */
-  var STORAGE_KEY = "personal-homepage-links-v1";
-  var storageOK = true;
-  function loadLinks() {
-    try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+  /* ---------------- 四頁的預設連結 ---------------- */
+  var PAGE_NAMES = { home: "首頁", jiaodao: "教導", xuewu: "學務", jiaoxue: "教學" };
+  var CALENDAR_LINK = {
+    group: "教導常用", name: "Google 行事曆", url: "https://calendar.google.com",
+    desc: "查看與新增行程", icon: "calendar", color: "#4285f4"
+  };
+  function subpageDefaults(names, group) {
+    return names.map(function (name) {
+      if (name === CALENDAR_LINK.name) return cloneWithId(CALENDAR_LINK);
+      for (var i = 0; i < DEFAULTS.length; i++) {
+        if (DEFAULTS[i].name === name) {
+          var copy = cloneWithId(DEFAULTS[i]);
+          copy.group = group;
+          return copy;
+        }
       }
-    } catch (e) { storageOK = false; }
-    return DEFAULTS.map(cloneWithId);
+      return null;
+    }).filter(Boolean);
   }
-  function saveLinks() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
-    } catch (e) {
-      storageOK = false;
-      document.getElementById("storageNote").hidden = false;
-    }
+  function defaultPages() {
+    return {
+      home: DEFAULTS.map(cloneWithId),
+      jiaodao: subpageDefaults(["Gmail", "雲端硬碟", "Google 表單", "Google 文件", "Google 試算表", "Google 行事曆"], "教導常用"),
+      xuewu: subpageDefaults(["Facebook", "Google 表單", "雲端硬碟", "Google 試算表", "Google 文件"], "學務常用"),
+      jiaoxue: subpageDefaults(["Canva", "Classroom", "YouTube", "ChatGPT", "Gemini", "Google 翻譯", "雲端硬碟"], "教學常用")
+    };
   }
+  function pageDefaults(page) {
+    return defaultPages()[page] || [];
+  }
+
+  /* ---------------- 儲存（localStorage，失敗時優雅降級） ----------------
+     新格式 v2：{ pages: { home: [...], jiaodao: [...], xuewu: [...], jiaoxue: [...] } }
+     舊格式 v1（單頁連結陣列）會自動搬到「首頁」，之前改的連結不會消失；
+     之後儲存時也會同步寫回 v1，萬一回到舊版首頁連結還在。 */
+  var STORAGE_KEY = "personal-homepage-links-v1";
+  var PAGES_KEY = "personal-homepage-pages-v2";
+  var NOTES_KEY = "personal-homepage-notes-v1";
+  var PHOTOS_KEY = "personal-homepage-photos-v1";
+  var storageOK = true;
   var uidCounter = 0;
   function uid() { return "l" + Date.now().toString(36) + (uidCounter++).toString(36); }
   function cloneWithId(item) {
@@ -479,15 +649,52 @@
     copy.id = uid();
     return copy;
   }
+  function ensureIds(list) {
+    list.forEach(function (item) { if (!item.id) item.id = uid(); });
+    return list;
+  }
+  function loadPages() {
+    var pages = defaultPages();
+    try {
+      var rawV2 = window.localStorage.getItem(PAGES_KEY);
+      if (rawV2) {
+        var parsed = JSON.parse(rawV2);
+        if (parsed && parsed.pages) {
+          ["home", "jiaodao", "xuewu", "jiaoxue"].forEach(function (page) {
+            if (Array.isArray(parsed.pages[page])) pages[page] = ensureIds(parsed.pages[page]);
+          });
+          return pages;
+        }
+      }
+      var rawV1 = window.localStorage.getItem(STORAGE_KEY);
+      if (rawV1) {
+        var old = JSON.parse(rawV1);
+        if (Array.isArray(old) && old.length) pages.home = ensureIds(old);
+      }
+    } catch (e) { storageOK = false; }
+    return pages;
+  }
+  function saveLinks() {
+    pages[currentPage] = links;
+    try {
+      window.localStorage.setItem(PAGES_KEY, JSON.stringify({ pages: pages }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pages.home));
+    } catch (e) {
+      storageOK = false;
+      document.getElementById("storageNote").hidden = false;
+    }
+  }
 
-  var links = loadLinks();
+  var pages = loadPages();
+  var currentPage = "home";
+  var links = pages.home;
   if (!storageOK) document.getElementById("storageNote").hidden = false;
 
   /* ---------------- 問候語與日期 ---------------- */
   function updateHeader() {
     var now = new Date();
     var h = now.getHours();
-    var hello = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 14 ? "午安" : h < 18 ? "下午好" : "晚上好";
+    var hello = h < 5 ? "夜深了" : h < 11 ? "早安" : h < 14 ? "午安" : h < 18 ? "下午好" : "晚安";
     document.getElementById("helloText").textContent = hello;
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     document.getElementById("todayText").textContent =
@@ -712,6 +919,9 @@
     fDesc.value = item ? (item.desc || "") : "";
     fNewGroup.value = "";
     fillGroupOptions(item ? item.group : null);
+    if (!item && groupOrder().length === 0) {
+      fNewGroup.value = currentPage === "home" ? "常用服務" : PAGE_NAMES[currentPage] + "常用";
+    }
     formOverlay.classList.add("open");
     setTimeout(function () { fName.focus(); fName.select(); }, 30);
   }
@@ -789,12 +999,232 @@
   });
 
   document.getElementById("restoreBtn").addEventListener("click", function () {
-    askConfirm("恢復預設連結", "確定要恢復成最初的預設連結嗎？你自己新增或修改的連結會被清掉。", "恢復預設", function () {
-      links = DEFAULTS.map(cloneWithId);
+    var pageName = PAGE_NAMES[currentPage];
+    askConfirm("恢復預設連結", "確定要把「" + pageName + "」這一頁恢復成最初的預設連結嗎？你在這一頁自己新增或修改的連結會被清掉，其他頁不受影響。", "恢復預設", function () {
+      links = pageDefaults(currentPage);
       saveLinks();
       render();
     });
   });
+
+  /* ---------------- 頁籤切換 ---------------- */
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var homePanels = document.getElementById("homePanels");
+  var pageHint = document.getElementById("pageHint");
+  function switchPage(page) {
+    if (!PAGE_NAMES[page]) return;
+    currentPage = page;
+    links = pages[page];
+    tabButtons.forEach(function (btn) {
+      var active = btn.getAttribute("data-page") === page;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    homePanels.hidden = page !== "home";
+    if (page === "home") {
+      pageHint.hidden = true;
+    } else {
+      pageHint.hidden = false;
+      pageHint.textContent = "「" + PAGE_NAMES[page] + "」這一頁先放了協作平台常用的連結，之後可以自己增刪（按「編輯連結」），或跟阿丸說幫你加。";
+    }
+    document.getElementById("restoreBtn").textContent = "恢復「" + PAGE_NAMES[page] + "」預設連結";
+    document.title = page === "home" ? "個人首頁｜朱姷綺" : "個人首頁｜" + PAGE_NAMES[page];
+    searchEl.value = "";
+    render();
+  }
+  tabButtons.forEach(function (btn, idx) {
+    btn.addEventListener("click", function () { switchPage(btn.getAttribute("data-page")); });
+    btn.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      var next = tabButtons[(idx + (e.key === "ArrowRight" ? 1 : tabButtons.length - 1)) % tabButtons.length];
+      next.focus();
+      switchPage(next.getAttribute("data-page"));
+    });
+  });
+
+  /* ---------------- 記事（自動存 localStorage） ---------------- */
+  var notesArea = document.getElementById("notesArea");
+  var notesStatus = document.getElementById("notesStatus");
+  try {
+    notesArea.value = window.localStorage.getItem(NOTES_KEY) || "";
+    if (notesArea.value) notesStatus.textContent = "已載入上次的記事，修改後會自動儲存。";
+  } catch (e) { /* 讀不到就當空的 */ }
+  var notesTimer = null;
+  notesArea.addEventListener("input", function () {
+    notesStatus.textContent = "儲存中…";
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(function () {
+      try {
+        window.localStorage.setItem(NOTES_KEY, notesArea.value);
+        var now = new Date();
+        var hh = ("0" + now.getHours()).slice(-2);
+        var mm = ("0" + now.getMinutes()).slice(-2);
+        notesStatus.textContent = "已自動儲存（" + hh + ":" + mm + "）";
+      } catch (e) {
+        notesStatus.textContent = "注意：這個瀏覽器目前無法儲存記事，重新整理後會消失。";
+      }
+    }, 350);
+  });
+
+  /* ---------------- 照片框（自己換照片、3 分鐘輪播） ---------------- */
+  var photoImg = document.getElementById("photoImg");
+  var photoDefault = document.getElementById("photoDefault");
+  var photoStatus = document.getElementById("photoStatus");
+  var photoInput = document.getElementById("photoInput");
+  var photoPrevBtn = document.getElementById("photoPrevBtn");
+  var photoNextBtn = document.getElementById("photoNextBtn");
+  var photoDeleteBtn = document.getElementById("photoDeleteBtn");
+  var photoResetBtn = document.getElementById("photoResetBtn");
+
+  /* 預設插圖：複用頁首的黑狗＋黃狗 SVG（等比例，不拉伸） */
+  var headerDogs = document.querySelector(".dogs svg");
+  if (headerDogs) photoDefault.appendChild(headerDogs.cloneNode(true));
+
+  var photos = [];
+  try {
+    var rawPhotos = JSON.parse(window.localStorage.getItem(PHOTOS_KEY) || "[]");
+    if (Array.isArray(rawPhotos)) {
+      photos = rawPhotos.filter(function (p) { return typeof p === "string" && p.indexOf("data:image/") === 0; });
+    }
+  } catch (e) { photos = []; }
+  var photoIndex = 0;
+  var photoTimer = null;
+  var PHOTO_INTERVAL = 3 * 60 * 1000;
+
+  function savePhotos() {
+    try {
+      window.localStorage.setItem(PHOTOS_KEY, JSON.stringify(photos));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function renderPhoto(statusText) {
+    var has = photos.length > 0;
+    photoImg.hidden = !has;
+    photoDefault.hidden = has;
+    if (has) {
+      if (photoIndex >= photos.length) photoIndex = 0;
+      if (photoIndex < 0) photoIndex = photos.length - 1;
+      photoImg.src = photos[photoIndex];
+    } else {
+      photoImg.removeAttribute("src");
+    }
+    photoPrevBtn.disabled = photos.length < 2;
+    photoNextBtn.disabled = photos.length < 2;
+    photoDeleteBtn.disabled = !has;
+    photoResetBtn.disabled = !has;
+    photoStatus.textContent = statusText || (has
+      ? "第 " + (photoIndex + 1) + " / " + photos.length + " 張" + (photos.length > 1 ? "，每 3 分鐘自動換一張。" : "。再按「換照片」可以多放幾張輪播。")
+      : "還沒有照片，點「換照片」放你喜歡的照片（可以一次選多張）。");
+  }
+  function showPhoto(nextIndex, animate) {
+    if (!photos.length) return;
+    var target = ((nextIndex % photos.length) + photos.length) % photos.length;
+    if (!animate || target === photoIndex) {
+      photoIndex = target;
+      renderPhoto();
+      return;
+    }
+    photoImg.classList.add("fading");
+    setTimeout(function () {
+      photoIndex = target;
+      renderPhoto();
+      photoImg.classList.remove("fading");
+    }, 380);
+  }
+  function restartPhotoTimer() {
+    clearInterval(photoTimer);
+    photoTimer = setInterval(function () {
+      if (document.hidden || photos.length < 2) return;
+      showPhoto(photoIndex + 1, true);
+    }, PHOTO_INTERVAL);
+  }
+  photoPrevBtn.addEventListener("click", function () { showPhoto(photoIndex - 1, true); restartPhotoTimer(); });
+  photoNextBtn.addEventListener("click", function () { showPhoto(photoIndex + 1, true); restartPhotoTimer(); });
+  photoDeleteBtn.addEventListener("click", function () {
+    if (!photos.length) return;
+    askConfirm("刪除照片", "確定要刪掉目前這張照片嗎？", "刪除", function () {
+      photos.splice(photoIndex, 1);
+      if (photoIndex >= photos.length) photoIndex = Math.max(0, photos.length - 1);
+      savePhotos();
+      renderPhoto(photos.length ? null : "照片刪掉了，現在顯示預設的狗狗插圖。");
+      restartPhotoTimer();
+    });
+  });
+  photoResetBtn.addEventListener("click", function () {
+    if (!photos.length) return;
+    askConfirm("恢復預設插圖", "確定要清掉全部照片，恢復成預設的狗狗插圖嗎？", "恢復預設", function () {
+      photos = [];
+      photoIndex = 0;
+      savePhotos();
+      renderPhoto("已恢復預設的狗狗插圖。");
+      restartPhotoTimer();
+    });
+  });
+
+  /* 選照片：先縮圖壓縮再存，避免塞爆瀏覽器空間 */
+  function compressPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxSide = 1280;
+          var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(e);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      img.src = url;
+    });
+  }
+  document.getElementById("photoChangeBtn").addEventListener("click", function () { photoInput.click(); });
+  photoInput.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(photoInput.files || []).filter(function (f) {
+      return f.type.indexOf("image/") === 0;
+    });
+    photoInput.value = "";
+    if (!files.length) return;
+    photoStatus.textContent = "照片處理中…";
+    var added = [];
+    var chain = Promise.resolve();
+    files.forEach(function (file) {
+      chain = chain.then(function () {
+        return compressPhoto(file).then(function (dataUrl) { added.push(dataUrl); }, function () { /* 壞掉的圖跳過 */ });
+      });
+    });
+    chain.then(function () {
+      if (!added.length) {
+        renderPhoto("這幾張照片讀不出來，換別張試試。");
+        return;
+      }
+      var before = photos.length;
+      photos = photos.concat(added);
+      if (!savePhotos()) {
+        photos = photos.slice(0, before);
+        renderPhoto("瀏覽器空間不夠，照片沒有存進去。可以先刪掉幾張舊照片，或一次少選幾張再試。");
+        return;
+      }
+      photoIndex = before;
+      renderPhoto("已加入 " + added.length + " 張照片" + (photos.length > 1 ? "，每 3 分鐘自動換一張。" : "。"));
+      restartPhotoTimer();
+    });
+  });
+  renderPhoto();
+  restartPhotoTimer();
 })();
 </script>
 </body>

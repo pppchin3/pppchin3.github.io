@@ -162,10 +162,6 @@
     display: block; font-size: 16px; font-weight: 700; line-height: 1.35;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .card .desc {
-    display: block; font-size: 13px; color: var(--ink-soft); line-height: 1.45; margin-top: 1px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
 
   .empty {
     text-align: center; color: var(--ink-soft); padding: 56px 20px;
@@ -288,7 +284,7 @@
     .greeting .today { font-size: 13px; padding: 4px 10px; }
     .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
     .card a.main { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
-    .card .name, .card .desc { white-space: normal; }
+    .card .name { white-space: normal; }
     .tabs { gap: 4px; padding: 5px; margin-top: 14px; }
     .tab { min-height: 48px; font-size: 15.5px; }
     .home-panels {
@@ -458,30 +454,30 @@
 
   /* ---------------- 預設連結 ---------------- */
   var DEFAULTS = [
-    { group: "常用服務", name: "Canva", url: "https://www.canva.com", desc: "設計教材、海報與簡報", icon: "letter", glyph: "C", color: "linear-gradient(135deg,#00c4cc,#7d2ae8)" },
-    { group: "常用服務", name: "Gmail", url: "https://mail.google.com", desc: "信箱", icon: "mail", color: "#ea4335" },
-    { group: "常用服務", name: "Facebook", url: "https://www.facebook.com", desc: "查看動態與訊息", icon: "letter", glyph: "f", color: "#1877f2" },
-    { group: "常用服務", name: "Instagram", url: "https://www.instagram.com", desc: "貼文與限時動態", icon: "camera", color: "linear-gradient(45deg,#f9a825,#d62976 55%,#962fbf)" },
-    { group: "常用服務", name: "YouTube", url: "https://www.youtube.com", desc: "影片與教學素材", icon: "play", color: "#e62117" },
+    { group: "常用服務", name: "Canva", url: "https://www.canva.com", icon: "letter", glyph: "C", color: "linear-gradient(135deg,#00c4cc,#7d2ae8)" },
+    { group: "常用服務", name: "Gmail", url: "https://mail.google.com", icon: "mail", color: "#ea4335" },
+    { group: "常用服務", name: "Facebook", url: "https://www.facebook.com", icon: "letter", glyph: "f", color: "#1877f2" },
+    { group: "常用服務", name: "Instagram", url: "https://www.instagram.com", icon: "camera", color: "linear-gradient(45deg,#f9a825,#d62976 55%,#962fbf)" },
+    { group: "常用服務", name: "YouTube", url: "https://www.youtube.com", icon: "play", color: "#e62117" },
 
-    { group: "AI 工具", name: "ChatGPT", url: "https://chatgpt.com", desc: "AI 對話助手", icon: "chat", color: "#10a37f" },
-    { group: "AI 工具", name: "Gemini", url: "https://gemini.google.com", desc: "Google AI 助手", icon: "sparkle", color: "linear-gradient(135deg,#4285f4,#9b72cb)" },
-    { group: "AI 工具", name: "Muse", url: "https://muse.ai", desc: "個人 AI 助理", icon: "paw", color: "#2b2b30" },
+    { group: "AI 工具", name: "ChatGPT", url: "https://chatgpt.com", icon: "chat", color: "#10a37f" },
+    { group: "AI 工具", name: "Gemini", url: "https://gemini.google.com", icon: "sparkle", color: "linear-gradient(135deg,#4285f4,#9b72cb)" },
+    { group: "AI 工具", name: "Muse", url: "https://muse.ai", icon: "paw", color: "#2b2b30" },
 
-    { group: "Google 工具", name: "雲端硬碟", url: "https://drive.google.com", desc: "檔案存放與分享", icon: "drive", color: "#34a853" },
-    { group: "Google 工具", name: "Google 表單", url: "https://forms.google.com", desc: "問卷與報名表", icon: "list", color: "#673ab7" },
-    { group: "Google 工具", name: "Google 文件", url: "https://docs.google.com", desc: "線上文件編輯", icon: "doc", color: "#4285f4" },
-    { group: "Google 工具", name: "Google 試算表", url: "https://sheets.google.com", desc: "線上試算表", icon: "grid", color: "#137333" },
-    { group: "Google 工具", name: "Classroom", url: "https://classroom.google.com", desc: "課程與作業管理", icon: "people", color: "#e8a00c" },
-    { group: "Google 工具", name: "Google 翻譯", url: "https://translate.google.com", desc: "中英翻譯", icon: "letter", glyph: "譯", color: "#1a73e8" },
+    { group: "Google 工具", name: "雲端硬碟", url: "https://drive.google.com", icon: "drive", color: "#34a853" },
+    { group: "Google 工具", name: "Google 表單", url: "https://forms.google.com", icon: "list", color: "#673ab7" },
+    { group: "Google 工具", name: "Google 文件", url: "https://docs.google.com", icon: "doc", color: "#4285f4" },
+    { group: "Google 工具", name: "Google 試算表", url: "https://sheets.google.com", icon: "grid", color: "#137333" },
+    { group: "Google 工具", name: "Classroom", url: "https://classroom.google.com", icon: "people", color: "#e8a00c" },
+    { group: "Google 工具", name: "Google 翻譯", url: "https://translate.google.com", icon: "letter", glyph: "譯", color: "#1a73e8" },
 
-    { group: "檔案工具", name: "iLovePDF", url: "https://www.ilovepdf.com/zh-tw", desc: "PDF 合併、分割與轉檔", icon: "heart", color: "#e5322d" },
-    { group: "檔案工具", name: "影音下載", url: "https://vd6s.com/zh-tw", desc: "下載線上影音", icon: "download", color: "#5b5bd6" },
-    { group: "檔案工具", name: "圖片分割", url: "https://products.aspose.app/imaging/splitter", desc: "把圖片切成小塊", icon: "split", color: "#00838f" },
-    { group: "檔案工具", name: "Flaticon", url: "https://www.flaticon.com", desc: "找 icon 圖示", icon: "shapes", color: "linear-gradient(135deg,#00c2a8,#1273eb)" },
+    { group: "檔案工具", name: "iLovePDF", url: "https://www.ilovepdf.com/zh-tw", icon: "heart", color: "#e5322d" },
+    { group: "檔案工具", name: "影音下載", url: "https://vd6s.com/zh-tw", icon: "download", color: "#5b5bd6" },
+    { group: "檔案工具", name: "圖片分割", url: "https://products.aspose.app/imaging/splitter", icon: "split", color: "#00838f" },
+    { group: "檔案工具", name: "Flaticon", url: "https://www.flaticon.com", icon: "shapes", color: "linear-gradient(135deg,#00c2a8,#1273eb)" },
 
-    { group: "研究資源", name: "臺灣博碩士論文", url: "https://ndltd.ncl.edu.tw", desc: "論文查詢與下載", icon: "book", color: "#00695c" },
-    { group: "研究資源", name: "華藝線上圖書館", url: "https://www.airitilibrary.com", desc: "期刊與電子書", icon: "books", color: "#b03a5b" }
+    { group: "研究資源", name: "臺灣博碩士論文", url: "https://ndltd.ncl.edu.tw", icon: "book", color: "#00695c" },
+    { group: "研究資源", name: "華藝線上圖書館", url: "https://www.airitilibrary.com", icon: "books", color: "#b03a5b" }
   ];
 
   var GROUP_COLORS = {
@@ -522,8 +518,7 @@
   /* ---------------- 四頁的預設連結 ---------------- */
   var PAGE_NAMES = { home: "首頁", jiaodao: "教導", xuewu: "學務", jiaoxue: "教學" };
   var CALENDAR_LINK = {
-    group: "教導常用", name: "Google 行事曆", url: "https://calendar.google.com",
-    desc: "查看與新增行程", icon: "calendar", color: "#4285f4"
+    group: "教導常用", name: "Google 行事曆", url: "https://calendar.google.com", icon: "calendar", color: "#4285f4"
   };
   function subpageDefaults(names, group) {
     return names.map(function (name) {
@@ -719,12 +714,6 @@
     name.className = "name";
     name.textContent = item.name;
     text.appendChild(name);
-    if (item.desc) {
-      var desc = document.createElement("span");
-      desc.className = "desc";
-      desc.textContent = item.desc;
-      text.appendChild(desc);
-    }
     a.appendChild(tile);
     a.appendChild(text);
     card.appendChild(a);

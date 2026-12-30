@@ -104,6 +104,19 @@
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
   .today-info .word-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
+  .word-next {
+    flex: 0 0 auto; align-self: center;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent);
+    font-size: 12.5px; font-weight: 700; line-height: 1.5; white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .word-next svg { width: 13px; height: 13px; }
+  .word-next:hover { border-color: var(--accent); }
+  .word-next:active { transform: translateY(1px); }
+  @media (prefers-color-scheme: dark) { .word-next { color: #a9cbf2; } }
+  @media (prefers-reduced-motion: reduce) { .word-next { transition: none; } .word-next:active { transform: none; } }
 
   /* ---------- 按鈕 ---------- */
   .btn {
@@ -216,17 +229,31 @@
 
   /* ---------- 首頁面板：行事曆／照片／記事 ---------- */
   .home-panels {
-    display: grid; gap: 16px; margin-top: 18px; align-items: start;
-    grid-template-columns: 1.45fr 1fr;
-    grid-template-areas: "cal photo" "notes notes";
+    display: grid; gap: 16px; margin-top: 18px; align-items: stretch;
+    grid-template-columns: 1fr 1.35fr;
+    grid-template-areas: "cal cal" "photo notes";
   }
   .panel {
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     box-shadow: var(--shadow); padding: 18px 20px;
   }
-  .panel-cal { grid-area: cal; }
+  .panel-cal {
+    grid-area: cal;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 16px 20px;
+  }
   .panel-photo { grid-area: photo; }
-  .panel-notes { grid-area: notes; }
+  .panel-notes { grid-area: notes; display: flex; flex-direction: column; }
+  .cal-text { flex: 1 1 240px; min-width: 0; }
+  .cal-title-row { display: flex; align-items: center; gap: 10px; }
+  .cal-title-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .cal-title-row h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .cal-sub { margin: 4px 0 0 20px; font-size: 14px; color: var(--ink-soft); }
+  .cal-btn {
+    flex: 0 0 auto; text-decoration: none; white-space: nowrap;
+    min-height: 54px; padding: 0 26px; font-size: 16.5px; border-radius: 15px;
+  }
+  .cal-btn svg { width: 20px; height: 20px; }
   .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
   .panel-head .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
   .panel-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
@@ -236,15 +263,6 @@
     margin-top: 11px; font-size: 13px; color: var(--ink-soft);
   }
   .panel-foot .spacer { flex: 1; }
-  .open-link { color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; }
-  .open-link:hover { text-decoration: underline; }
-  @media (prefers-color-scheme: dark) { .open-link { color: #a9cbf2; } }
-
-  .cal-frame {
-    display: block; width: 100%; height: 382px; border: 0; border-radius: 13px;
-    background: var(--bg-soft);
-  }
-
   .photo-frame {
     position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden;
     background: linear-gradient(140deg, var(--accent-soft), var(--bg-soft));
@@ -264,7 +282,7 @@
   .photo-status { margin: 10px 2px 0; font-size: 13px; color: var(--ink-soft); min-height: 1.45em; }
 
   .notes-area {
-    display: block; width: 100%; min-height: 112px; resize: vertical;
+    display: block; width: 100%; flex: 1; min-height: 150px; resize: vertical;
     padding: 12px 15px; font-size: 16px; line-height: 1.65;
     border: 1px solid var(--line); border-radius: 13px; background: var(--bg); outline: none;
   }
@@ -284,10 +302,12 @@
     .tab { min-height: 48px; font-size: 15.5px; }
     .home-panels {
       grid-template-columns: 1fr; gap: 13px; margin-top: 14px;
-      grid-template-areas: "photo" "cal" "notes";
+      grid-template-areas: "cal" "photo" "notes";
     }
     .panel { padding: 15px 16px; border-radius: 17px; }
-    .cal-frame { height: 340px; }
+    .panel-cal { padding: 15px 16px; }
+    .cal-btn { flex: 1 1 100%; min-height: 52px; }
+    .notes-area { min-height: 112px; }
     .photo-controls .btn.small { padding: 0 10px; }
   }
   @media (max-width: 380px) {
@@ -321,6 +341,9 @@
       <div class="info-row">
         <span class="info-label"><span class="dot" style="background:#f2b33d"></span>單字</span>
         <span class="info-value" id="wordValue"></span>
+        <button class="word-next" id="wordNextBtn" type="button" aria-label="換下一個單字" title="下一個單字">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>下一個
+        </button>
       </div>
     </div>
   </header>
@@ -335,17 +358,17 @@
 
   <div class="home-panels" id="homePanels">
     <section class="panel panel-cal" aria-labelledby="calTitle">
-      <div class="panel-head">
-        <span class="dot" style="background:#4285f4"></span>
-        <h2 id="calTitle">行事曆</h2>
-        <span class="spacer"></span>
-        <a class="open-link" href="https://calendar.google.com" target="_blank" rel="noopener noreferrer">開啟 Google 行事曆 ↗</a>
+      <div class="cal-text">
+        <div class="cal-title-row">
+          <span class="dot" style="background:#4285f4"></span>
+          <h2 id="calTitle">行事曆</h2>
+        </div>
+        <p class="cal-sub">行程放在 Google 行事曆裡，點按鈕在新分頁開啟查看。</p>
       </div>
-      <iframe class="cal-frame" title="Google 行事曆（pppchin3@gmail.com）" loading="lazy"
-        src="https://calendar.google.com/calendar/embed?src=pppchin3%40gmail.com&amp;ctz=Asia%2FTaipei&amp;mode=AGENDA&amp;showTitle=0&amp;showNav=1&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0&amp;showTz=0"></iframe>
-      <div class="panel-foot">
-        <span>如果這裡是空白的，請確認 Chrome 已登入 pppchin3@gmail.com。</span>
-      </div>
+      <a class="btn primary cal-btn" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="M7.5 14h3M7.5 17.5h6"/></svg>
+        開啟 Google 行事曆 ↗
+      </a>
     </section>
 
     <section class="panel panel-photo" aria-labelledby="photoTitle">
@@ -753,9 +776,10 @@
     ["smile", "v.", "微笑"], ["laugh", "v.", "大笑"], ["dream", "n.", "夢想"],
     ["wish", "n.", "願望"], ["future", "n.", "未來"], ["wonderful", "adj.", "精彩的；美好的"]
   ];
+  var wordOffset = 0;
   function renderDailyWord() {
     var el = document.getElementById("wordValue");
-    var idx = ((dayNumber(new Date()) % DAILY_WORDS.length) + DAILY_WORDS.length) % DAILY_WORDS.length;
+    var idx = (((dayNumber(new Date()) + wordOffset) % DAILY_WORDS.length) + DAILY_WORDS.length) % DAILY_WORDS.length;
     var w = DAILY_WORDS[idx];
     el.innerHTML = "";
     var en = document.createElement("span");
@@ -768,6 +792,10 @@
     el.appendChild(pos);
     el.appendChild(document.createTextNode(w[2]));
   }
+  document.getElementById("wordNextBtn").addEventListener("click", function () {
+    wordOffset += 1;
+    renderDailyWord();
+  });
 
   /* 冬山天氣（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗才隱藏） */
   var WMO_TEXT = {

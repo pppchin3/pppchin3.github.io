@@ -1254,7 +1254,7 @@
 
   /* 常用快捷圖標格 */
   .quick-section { margin-top: 30px; }
-  .quick-section h2, .upcoming-section h2 { margin: 0; font-size: 21px; font-weight: 800; }
+  .quick-section h2 { margin: 0; font-size: 21px; font-weight: 800; }
   .quick-grid {
     display: grid; gap: 16px 8px; margin-top: 16px;
     grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
@@ -1271,43 +1271,6 @@
   }
   .quick-item:hover .tile { filter: brightness(1.06); }
 
-  /* 接下來清單 */
-  .upcoming-section { margin-top: 34px; }
-  .upcoming-head { display: flex; align-items: center; gap: 11px; }
-  .upcoming-count {
-    background: #efe7dc; color: var(--ink-soft); border-radius: 999px;
-    padding: 1px 11px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
-  }
-  @media (prefers-color-scheme: dark) { .upcoming-count { background: var(--bg-soft); } }
-  .upcoming-list { margin-top: 8px; }
-  .up-row {
-    display: flex; align-items: flex-start; gap: 17px; width: 100%;
-    padding: 17px 4px; border: 0; border-bottom: 1px solid var(--line);
-    background: transparent; text-align: left; color: var(--ink); min-width: 0;
-  }
-  .up-row:hover { background: rgba(232, 106, 51, .05); }
-  .up-circle {
-    flex: 0 0 auto; width: 25px; height: 25px; margin-top: 2px;
-    border: 2px solid #d8cbbd; border-radius: 50%;
-  }
-  @media (prefers-color-scheme: dark) { .up-circle { border-color: var(--line); } }
-  .up-row.is-today .up-circle { border-color: var(--accent); }
-  .up-main { flex: 1; min-width: 0; }
-  .up-title {
-    display: block; font-size: 16.5px; font-weight: 600; line-height: 1.4;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .up-sub {
-    display: flex; align-items: center; gap: 14px; margin-top: 4px;
-    font-size: 13px; color: var(--ink-soft); white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-  .up-sub .up-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
-  .up-sub .up-date { display: inline-flex; align-items: center; gap: 5px; }
-  .up-sub .up-date svg { width: 14px; height: 14px; }
-  .up-sub .up-date.soon { color: var(--danger); font-weight: 700; }
-  .up-empty { padding: 20px 4px; color: var(--ink-soft); font-size: 15px; border-bottom: 1px solid var(--line); }
-  .up-more { padding: 13px 4px 2px; color: var(--ink-soft); font-size: 13.5px; }
 
   /* 中間欄下方區塊 */
   .home-panels { margin-top: 28px; gap: 14px; }
@@ -1581,18 +1544,9 @@
       <div class="search-results" id="searchResults" hidden></div>
     </div>
     <nav class="page-nav" aria-label="主要入口">
-      <button class="tab active" type="button" id="homeNavBtn" aria-label="今天">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
-        <span class="tab-label" aria-hidden="true">今天</span>
-      </button>
       <button class="nav-row" type="button" id="scheduleNavBtn" aria-label="看全週課表">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.3h17M9.2 9.3V20M14.8 9.3V20M3.5 14.7h17"/></svg>
         <span class="tab-label" aria-hidden="true">全週課表</span>
-      </button>
-      <button class="nav-row" type="button" id="upcomingNavBtn" aria-label="跳到接下來">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="m9 15.5 2.2 2.2L15.5 13.4"/></svg>
-        <span class="tab-label" aria-hidden="true">接下來</span>
-        <span class="nav-count" id="navCountToday" aria-hidden="true"></span>
       </button>
       <button class="nav-row" type="button" id="quickNavBtn" aria-label="看常用快捷">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
@@ -1606,7 +1560,7 @@
   <!-- 中間欄 -->
   <div class="center-col">
     <div class="center-head" id="centerHead">
-      <h1 id="centerTitle">今天</h1>
+      <h1 id="centerTitle">首頁</h1>
       <span class="center-date" id="todayText"></span>
       <span class="spacer"></span>
       <button class="head-btn go-cal" type="button" id="goCalBtn">
@@ -1670,13 +1624,6 @@
       <div class="quick-grid" id="quickGrid"></div>
     </section>
 
-    <section class="upcoming-section" id="upcomingSection" aria-labelledby="upcomingTitle">
-      <div class="upcoming-head">
-        <h2 id="upcomingTitle">接下來</h2>
-        <span class="upcoming-count" id="upcomingCount">0</span>
-      </div>
-      <div class="upcoming-list" id="upcomingList"></div>
-    </section>
 
   <div class="home-panels" id="homePanels">
     <section class="panel panel-photo" id="jump-photo" aria-labelledby="photoTitle">
@@ -2791,7 +2738,7 @@
   });
 
   /* ---------------- 首頁／分類頁／教導教學頁切換 ----------------
-     首頁：問候卡、倒數、常用快捷、接下來、照片、湖人股市，往下滑沒有工具區塊。
+     首頁：問候卡、倒數、常用快捷、照片、湖人股市，往下滑沒有工具區塊。
      分類頁：點左側欄常用入口分類才出現，大標題＋大圖標卡片格。
      教導／教學頁：點左側欄單一入口，全部工具以分類區塊卡出現。 */
   var centerHead = document.getElementById("centerHead");
@@ -2799,15 +2746,12 @@
   var heroCard = document.getElementById("heroCard");
   var countdownRow = document.getElementById("countdownRow");
   var quickSection = document.getElementById("quickSection");
-  var upcomingSection = document.getElementById("upcomingSection");
-  var homeNavBtn = document.getElementById("homeNavBtn");
   var quickNavBtn = document.getElementById("quickNavBtn");
   function setHomeSectionsVisible(visible) {
     centerHead.hidden = !visible;
     heroCard.hidden = !visible;
     countdownRow.hidden = !visible;
     quickSection.hidden = !visible;
-    upcomingSection.hidden = !visible;
     homePanels.hidden = !visible;
   }
   function scrollTop() {
@@ -2818,7 +2762,6 @@
   function showHome(toTop) {
     currentView = { kind: "home" };
     setHomeSectionsVisible(true);
-    homeNavBtn.classList.add("active");
     quickNavBtn.classList.remove("active");
     document.title = "個人首頁";
     render();
@@ -2827,7 +2770,6 @@
   function showCategory(page, group) {
     currentView = { kind: "category", page: page, group: group || null };
     setHomeSectionsVisible(false);
-    homeNavBtn.classList.remove("active");
     quickNavBtn.classList.toggle("active", page === "quick");
     var title = page === "quick" ? "常用快捷" : sideNavLabel(group);
     document.title = "個人首頁｜" + title;
@@ -2837,13 +2779,11 @@
   function showPage(page) {
     currentView = { kind: "page", page: page };
     setHomeSectionsVisible(false);
-    homeNavBtn.classList.remove("active");
     quickNavBtn.classList.remove("active");
     document.title = "個人首頁｜" + PAGE_NAMES[page];
     render();
     scrollTop();
   }
-  homeNavBtn.addEventListener("click", function () { showHome(true); });
   /* 左上阿丸：回首頁 */
   document.getElementById("brandHomeBtn").addEventListener("click", function () {
     showHome(true);
@@ -3318,7 +3258,6 @@
   /* 頁面開著跨午夜、或另一個分頁改了行程時，提醒也跟著變 */
   setInterval(function () {
     renderTodayReminder();
-    renderUpcoming();
     renderCountdowns();
   }, 60000);
   window.addEventListener("storage", function (e) {
@@ -3329,7 +3268,7 @@
   });
 
 
-  /* ---------------- 中間欄接下來、倒數卡 ---------------- */
+  /* ---------------- 中間欄倒數卡 ---------------- */
   function keyToDate(key) {
     var p = key.split("-");
     return new Date(+p[0], +p[1] - 1, +p[2]);
@@ -3337,117 +3276,6 @@
   function todayKeyNow() {
     var n = new Date();
     return calDateKey(n.getFullYear(), n.getMonth(), n.getDate());
-  }
-  function upcomingItems() {
-    var tKey = todayKeyNow();
-    var items = [];
-    loadRanges().forEach(function (r) {
-      if (r.end < tKey) return;
-      items.push({
-        date: r.start < tKey ? tKey : r.start,
-        openKey: r.start < tKey ? tKey : r.start,
-        title: r.title, color: cleanColorId(r.color, "orange"),
-        kind: "range", range: r
-      });
-    });
-    var dayColors = loadDayColors();
-    try {
-      for (var i = 0; i < window.localStorage.length; i++) {
-        var k = window.localStorage.key(i);
-        if (!k || k.indexOf(CAL_KEY_PREFIX) !== 0) continue;
-        var dateKey = k.slice(CAL_KEY_PREFIX.length);
-        if (!isValidDateKey(dateKey) || dateKey < tKey) continue;
-        dayLines(calLoadEntry(dateKey)).forEach(function (line, idx) {
-          items.push({
-            date: dateKey, openKey: dateKey, title: line,
-            color: cleanColorId((dayColors[dateKey] || [])[idx], "white"),
-            kind: "day", range: null
-          });
-        });
-      }
-    } catch (e) { /* localStorage 不可用時只列區間行程 */ }
-    items.sort(function (a, b) {
-      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-      if (a.kind !== b.kind) return a.kind === "range" ? -1 : 1;
-      return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
-    });
-    return items;
-  }
-  function upcomingDateLabel(dateKey) {
-    var diff = parseDay(dateKey) - parseDay(todayKeyNow());
-    if (diff === 0) return "今天";
-    if (diff === 1) return "明天";
-    if (diff === 2) return "後天";
-    var d = keyToDate(dateKey);
-    var wd = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
-    var label = (d.getMonth() + 1) + "/" + d.getDate() + "（" + wd + "）";
-    if (d.getFullYear() !== new Date().getFullYear()) label = d.getFullYear() + "/" + label;
-    return label;
-  }
-  function renderUpcoming() {
-    var list = document.getElementById("upcomingList");
-    var countEl = document.getElementById("upcomingCount");
-    if (!list) return;
-    var items = upcomingItems();
-    if (countEl) countEl.textContent = items.length;
-    var tKey = todayKeyNow();
-    var navToday = document.getElementById("navCountToday");
-    if (navToday) navToday.textContent = items.length || "";
-    list.innerHTML = "";
-    if (!items.length) {
-      var empty = document.createElement("p");
-      empty.className = "up-empty";
-      empty.textContent = "目前沒有接下來的行程，點右邊月曆的日期就能新增。";
-      list.appendChild(empty);
-      return;
-    }
-    items.slice(0, 20).forEach(function (it) {
-      var diff = parseDay(it.date) - parseDay(tKey);
-      var row = document.createElement("button");
-      row.type = "button";
-      row.className = "up-row" + (diff === 0 ? " is-today" : "");
-      row.title = it.title + "（點選編輯）";
-      var circle = document.createElement("span");
-      circle.className = "up-circle";
-      circle.setAttribute("aria-hidden", "true");
-      var main = document.createElement("span");
-      main.className = "up-main";
-      var title = document.createElement("span");
-      title.className = "up-title";
-      title.textContent = it.title;
-      var sub = document.createElement("span");
-      sub.className = "up-sub";
-      var dot = document.createElement("span");
-      dot.className = "up-dot";
-      var c = colorById(it.color);
-      dot.style.background = c ? c.swBorder : "#e86a33";
-      sub.appendChild(dot);
-      var kind = document.createElement("span");
-      kind.textContent = it.kind === "range" ? "區間行程" : "全天";
-      sub.appendChild(kind);
-      var date = document.createElement("span");
-      date.className = "up-date" + (diff <= 2 ? " soon" : "");
-      date.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/></svg>';
-      var dateText = document.createElement("span");
-      dateText.textContent = upcomingDateLabel(it.date) +
-        (it.kind === "range" ? "・" + fmtRangeDates(it.range) : "");
-      date.appendChild(dateText);
-      sub.appendChild(date);
-      main.appendChild(title);
-      main.appendChild(sub);
-      row.appendChild(circle);
-      row.appendChild(main);
-      row.addEventListener("click", function () {
-        openDayEditor(it.openKey, keyToDate(it.openKey));
-      });
-      list.appendChild(row);
-    });
-    if (items.length > 20) {
-      var more = document.createElement("p");
-      more.className = "up-more";
-      more.textContent = "還有 " + (items.length - 20) + " 筆，在月曆裡看得到。";
-      list.appendChild(more);
-    }
   }
   function setRing(id, days, horizon) {
     var ring = document.getElementById(id);
@@ -3510,17 +3338,9 @@
   document.getElementById("quickNavBtn").addEventListener("click", function () {
     showCategory("quick", null);
   });
-  document.getElementById("upcomingNavBtn").addEventListener("click", function () {
-    if (currentView.kind !== "home") showHome(false);
-    var target = document.getElementById("upcomingSection");
-    var reduceMotion = window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  });
 
   function renderCalendar() {
     renderTodayReminder();
-    renderUpcoming();
     renderCountdowns();
     calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
     var nowForBtn = new Date();

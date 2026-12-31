@@ -429,12 +429,6 @@
     }
   }
 
-  .page-hint {
-    margin-top: 18px; padding: 13px 17px; font-size: 14.5px;
-    background: var(--accent-soft); border: 1px solid var(--line); border-radius: 14px;
-  }
-  @media (prefers-color-scheme: dark) { .page-hint { color: #c9dcf2; } }
-
   /* ---------- 首頁面板：行事曆／照片／股市 ---------- */
   .home-panels {
     display: grid; gap: 16px; margin-top: 18px; align-items: stretch;
@@ -614,6 +608,7 @@
     margin-top: 6px; font-size: 12.5px; color: var(--ink-soft);
   }
   .cal-foot .spacer { flex: 1; }
+  .cal-foot:has(#calStatus:empty) { display: none; }
   /* 單日行程：一筆一列，每筆各自選框框顏色，列底色即時預覽 */
   .day-event-list { display: flex; flex-direction: column; gap: 10px; }
   .day-event-row {
@@ -822,7 +817,8 @@
   .stock-add-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .stock-add-input::placeholder { color: var(--ink-soft); }
   .stock-add .btn.small { min-height: 38px; }
-  .stock-status { margin: 6px 2px 0; font-size: 12.5px; color: var(--ink-soft); min-height: 1.4em; }
+  .stock-status { margin: 6px 2px 0; font-size: 12.5px; color: var(--ink-soft); }
+  .stock-status:empty { display: none; }
 
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
@@ -940,13 +936,9 @@
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-foot">
         <span id="calStatus" role="status"></span>
-        <span class="spacer"></span>
-        <span>行程存在這台電腦的瀏覽器裡；設定同步後可跨電腦使用。</span>
       </div>
     </section>
   </div>
-
-  <p class="page-hint" id="pageHint" hidden></p>
 
   <div class="home-panels" id="homePanels">
     <section class="panel panel-photo" id="jump-photo" aria-labelledby="photoTitle">
@@ -1066,7 +1058,7 @@
       <div class="stock-list" id="stockList"></div>
       <form class="stock-add" id="stockAddForm">
         <input class="stock-add-input" id="stockAddInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-          placeholder="輸入股票代號新增自選，例如 2317" aria-label="股票代號" maxlength="10" />
+          placeholder="股票代號，例如 2317" aria-label="股票代號" maxlength="10" />
         <button class="btn small primary" type="submit">新增</button>
       </form>
       <p class="stock-status" id="stockStatus" role="status"></p>
@@ -1077,14 +1069,12 @@
   <main id="groups" aria-live="polite"></main>
 
   <footer>
-    <span>點卡片會在新分頁開啟。要增刪連結，跟阿丸說就好。</span>
     <span class="spacer"></span>
     <span id="syncStatus" role="status">本機模式（未設定同步）</span>
     <button class="sync-settings-btn" id="syncSettingsBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 2.99V3a2 2 0 1 1 4 0v.09c0 .68.4 1.3 1 1.55.61.26 1.32.13 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.26.6.87 1 1.55 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1z"/></svg>
       同步設定
     </button>
-    <span>朱姷綺的個人首頁</span>
   </footer>
 </div>
 
@@ -1102,7 +1092,6 @@
 <div class="overlay" id="dayEditOverlay" role="dialog" aria-modal="true" aria-labelledby="dayEditTitle">
   <div class="modal">
     <h3 id="dayEditTitle">行程</h3>
-    <p class="sub">一筆一件事，框框顏色可以一筆一筆選，存好後會顯示在月曆格子裡。</p>
     <div class="day-event-list" id="dayEventList"></div>
     <button class="btn day-event-add" type="button" id="dayEventAddBtn">＋ 新增一筆行程</button>
     <div class="range-section">
@@ -1142,7 +1131,6 @@
 <div class="overlay" id="syncOverlay" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
   <div class="modal">
     <h3 id="syncTitle">跨電腦同步設定</h3>
-    <p class="sub">行事曆行程和股市自選股會同步到你的 GitHub 私人倉庫 <strong>pppchin3/homepage-data</strong>，換電腦打開首頁就會自動帶過來。</p>
     <ol class="sync-steps">
       <li>到 GitHub 建立 <strong>fine-grained token</strong>，Repository access 只選 <strong>pppchin3/homepage-data</strong>。</li>
       <li>Permissions 裡的 <strong>Contents</strong> 設為 <strong>Read and write</strong>。</li>
@@ -1157,7 +1145,7 @@
       <button class="btn" type="button" id="syncCloseBtn">關閉</button>
       <button class="btn primary" type="button" id="syncSaveBtn">儲存並同步</button>
     </div>
-    <p class="sync-modal-status">token 只存在這台電腦的瀏覽器裡，不會寫進網站程式碼。公用電腦不要設定。</p>
+    <p class="sync-modal-status">公用電腦不要設定。</p>
   </div>
 </div>
 
@@ -1905,7 +1893,7 @@
       paw.className = "paw";
       paw.innerHTML = '<svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="20" cy="44" rx="10" ry="14"/><ellipse cx="40" cy="30" rx="10" ry="15"/><ellipse cx="62" cy="30" rx="10" ry="15"/><ellipse cx="82" cy="44" rx="10" ry="14"/></g></svg>';
       empty.appendChild(paw);
-      empty.appendChild(document.createTextNode("目前沒有連結，要加連結跟阿丸說就好。"));
+      empty.appendChild(document.createTextNode("目前沒有連結"));
       groupsEl.appendChild(empty);
     }
     renderSideNav();
@@ -1943,7 +1931,6 @@
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var homePanels = document.getElementById("homePanels");
   var topSplit = document.getElementById("topSplit");
-  var pageHint = document.getElementById("pageHint");
   function switchPage(page) {
     if (!PAGE_NAMES[page]) return;
     currentPage = page;
@@ -1955,12 +1942,6 @@
     });
     homePanels.hidden = page !== "home";
     topSplit.classList.toggle("no-cal", page !== "home");
-    if (page === "home") {
-      pageHint.hidden = true;
-    } else {
-      pageHint.hidden = false;
-      pageHint.textContent = "「" + PAGE_NAMES[page] + "」這一頁的連結，要增刪跟阿丸說就好。";
-    }
     document.title = page === "home" ? "個人首頁｜朱姷綺" : "個人首頁｜" + PAGE_NAMES[page];
     render();
   }
@@ -2840,7 +2821,7 @@
     if (!watchlist.length) {
       var empty = document.createElement("div");
       empty.className = "stock-empty";
-      empty.textContent = "自選股是空的，在下面輸入代號新增。";
+      empty.textContent = "尚無自選股";
       stockListEl.appendChild(empty);
       return;
     }
@@ -3025,13 +3006,13 @@
       if (anyOk && anyFallback && !latestTime) {
         var md = fallbackDate ? fallbackDate.slice(5).replace("-", "/") : "";
         stockUpdatedEl.textContent = "最近收盤" + (md ? "（" + md + "）" : "");
-        stockStatusEl.textContent = "顯示證交所最近收盤價；盤中會自動更新即時價。";
+        stockStatusEl.textContent = "";
       } else if (anyOk) {
         stockUpdatedEl.textContent = "更新 " + hhmm;
-        if (stockStatusEl.textContent.indexOf("顯示證交所") === 0) stockStatusEl.textContent = "";
+        if (!stockStatusEl.textContent) stockStatusEl.textContent = "";
       } else {
         stockUpdatedEl.textContent = "無法取得";
-        stockStatusEl.textContent = "股市資料暫時無法取得，稍後會自動再試，也可以按右上更新鈕。";
+        stockStatusEl.textContent = "股市資料暫時無法取得";
       }
       renderStocks();
       /* 同步帶入新自選股時，補抓還沒報價的 */
@@ -3265,7 +3246,7 @@
           ("0" + now.getMinutes()).slice(-2);
       })
       .catch(function () {
-        nbaBodyEl.innerHTML = '<p class="nba-pending">湖人比分暫時無法取得，稍後會自動再試，也可以按右上更新鈕。</p>';
+        nbaBodyEl.innerHTML = '<p class="nba-pending">湖人比分暫時無法取得</p>';
         nbaUpdatedEl.textContent = "無法取得";
       })
       .then(function () {
@@ -3705,9 +3686,7 @@
   document.getElementById("syncSettingsBtn").addEventListener("click", function () {
     updateSyncUI();
     syncTokenInput.value = "";
-    if (!syncToken()) {
-      syncModalStatusEl.textContent = "目前是本機模式，設定同步後行程和自選股可跨電腦使用。";
-    }
+    syncModalStatusEl.textContent = "";
     syncOverlay.classList.add("open");
     setTimeout(function () { syncTokenInput.focus(); }, 30);
   });

@@ -2060,6 +2060,34 @@
     .hero .today-info .info-row { min-height: 40px; }
     .quick-section { margin-top: 16px; }
   }
+
+  /* ============================================================
+     區間色帶直接蓋在格線上面，名稱完整顯示、不被第一格裁掉。
+     色帶容器不再自成一層（z-index: auto），每一條色帶自己定位：
+     一般色帶 z-index 2 蓋過格子邊框，有名稱的那條 z-index 5，
+     名稱往右延伸蓋在後面幾天的色帶與格線上，不會被相鄰格子
+     的空白色帶遮住。名稱最遠延伸到本週週日的右緣（--title-cols
+     由程式依星期算出），不會衝出日曆造成左右捲動。
+     色帶不吃點擊：蓋到相鄰格子的名稱點下去，開的仍是下面那天。
+     ============================================================ */
+  .cal-grid { isolation: isolate; }
+  .cal-grid .cal-day { overflow: visible; }
+  .cal-grid .cal-day .cal-day-ranges {
+    z-index: auto; overflow: visible; pointer-events: none;
+  }
+  .cal-grid .cal-day .cal-range {
+    position: relative; z-index: 2;
+    overflow: visible; text-overflow: clip;
+  }
+  .cal-grid .cal-day .cal-range.has-title { z-index: 5; }
+  .cal-grid .cal-day .cal-range .cal-range-title {
+    flex: 0 0 auto; width: max-content; white-space: nowrap;
+    max-width: calc(var(--title-cols, 1) * 100% + (var(--title-cols, 1) - 1) * 16px + 10px);
+    overflow: hidden;
+  }
+  /* 固定跑道的空位：同個區間行程跨週固定在同一列，
+     上面那條結束後留一個看不見的空位占高，不讓它往上跳錯位 */
+  .cal-grid .cal-day .cal-range.cal-range-empty { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -4146,6 +4174,47 @@
     var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
     var cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
     var allRanges = loadRanges();
+    /* 每個區間行程分一條固定跑道（lane）：跨週固定在同一列對齊連在一起，
+       不會因為上面那條結束就往上跳一列錯位。逐週分道：
+       上週看得見（前三條跑道）又延續到這週的，先保留原跑道；
+       其餘依開始日先後（同日開始的長的先）找第一條
+       前一筆已在開始日前結束的跑道，沒有就開新的一條。
+       上週被擠到第四條以後藏起來的長行程，這週有空位就進可見列，
+       不會一直消失。 */
+    var rangeLaneByWeek = [];
+    var prevLaneById = {};
+    for (var weekIdx = 0; weekIdx < cellCount / 7; weekIdx++) {
+      var weekStartDate = new Date(calViewYear, calViewMonth, weekIdx * 7 - firstWeekday + 1);
+      var weekEndDate = new Date(calViewYear, calViewMonth, weekIdx * 7 - firstWeekday + 7);
+      var weekStartKey = calDateKey(weekStartDate.getFullYear(), weekStartDate.getMonth(), weekStartDate.getDate());
+      var weekEndKey = calDateKey(weekEndDate.getFullYear(), weekEndDate.getMonth(), weekEndDate.getDate());
+      var weekRanges = allRanges.filter(function (r) {
+        return r.start <= weekEndKey && r.end >= weekStartKey;
+      });
+      var laneById = {};
+      var laneEndKeys = [];
+      weekRanges.forEach(function (r) {
+        var prevLane = prevLaneById[r.id];
+        if (r.start < weekStartKey && prevLane !== undefined && prevLane < 3) {
+          laneById[r.id] = prevLane;
+          laneEndKeys[prevLane] = r.end;
+        }
+      });
+      weekRanges.filter(function (r) {
+        return laneById[r.id] === undefined;
+      }).slice().sort(function (a, b) {
+        if (a.start !== b.start) return a.start < b.start ? -1 : 1;
+        if (a.end !== b.end) return a.end > b.end ? -1 : 1;
+        return a.title < b.title ? -1 : (a.title > b.title ? 1 : 0);
+      }).forEach(function (r) {
+        var lane = 0;
+        while (lane < laneEndKeys.length && laneEndKeys[lane] >= r.start) lane++;
+        laneEndKeys[lane] = r.end;
+        laneById[r.id] = lane;
+      });
+      rangeLaneByWeek.push(laneById);
+      prevLaneById = laneById;
+    }
     var dayColors = loadDayColors();
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     for (var i = 0; i < cellCount; i++) {
@@ -4180,8 +4249,17 @@
       head.appendChild(num);
       cell.appendChild(head);
       if (dayRanges.length) {
-        /* 色帶固定在日期下方；先留出等高空間，下面的標籤與行程才不會被蓋住 */
-        var bandRows = Math.min(dayRanges.length, 3) + (dayRanges.length > 3 ? 1 : 0);
+        /* 照固定跑道排：只顯示前三條跑道，其餘收進「還有 N 個」；
+           跑道空著的那列留看不見的空位占高，同個行程跨週不錯位。
+           先留出等高空間，下面的標籤與行程才不會被蓋住 */
+        var weekLaneById = rangeLaneByWeek[Math.floor(i / 7)];
+        var shownRanges = dayRanges.filter(function (r) {
+          return weekLaneById[r.id] < 3;
+        }).sort(function (a, b) { return weekLaneById[a.id] - weekLaneById[b.id]; });
+        var hiddenRangeCount = dayRanges.length - shownRanges.length;
+        var lastLane = shownRanges.length
+          ? weekLaneById[shownRanges[shownRanges.length - 1].id] : -1;
+        var bandRows = lastLane + 1 + (hiddenRangeCount ? 1 : 0);
         cell.style.setProperty("--band-rows", bandRows);
         var spacer = document.createElement("span");
         spacer.className = "cal-range-spacer";
@@ -4189,7 +4267,17 @@
         var rangeWrap = document.createElement("span");
         rangeWrap.className = "cal-day-ranges";
         var weekday = date.getDay();
-        dayRanges.slice(0, 3).forEach(function (r) {
+        var rangeByLane = {};
+        shownRanges.forEach(function (r) { rangeByLane[weekLaneById[r.id]] = r; });
+        for (var laneIdx = 0; laneIdx <= lastLane; laneIdx++) {
+          var r = rangeByLane[laneIdx];
+          if (!r) {
+            var emptyBand = document.createElement("span");
+            emptyBand.className = "cal-range cal-range-empty";
+            emptyBand.textContent = "\u00a0";
+            rangeWrap.appendChild(emptyBand);
+            continue;
+          }
           var label = document.createElement("span");
           var isStart = key === r.start;
           var isEnd = key === r.end;
@@ -4201,16 +4289,32 @@
           if (!isStart && weekday === 1) classes += " cont-prev";
           if (!isEnd && weekday !== 0) classes += " cont-right";
           if (!isEnd && weekday === 0) classes += " cont-next";
+          var hasTitle = isStart || weekday === 1;
+          if (hasTitle) classes += " has-title";
           label.className = classes;
           applyEventColor(label, r.color, "orange");
-          label.textContent = (isStart || weekday === 1) ? r.title : "\u00a0";
+          if (hasTitle) {
+            /* 名稱直接蓋在後面幾天的色帶與格線上面完整顯示，
+               最遠到本週週日右緣（週一還剩 7 格、週日只剩 1 格） */
+            label.style.setProperty("--title-cols", weekday === 0 ? 1 : 8 - weekday);
+            var titleSpan = document.createElement("span");
+            titleSpan.className = "cal-range-title";
+            titleSpan.textContent = r.title;
+            label.appendChild(titleSpan);
+          } else {
+            label.textContent = "\u00a0";
+          }
           label.title = r.title + "（" + fmtRangeDates(r) + "）";
           rangeWrap.appendChild(label);
-        });
-        if (dayRanges.length > 3) {
+        }
+        if (hiddenRangeCount) {
           var more = document.createElement("span");
-          more.className = "cal-range";
-          more.textContent = "還有 " + (dayRanges.length - 3) + " 個";
+          more.className = "cal-range has-title";
+          more.style.setProperty("--title-cols", weekday === 0 ? 1 : 8 - weekday);
+          var moreSpan = document.createElement("span");
+          moreSpan.className = "cal-range-title";
+          moreSpan.textContent = "還有 " + hiddenRangeCount + " 個";
+          more.appendChild(moreSpan);
           rangeWrap.appendChild(more);
         }
         cell.appendChild(rangeWrap);
@@ -4253,7 +4357,31 @@
       })(key, date);
       calGrid.appendChild(cell);
     }
+    /* 名稱長到超過本週剩餘寬度（例如週五開始、週日結束的長名稱）：
+       整段往左移、直接蓋在左邊的格線與色帶上面，右緣仍停在週日，
+       文字完整顯示，不被週界裁掉；最遠移到日曆左緣。 */
+    var gridRect = calGrid.getBoundingClientRect();
+    if (gridRect.width > 0) {
+      calGrid.querySelectorAll(".cal-range-title").forEach(function (span) {
+        var overflowPx = span.scrollWidth - span.clientWidth;
+        if (overflowPx <= 1) return;
+        var shiftPx = Math.min(overflowPx,
+          Math.max(0, span.getBoundingClientRect().left - gridRect.left));
+        if (shiftPx <= 0) return;
+        span.style.maxWidth = (span.clientWidth + shiftPx) + "px";
+        span.style.marginLeft = (-shiftPx) + "px";
+      });
+    }
   }
+  /* 視窗寬度變了，名稱往左移的距離要重算（高度變不算，避免手機捲動時重畫） */
+  var calResizeTimer = null;
+  var calLastWidth = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === calLastWidth) return;
+    calLastWidth = window.innerWidth;
+    if (calResizeTimer) window.clearTimeout(calResizeTimer);
+    calResizeTimer = window.setTimeout(renderCalendar, 150);
+  });
 
   var rangeListEl = document.getElementById("rangeList");
   var rangeTitleInput = document.getElementById("rangeTitleInput");

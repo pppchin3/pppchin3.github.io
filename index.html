@@ -110,7 +110,7 @@
     padding: 10px 20px; box-shadow: var(--shadow);
   }
   .today-info .info-row {
-    /* 三列等高：固定列高＋置中，分隔線間距一致（有按鈕的列也不會比較高） */
+    /* 各列等高：固定列高＋置中，分隔線間距一致（有按鈕的列也不會比較高） */
     display: flex; align-items: center; gap: 12px;
     min-height: 44px; padding: 0;
   }
@@ -140,7 +140,7 @@
   .word-next:active { transform: translateY(1px); }
   @media (prefers-color-scheme: dark) { .word-next { color: #a9cbf2; } }
   @media (prefers-reduced-motion: reduce) { .word-next { transition: none; } .word-next:active { transform: none; } }
-  /* 窄一點就上下排，資訊框拿整寬，三列維持單行 */
+  /* 窄一點就上下排，資訊框拿整寬，各列維持單行 */
   @media (max-width: 900px) {
     header.top { flex-direction: column; align-items: stretch; }
     .greeting { flex: none; }
@@ -165,7 +165,7 @@
       gap: 18px; padding: 20px;
     }
     .top-split:not(.no-cal) .greeting { flex: none; padding-left: 4px; }
-    /* 資訊框填滿左欄剩餘高度，三列平均分配，和右邊行事曆等高 */
+    /* 資訊框填滿左欄剩餘高度，各列平均分配，和右邊行事曆等高 */
     .top-split:not(.no-cal) .today-info {
       flex: 1; width: 100%; max-width: none;
       display: flex; flex-direction: column; padding: 6px 16px;
@@ -896,6 +896,10 @@
         <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
         <span class="info-value" id="holidayValue"></span>
       </div>
+      <div class="info-row" id="todayRow">
+        <span class="info-label"><span class="dot" style="background:#10a37f"></span>今日</span>
+        <span class="info-value" id="todayValue"><span class="info-sub">今天沒有行程</span></span>
+      </div>
       <div class="info-row">
         <span class="info-label"><span class="dot" style="background:#f2b33d"></span>單字</span>
         <span class="info-value" id="wordValue"></span>
@@ -1296,7 +1300,7 @@
   updateHeader();
   setInterval(updateHeader, 60000);
 
-  /* ---------------- 今日資訊：天氣／假期倒數／英文單字 ---------------- */
+  /* ---------------- 今日資訊：天氣／假期倒數／今日提醒（在行事曆段）／英文單字 ---------------- */
   function dayNumber(d) {
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
@@ -2179,7 +2183,45 @@
     return names + (anyOff ? "（放假）" : "");
   }
 
+  /* 資訊框「今日」提醒：今天的區間行程（例如導護）＋單日行程，單行顯示。
+     renderCalendar 每次重畫（編輯行程、增刪區間、同步套用）都跟著更新。 */
+  var todayValueEl = document.getElementById("todayValue");
+  function renderTodayReminder() {
+    if (!todayValueEl) return;
+    var now = new Date();
+    var key = calDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    var items = [];
+    rangesOnDay(loadRanges(), key).forEach(function (r) {
+      if (items.indexOf(r.title) === -1) items.push(r.title);
+    });
+    dayLines(calLoadEntry(key)).forEach(function (line) {
+      if (items.indexOf(line) === -1) items.push(line);
+    });
+    todayValueEl.innerHTML = "";
+    if (items.length) {
+      var text = items.join("、");
+      todayValueEl.textContent = text;
+      todayValueEl.title = text;
+    } else {
+      var sub = document.createElement("span");
+      sub.className = "info-sub";
+      sub.textContent = "今天沒有行程";
+      todayValueEl.appendChild(sub);
+      todayValueEl.removeAttribute("title");
+    }
+  }
+  /* 頁面開著跨午夜、或另一個分頁改了行程時，提醒也跟著變 */
+  setInterval(renderTodayReminder, 60000);
+  window.addEventListener("storage", function (e) {
+    var now = new Date();
+    var todayKey = calDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!e.key || e.key === RANGES_KEY || e.key === CAL_KEY_PREFIX + todayKey) {
+      renderTodayReminder();
+    }
+  });
+
   function renderCalendar() {
+    renderTodayReminder();
     calMonthTitle.textContent = calViewYear + " 年 " + (calViewMonth + 1) + " 月";
     calGrid.innerHTML = "";
     var today = new Date();

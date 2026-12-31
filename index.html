@@ -180,15 +180,9 @@
     transition: background .15s ease, color .15s ease;
   }
   .side-nav-btn svg { width: 24px; height: 24px; display: block; }
-  /* 湖人：跟其他圖示相同的單色線條風格，紫色線條勾勒籃球＋LAKERS 字樣，透明底 */
-  .side-nav-btn.lakers { color: #552583; }
+  /* 湖人：隊徽形狀（籃球＋LAKERS 字樣），顏色跟其他圖示完全一樣
+     （不另外上色，繼承 .side-nav-btn 的深灰 currentColor，透明底） */
   .side-nav-btn svg.side-nav-lakers { width: 38px; height: auto; }
-  .side-nav-btn.lakers:hover, .side-nav-btn.lakers:focus-visible,
-  .side-nav-btn.lakers.active { color: #552583; }
-  @media (prefers-color-scheme: dark) {
-    .side-nav-btn.lakers, .side-nav-btn.lakers:hover,
-    .side-nav-btn.lakers:focus-visible, .side-nav-btn.lakers.active { color: #c9a7eb; }
-  }
   /* 文字提示：停留在圖示上時從右邊浮出 */
   .side-nav-btn .side-nav-label {
     position: absolute; left: calc(100% + 12px); top: 50%;
@@ -1742,8 +1736,8 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       (SIDE_ICONS[name] || SIDE_ICONS.link) + "</svg>";
   }
-  /* 湖人標誌線條版：紫色單色線條（currentColor 由 .lakers 決定），
-     籃球輪廓＋兩側速度線，下方 LAKERS 字樣，透明底，跟其他圖示同一線寬 */
+  /* 湖人標誌線條版：跟其他圖示同一單色（currentColor，深灰），
+     籃球輪廓＋兩側速度線，下方 LAKERS 字樣，透明底，同一線寬 */
   function lakersIconSvg() {
     return '<svg class="side-nav-lakers" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M1.5 6.5h6M0.8 10h6.5M1.5 13.5h6"/>' +
@@ -1797,7 +1791,7 @@
       btn.type = "button";
       btn.className = "side-nav-btn" + (item.icon === "lakers" ? " lakers" : "");
       btn.setAttribute("aria-label", "跳到「" + item.label + "」區域");
-      /* 湖人用紫色線條版標誌，其餘用線條圖示，風格一致 */
+      /* 湖人用隊徽形狀的線條版標誌，其餘用線條圖示，顏色風格一致 */
       btn.innerHTML = item.icon === "lakers" ? lakersIconSvg() : sideIconSvg(item.icon);
       var label = document.createElement("span");
       label.className = "side-nav-label";

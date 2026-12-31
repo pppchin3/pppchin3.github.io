@@ -1504,6 +1504,80 @@
     .big-card .tile .glyph { font-size: 26px; }
     .big-card .big-name { font-size: 14.5px; }
   }
+
+  /* ---------- 日曆放大占右邊方形區、問候縮窄在左、倒數並排在問候下方 ----------
+     寬螢幕：右欄加寬到約畫面 43%（上限 900px），中間欄跟著縮窄，
+     問候卡在左、兩張倒數卡並排在它下方；日曆面板接近方形，
+     格子列平均撐滿面板高度（格子更寬也更高，行程標籤看得完整）。
+     寬度不夠三欄時（<1240px）改兩欄：日曆移到中間欄下方整寬顯示。 */
+  @media (min-width: 1240px) {
+    .wrap.app {
+      grid-template-columns: 232px minmax(0, 1fr) minmax(540px, min(43vw, 900px));
+    }
+    .center-col { max-width: none; padding: 26px 26px 44px; }
+    .right-col { padding: 26px 22px 28px 2px; }
+    .right-col .panel-cal {
+      display: flex; flex-direction: column;
+      aspect-ratio: 1.08 / 1; min-height: 560px;
+      padding: 20px 20px 16px;
+    }
+    .right-col .cal-grid { flex: 1; grid-auto-rows: minmax(86px, 1fr); }
+    .right-col .cal-day { min-height: 0; }
+    .right-col .cal-month { font-size: 19px; }
+    .right-col .cal-weekdays span { font-size: 13px; }
+    .right-col .cal-day-num { font-size: 16px; }
+    .right-col .cal-day.today .cal-day-num { width: 28px; height: 28px; }
+    .right-col .cal-chip, .right-col .cal-day-tag, .right-col .cal-range { font-size: 11.5px; }
+    .hero .greeter-dog { height: clamp(132px, 11vw, 188px); }
+    /* 倒數卡在縮窄的問候卡下方並排：圓環略縮，文字可換行不截斷 */
+    .count-card { padding: 14px 16px; gap: 12px; }
+    .count-ring { width: 48px; height: 48px; }
+    .count-card .count-value { white-space: normal; line-height: 1.4; }
+  }
+  @media (min-width: 1240px) and (max-width: 1500px) {
+    .wrap.app {
+      grid-template-columns: 216px minmax(0, 1fr) minmax(540px, min(43vw, 900px));
+    }
+    .center-col { padding: 24px 22px 40px; }
+    .center-head h1 { font-size: 32px; }
+    .center-head .center-date { font-size: 13.5px; }
+    .head-btn { min-height: 40px; padding: 0 13px; font-size: 14px; }
+    header.top.hero { padding: 22px 24px; min-height: 200px; }
+    .hero .greeter-dog { height: 138px; }
+    .hero #todayRow .info-value { font-size: 32px; }
+    .hero .today-info .info-value { font-size: 14px; }
+    .count-card { padding: 13px 14px; gap: 11px; }
+    .count-ring { width: 44px; height: 44px; }
+    .count-card h3 { font-size: 15px; }
+    .count-card .count-value { font-size: 13.5px; }
+    .count-card .count-value strong { font-size: 17px; }
+    .stock-row .stock-change { min-width: 84px; font-size: 11.5px; }
+    /* 中欄縮窄後照片讓一點寬給股市，股票名稱不截斷 */
+    .home-panels { grid-template-columns: minmax(0, .82fr) minmax(0, 1.5fr); }
+    .count-card { padding: 12px 13px; gap: 10px; }
+    .count-ring { width: 40px; height: 40px; }
+    .count-card .count-value { font-size: 13px; text-wrap: balance; }
+    .count-card .count-value strong { font-size: 16px; }
+    .big-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1240px) and (max-width: 1350px) {
+    /* 最窄的三欄：照片與股市改上下排，名稱與價格都完整顯示 */
+    .home-panels { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "stock"; }
+  }
+  @media (max-width: 1239px) and (min-width: 721px) {
+    .wrap.app {
+      grid-template-columns: 208px minmax(0, 1fr);
+      grid-template-areas: "side center" "side right";
+    }
+    .center-col { padding: 24px 22px 8px; }
+    .right-col {
+      position: static; height: auto; overflow: visible;
+      padding: 18px 22px 40px; max-width: 920px; width: 100%; margin: 0 auto;
+    }
+    .right-col .cal-day { min-height: 84px; }
+    .right-col .cal-chip, .right-col .cal-day-tag, .right-col .cal-range { font-size: 11px; }
+    .hero .greeter-dog { height: 158px; }
+  }
 </style>
 </head>
 <body>
@@ -1718,7 +1792,7 @@
       <div class="stock-list" id="stockList"></div>
       <form class="stock-add" id="stockAddForm">
         <input class="stock-add-input" id="stockAddInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
-          placeholder="股票代號，例如 2317" aria-label="股票代號" maxlength="10" />
+          placeholder="代號，例如 2317" aria-label="股票代號" maxlength="10" />
         <button class="btn small primary" type="submit">新增</button>
       </form>
       <p class="stock-status" id="stockStatus" role="status"></p>

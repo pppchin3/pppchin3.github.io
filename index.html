@@ -771,18 +771,37 @@
   }
   .cal-foot .spacer { flex: 1; }
   .cal-foot:has(#calStatus:empty) { display: none; }
-  /* 行程編輯標題：日期可直接改，改了這天整批行程移到新日期 */
-  .modal h3.day-edit-title {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px;
+  /* 行程編輯標題：日期可直接改，改了這天整批行程移到新日期；
+     儲存鈕固定在右上角，旁邊顯示自動儲存狀態 */
+  .day-edit-head {
+    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; margin: 0 0 12px;
   }
+  .modal h3.day-edit-title {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; margin: 0;
+    flex: 1 1 auto; min-width: 0;
+  }
+  .day-edit-auto-status {
+    flex: 0 0 auto; font-size: 12.5px; font-weight: 600;
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  .day-edit-auto-status.error { color: var(--danger); }
+  .day-edit-save { flex: 0 0 auto; min-height: 48px; padding: 0 22px; }
   .day-edit-date {
-    flex: 0 1 210px; min-width: 0; min-height: 48px; padding: 0 12px;
-    font-size: 19px; font-weight: 800; color: var(--ink);
+    flex: 0 1 198px; min-width: 164px; min-height: 48px; padding: 0 10px;
+    font-size: 18px; font-weight: 800; color: var(--ink);
     border: 1px solid var(--line); border-radius: 12px;
     background: var(--bg); outline: none;
   }
   .day-edit-date:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  #dayEditWeekday { font-size: 17px; font-weight: 800; }
+  #dayEditWeekday { font-size: 16px; font-weight: 800; white-space: nowrap; }
+  @media (max-width: 600px) {
+    /* 手機寬度不夠一列：日期＋儲存第一列（儲存仍在右上角），
+       星期與自動儲存狀態掉到第二列 */
+    .day-edit-head { flex-wrap: wrap; }
+    .modal h3.day-edit-title { flex-wrap: wrap; }
+    .day-edit-auto-status { order: 3; margin-left: auto; }
+    .day-edit-save { order: 2; margin-left: auto; }
+  }
   .day-edit-date-status { margin: -4px 0 12px; font-size: 13.5px; color: var(--ink-soft); }
   .day-edit-date-status:empty { display: none; }
   .day-edit-date-status.error { color: var(--danger); font-weight: 600; }
@@ -2173,10 +2192,14 @@
 <!-- 行程編輯 -->
 <div class="overlay" id="dayEditOverlay" role="dialog" aria-modal="true" aria-labelledby="dayEditTitle">
   <div class="modal">
-    <h3 id="dayEditTitle" class="day-edit-title">
-      <input class="day-edit-date" id="dayEditDateInput" type="date" aria-label="行程日期，改了這天的行程整批移到新日期" />
-      <span id="dayEditWeekday"></span>
-    </h3>
+    <div class="day-edit-head">
+      <h3 id="dayEditTitle" class="day-edit-title">
+        <input class="day-edit-date" id="dayEditDateInput" type="date" aria-label="行程日期，改了這天的行程整批移到新日期" />
+        <span id="dayEditWeekday"></span>
+      </h3>
+      <span class="day-edit-auto-status" id="dayEditAutoStatus" role="status"></span>
+      <button class="btn primary day-edit-save" type="button" id="dayEditSave">儲存</button>
+    </div>
     <p class="day-edit-date-status" id="dayEditDateStatus" role="status"></p>
     <div class="day-event-list" id="dayEventList"></div>
     <button class="btn day-event-add" type="button" id="dayEventAddBtn">＋ 新增一筆行程</button>
@@ -2207,8 +2230,7 @@
     <div class="modal-actions">
       <button class="btn" type="button" id="dayEditClear">清除這天</button>
       <span class="spacer"></span>
-      <button class="btn" type="button" id="dayEditCancel">取消</button>
-      <button class="btn primary" type="button" id="dayEditSave">儲存</button>
+      <button class="btn" type="button" id="dayEditCancel">關閉</button>
     </div>
   </div>
 </div>
@@ -2859,6 +2881,15 @@
 
   var quickDrag = null;
   var suppressQuickClickUntil = 0;
+  var suppressQuickClickName = null;
+  /* 只攔「剛拖完的那一張」放開後補送的 click，攔一次就清掉；
+     其他卡片的單點不受影響，照常開新分頁 */
+  function suppressNextQuickClick(state, ms) {
+    suppressQuickClickUntil = Date.now() + ms;
+    suppressQuickClickName = state && state.item
+      ? (state.item.dataset.dragName || state.item.dataset.quickName || null)
+      : null;
+  }
   function quickDragItemFromEvent(container, selector, e) {
     var node = e.target;
     while (node && node !== container) {
@@ -2887,7 +2918,10 @@
     state.clone = clone;
     state.item.classList.add("drag-placeholder");
     document.body.classList.add("quick-dragging");
-    suppressQuickClickUntil = Date.now() + 1000;
+    /* 真的開始拖了才抓指標：拖出視窗外放開也收得到 pointerup。
+       不能在 pointerdown 就抓（見 attachQuickDrag 說明），那會吃掉單點開連結 */
+    try { state.item.setPointerCapture(state.pointerId); } catch (e) { /* 抓不到也靠 window 事件 */ }
+    suppressNextQuickClick(state, 1000);
     if (state.pointerType === "touch" && navigator.vibrate) {
       try { navigator.vibrate(15); } catch (e) { /* 不支援就略過 */ }
     }
@@ -2926,7 +2960,7 @@
     state.item.classList.remove("drag-placeholder");
     document.body.classList.remove("quick-dragging");
     /* 放開後瀏覽器還會補送一次 click，攔下它，不要誤開連結 */
-    suppressQuickClickUntil = Date.now() + 700;
+    suppressNextQuickClick(state, 700);
     if (cancelled) {
       if (state.onCancel) state.onCancel();
       else {
@@ -2969,7 +3003,11 @@
         offsetX: 0, offsetY: 0, dragging: false, clone: null, longPressTimer: null
       };
       quickDrag = state;
-      try { item.setPointerCapture(e.pointerId); } catch (err) { /* 抓不到也靠 window 事件 */ }
+      /* 這裡千萬不要 setPointerCapture：教導／教學的卡片外層是 div、
+         連結 a 在裡面，一抓指標，之後的 click 就改送到 div，
+         a 收不到 click 就不會開頁（單點沒反應的元兇）。
+         等移動超過門檻／長按、真的開始拖時才在 beginQuickDrag 抓；
+         沒拖的單點完全不碰，click 直接落在 a 上開新分頁。 */
       if (state.pointerType === "touch") {
         state.longPressTimer = setTimeout(function () {
           state.longPressTimer = null;
@@ -2993,7 +3031,7 @@
         /* 長按前就滑動：當作滑頁面／取消，不啟動拖曳，也不要誤開連結 */
         if (dist > 12) {
           if (state.longPressTimer) clearTimeout(state.longPressTimer);
-          suppressQuickClickUntil = Date.now() + 500;
+          suppressNextQuickClick(state, 500);
           quickDrag = null;
         }
         return;
@@ -3020,8 +3058,16 @@
       if (node.classList && (node.classList.contains("quick-item") ||
           node.classList.contains("quick-draggable") ||
           node.classList.contains("tool-draggable"))) {
-        e.preventDefault();
-        e.stopPropagation();
+        var clickedName = node.dataset
+          ? (node.dataset.dragName || node.dataset.quickName || null) : null;
+        var isDraggedItem = !suppressQuickClickName || clickedName === suppressQuickClickName;
+        /* 攔截只用一次：點到別張代表這是新的單點，清掉攔截並放行開頁 */
+        suppressQuickClickUntil = 0;
+        suppressQuickClickName = null;
+        if (isDraggedItem) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
         return;
       }
       node = node.parentNode;
@@ -4121,6 +4167,11 @@
         addDayEventRow("", "white", true);
       }
     });
+    /* 輸入就自動存；中文組字進行中先不存，組字完成再存 */
+    input.addEventListener("input", function (e) {
+      if (!e.isComposing) scheduleDayEditAutoSave();
+    });
+    input.addEventListener("compositionend", scheduleDayEditAutoSave);
     var del = document.createElement("button");
     del.type = "button";
     del.className = "day-event-delete";
@@ -4137,6 +4188,7 @@
         buildRowPicker();
         input.focus();
       }
+      flushDayEditAutoSave();
     });
     top.appendChild(input);
     top.appendChild(del);
@@ -4154,6 +4206,7 @@
       buildColorPicker(picker, row.getAttribute("data-color"), function (picked) {
         row.setAttribute("data-color", picked);
         applyEventColor(row, picked, "white");
+        flushDayEditAutoSave();
       }, true, text ? "「" + text + "」的框框顏色" : "新行程的框框顏色");
     }
     buildRowPicker();
@@ -4177,6 +4230,71 @@
     });
     return events;
   }
+
+  /* ---------------- 行程自動儲存（防呆） ----------------
+     輸入／換顏色／刪一筆就自動存（打字停 0.5 秒存一次，中文組字中先不存）；
+     按關閉、點視窗外、Esc、甚至直接關分頁前都會補存一次，
+     沒按右上角「儲存」也不會遺失。內容沒變就不重複寫、不重複同步。 */
+  var dayEditAutoStatusEl = document.getElementById("dayEditAutoStatus");
+  var dayEditAutoSaveTimer = null;
+  function setDayEditAutoStatus(text, isError) {
+    dayEditAutoStatusEl.textContent = text || "";
+    dayEditAutoStatusEl.classList.toggle("error", !!isError);
+  }
+  function saveDayEditorRows() {
+    if (!editingKey) return { ok: true, changed: false, text: "" };
+    var events = collectDayEventRows();
+    var text = events.map(function (ev) { return ev.text; }).join("\n");
+    var colors = events.map(function (ev) { return ev.color; });
+    var storedLines = dayLines(calLoadEntry(editingKey));
+    var storedColorsRaw = loadDayColors()[editingKey] || [];
+    var storedColors = storedLines.map(function (line, idx) {
+      return cleanColorId(storedColorsRaw[idx], "white");
+    });
+    if (text === storedLines.join("\n") &&
+        JSON.stringify(colors) === JSON.stringify(storedColors)) {
+      if (dayEditAutoStatusEl.textContent === "自動儲存中…") {
+        setDayEditAutoStatus("已自動儲存");
+      }
+      return { ok: true, changed: false, text: text };
+    }
+    var savedText = calSaveEntry(editingKey, text);
+    var savedColor = saveDayEventColors(editingKey, colors);
+    if (!savedText || !savedColor) {
+      setDayEditAutoStatus("無法儲存", true);
+      calStatus.textContent = "注意：這個瀏覽器目前無法儲存行程，重新整理後會消失。";
+      return { ok: false, changed: false, text: text };
+    }
+    setDayEditAutoStatus("已自動儲存");
+    dayEditClearBtn.hidden = !events.length;
+    renderCalendar();
+    renderTodayInfo();
+    scheduleSyncUpload();
+    return { ok: true, changed: true, text: text };
+  }
+  function scheduleDayEditAutoSave() {
+    if (!editingKey) return;
+    setDayEditAutoStatus("自動儲存中…");
+    clearTimeout(dayEditAutoSaveTimer);
+    dayEditAutoSaveTimer = setTimeout(function () {
+      dayEditAutoSaveTimer = null;
+      saveDayEditorRows();
+    }, 500);
+  }
+  function flushDayEditAutoSave() {
+    clearTimeout(dayEditAutoSaveTimer);
+    dayEditAutoSaveTimer = null;
+    return saveDayEditorRows();
+  }
+  /* 直接關分頁／切走前也補存單日行程；區間草稿只保留不新增（見下方草稿） */
+  window.addEventListener("pagehide", function () {
+    if (dayEditOverlay.classList.contains("open")) flushDayEditAutoSave();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && dayEditOverlay.classList.contains("open")) {
+      flushDayEditAutoSave();
+    }
+  });
   document.getElementById("dayEventAddBtn").addEventListener("click", function () {
     addDayEventRow("", "white", true);
   });
@@ -4198,6 +4316,74 @@
     rangeStatusEl.textContent = text || "";
     rangeStatusEl.classList.toggle("error", !!isError);
   }
+  /* 區間行程草稿（防呆）：名稱一打就先存草稿；關閉視窗時若名稱＋日期完整
+     就直接新增（沒按「新增區間行程」也不遺失），日期不完整就保留草稿，
+     下次打開編輯視窗還在。把名稱清空＝不要了，草稿跟著清除。 */
+  var RANGE_DRAFT_KEY = "personal-homepage-range-draft-v1";
+  function saveRangeDraft() {
+    try {
+      if (!rangeTitleInput.value.trim()) {
+        window.localStorage.removeItem(RANGE_DRAFT_KEY);
+        return;
+      }
+      window.localStorage.setItem(RANGE_DRAFT_KEY, JSON.stringify({
+        title: rangeTitleInput.value.slice(0, 40),
+        start: rangeStartInput.value,
+        end: rangeEndInput.value,
+        color: rangeAddColor
+      }));
+    } catch (e) { /* 存不了草稿就略過，關閉時仍會嘗試直接新增 */ }
+  }
+  function clearRangeDraft() {
+    try { window.localStorage.removeItem(RANGE_DRAFT_KEY); } catch (e) { /* 略過 */ }
+  }
+  function loadRangeDraft() {
+    try {
+      var raw = window.localStorage.getItem(RANGE_DRAFT_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || typeof d.title !== "string" || !d.title.trim()) return null;
+      return {
+        title: d.title.slice(0, 40),
+        start: isValidDateKey(d.start) ? d.start : "",
+        end: isValidDateKey(d.end) ? d.end : "",
+        color: cleanColorId(d.color, "orange")
+      };
+    } catch (e) { return null; }
+  }
+  function flushRangeDraftOnClose() {
+    var title = rangeTitleInput.value.trim();
+    if (!title) { clearRangeDraft(); return null; }
+    var start = rangeStartInput.value;
+    var end = rangeEndInput.value;
+    if (!isValidDateKey(start) || !isValidDateKey(end) || end < start ||
+        rangeDayCount(start, end) > 366) {
+      saveRangeDraft();
+      return { added: false, invalid: true, title: title };
+    }
+    var ranges = loadRanges();
+    var duplicate = ranges.some(function (r) {
+      return r.title === title && r.start === start && r.end === end;
+    });
+    if (duplicate) {
+      rangeTitleInput.value = "";
+      clearRangeDraft();
+      return { added: false, duplicate: true, title: title };
+    }
+    var added = { id: uid(), title: title, start: start, end: end, color: rangeAddColor };
+    ranges.push(added);
+    if (!saveRanges(ranges)) {
+      saveRangeDraft();
+      return { added: false, invalid: true, title: title };
+    }
+    rangeTitleInput.value = "";
+    clearRangeDraft();
+    renderCalendar();
+    scheduleSyncUpload();
+    return { added: true, title: title, range: added };
+  }
+  rangeTitleInput.addEventListener("input", saveRangeDraft);
+  rangeEndInput.addEventListener("change", saveRangeDraft);
   /* 列出涵蓋目前編輯這一天的區間行程，可直接刪除（點兩次確認，避免誤刪） */
   function renderRangeList() {
     rangeListEl.innerHTML = "";
@@ -4391,6 +4577,7 @@
       return;
     }
     rangeTitleInput.value = "";
+    clearRangeDraft();
     setRangeStatus("已新增「" + title + "」（" + fmtRangeDates(added) + "），月曆上每一天都標好了。");
     calStatus.textContent = "區間行程已新增：" + title + "（" + fmtRangeDates(added) + "）。";
     renderRangeList();
@@ -4402,6 +4589,7 @@
         (!isValidDateKey(rangeEndInput.value) || rangeEndInput.value < rangeStartInput.value)) {
       rangeEndInput.value = rangeStartInput.value;
     }
+    saveRangeDraft();
   });
   rangeTitleInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
@@ -4452,6 +4640,7 @@
     loadDayEditorRows(newKey);
     if (rangeStartInput.value === oldKey) rangeStartInput.value = newKey;
     if (rangeEndInput.value === oldKey) rangeEndInput.value = newKey;
+    saveRangeDraft();
     renderRangeList();
     renderCalendar();
   }
@@ -4460,17 +4649,22 @@
     calSelectedKey = key;
     updateDayEditHead(key);
     setDayEditDateStatus("");
+    setDayEditAutoStatus("");
     loadDayEditorRows(key);
-    rangeTitleInput.value = "";
-    rangeStartInput.value = key;
-    rangeEndInput.value = key;
-    rangeAddColor = "orange";
+    /* 上次打了區間行程沒新增完的草稿還原回來，不遺失 */
+    var draft = loadRangeDraft();
+    rangeTitleInput.value = draft ? draft.title : "";
+    rangeStartInput.value = draft && draft.start ? draft.start : key;
+    rangeEndInput.value = draft && draft.end ? draft.end
+      : (draft && draft.start ? draft.start : key);
+    rangeAddColor = draft ? draft.color : "orange";
     buildColorPicker(rangeColorPickerEl, rangeAddColor, function (colorId) {
       rangeAddColor = colorId;
       tintRangeAdd();
+      saveRangeDraft();
     }, true, "區間行程的框框顏色");
     tintRangeAdd();
-    setRangeStatus("");
+    setRangeStatus(draft ? "已保留上次輸入的區間行程。" : "");
     renderRangeList();
     renderCalendar();
     dayEditOverlay.classList.add("open");
@@ -4500,6 +4694,8 @@
       setDayEditDateStatus("");
       return;
     }
+    /* 先把還沒自動存的編輯存回原日期（例如剛刪掉文字），再整批搬移 */
+    flushDayEditAutoSave();
     var moved = collectDayEventRows();
     if (!moved.length) {
       switchDayEditorTo(newKey, oldKey);
@@ -4529,11 +4725,28 @@
     calStatus.textContent = "行程已移到 " + fmtDayKey(newKey) + "。";
     scheduleSyncUpload();
   });
-  function closeDayEditor() {
+  /* 關閉視窗（關閉鈕／點視窗外／Esc）一律先補存：單日行程存好、
+     打好的區間行程直接新增，沒按儲存也不遺失。
+     flush=false 只給「儲存」（已存完）與「清除這天」（不要把行程寫回）用。 */
+  function closeDayEditor(flush) {
+    if (flush !== false && editingKey) {
+      var result = flushDayEditAutoSave();
+      var rangeResult = flushRangeDraftOnClose();
+      if (result.ok && rangeResult && rangeResult.added) {
+        calStatus.textContent = "區間行程已新增：" + rangeResult.title +
+          "（" + fmtRangeDates(rangeResult.range) + "）。";
+      } else if (result.ok && rangeResult && rangeResult.invalid) {
+        calStatus.textContent = "區間行程日期還沒填完整，已保留你輸入的內容，下次打開還在。";
+      } else if (result.ok && result.changed) {
+        calStatus.textContent = result.text ? "行程已自動儲存。" : "這天的行程已清除。";
+      }
+    }
+    clearTimeout(dayEditAutoSaveTimer);
+    dayEditAutoSaveTimer = null;
     dayEditOverlay.classList.remove("open");
     editingKey = null;
   }
-  document.getElementById("dayEditCancel").addEventListener("click", closeDayEditor);
+  document.getElementById("dayEditCancel").addEventListener("click", function () { closeDayEditor(); });
   dayEditOverlay.addEventListener("click", function (e) { if (e.target === dayEditOverlay) closeDayEditor(); });
   document.addEventListener("keydown", function (e) {
     if (!dayEditOverlay.classList.contains("open")) return;
@@ -4542,23 +4755,28 @@
   });
   document.getElementById("dayEditSave").addEventListener("click", function () {
     if (!editingKey) return;
-    var events = collectDayEventRows();
-    var text = events.map(function (ev) { return ev.text; }).join("\n");
-    var savedText = calSaveEntry(editingKey, text);
-    /* 每筆行程的框框顏色依順序存；沒有行程就不留顏色 */
-    var savedColor = saveDayEventColors(editingKey,
-      events.map(function (ev) { return ev.color; }));
-    if (!savedText || !savedColor) {
+    var result = flushDayEditAutoSave();
+    var rangeResult = flushRangeDraftOnClose();
+    if (!result.ok) {
       calStatus.textContent = "注意：這個瀏覽器目前無法儲存行程，重新整理後會消失。";
+    } else if (rangeResult && rangeResult.added) {
+      calStatus.textContent = "行程已儲存，區間行程「" + rangeResult.title + "」也新增好了。";
+    } else if (rangeResult && rangeResult.invalid) {
+      calStatus.textContent = "行程已儲存；區間行程日期還沒填完整，已保留你輸入的內容。";
     } else {
-      calStatus.textContent = text ? "行程已儲存。" : "這天的行程已清除。";
+      calStatus.textContent = result.text ? "行程已儲存。" : "這天的行程已清除。";
     }
-    closeDayEditor();
+    closeDayEditor(false);
     renderCalendar();
+    renderTodayInfo();
     scheduleSyncUpload();
   });
   dayEditClearBtn.addEventListener("click", function () {
     if (!editingKey) return;
+    /* 先取消待存的自動儲存，清除後不要被補存寫回來；
+       區間草稿保留不新增，下次打開還在 */
+    clearTimeout(dayEditAutoSaveTimer);
+    dayEditAutoSaveTimer = null;
     var clearedText = calSaveEntry(editingKey, "");
     var clearedColor = saveDayEventColors(editingKey, []);
     if (!clearedText || !clearedColor) {
@@ -4566,8 +4784,9 @@
     } else {
       calStatus.textContent = "這天的行程已清除。";
     }
-    closeDayEditor();
+    closeDayEditor(false);
     renderCalendar();
+    renderTodayInfo();
     scheduleSyncUpload();
   });
 

@@ -1989,6 +1989,34 @@
     margin-right: -5px; border-right: 0;
     border-top-right-radius: 0; border-bottom-right-radius: 0;
   }
+
+  /* ============================================================
+     今日資訊四列（今日／天氣／假期／單字）：字大一點點、顏色加深一點。
+     標籤 13.5→14.5px 並用較深的橘，內容 14.5→16px、字重 500→600、
+     顏色比 --ink 再深一階；原本偏淡的副文字（溫度區間、體感、降雨、
+     假期日期、單字詞性）從 --ink-soft 加深，看起來不再灰灰的。
+     天氣列本來就可換行，字放大也不會被截斷。
+     ============================================================ */
+  .hero .today-info .info-label, .hero #todayRow .info-label {
+    flex-basis: 52px; font-size: 14.5px; color: #c75e24;
+  }
+  .hero .today-info .info-value, .hero #todayRow .info-value {
+    font-size: 16px; font-weight: 600; color: #2e2117;
+  }
+  .hero .today-info .info-sub, .hero .today-info .word-pos { color: #6b543e; }
+  @media (prefers-color-scheme: dark) {
+    /* 深色模式加深會看不清，改往亮的一階拉開對比，效果一樣是更清楚 */
+    .hero .today-info .info-label, .hero #todayRow .info-label { color: #f5bc8f; }
+    .hero .today-info .info-value, .hero #todayRow .info-value { color: #f7ecdd; }
+    .hero .today-info .info-sub, .hero .today-info .word-pos { color: #d8c3ab; }
+  }
+  @media (max-width: 1180px) and (min-width: 721px) {
+    .hero .today-info .info-value, .hero #todayRow .info-value { font-size: 16.5px; }
+  }
+  @media (max-width: 720px) {
+    .hero .today-info .info-label, .hero #todayRow .info-label { flex-basis: 52px; font-size: 14px; }
+    .hero .today-info .info-value, .hero #todayRow .info-value { font-size: 15.5px; }
+  }
 </style>
 </head>
 <body>

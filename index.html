@@ -1246,7 +1246,7 @@
   }
   .count-card .count-value strong { color: var(--ink); font-size: 19px; font-weight: 800; }
 
-  /* 常用快捷圖標格 */
+  /* 快捷圖標格 */
   .quick-section { margin-top: 30px; scroll-margin-top: 16px; }
   .quick-section h2 { margin: 0; font-size: 21px; font-weight: 800; }
   .quick-grid {
@@ -1265,7 +1265,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .quick-item:hover .tile { filter: brightness(1.06); }
-  /* 拖曳排序（常用快捷＋所有工具卡共用）：滑鼠直接拖、觸控長按後拖；
+  /* 拖曳排序（快捷＋所有工具卡共用）：滑鼠直接拖、觸控長按後拖；
      拖曳中原位置留虛線框 */
   .quick-item, .big-card.quick-draggable, .big-card.tool-draggable,
   .card.tool-draggable, .card.tool-draggable a.main {
@@ -1644,7 +1644,7 @@
   .tab:focus-visible, .nav-row:focus-visible, .side-nav-btn:focus-visible {
     background: rgba(221, 116, 52, .10);
   }
-  /* 教導／教學在「常用快捷」正下方左右並排，各占一半，下方留間距接分類 */
+  /* 教導／教學在「快捷」正下方左右並排，各占一半，下方留間距接分類 */
   .side-nav { margin-top: 3px; }
   .page-entry-row {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2033,9 +2033,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.3h17M9.2 9.3V20M14.8 9.3V20M3.5 14.7h17"/></svg>
         <span class="tab-label" aria-hidden="true">全週課表</span>
       </button>
-      <button class="nav-row" type="button" id="quickNavBtn" aria-label="看常用快捷">
+      <button class="nav-row" type="button" id="quickNavBtn" aria-label="看快捷">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
-        <span class="tab-label" aria-hidden="true">常用快捷</span>
+        <span class="tab-label" aria-hidden="true">快捷</span>
       </button>
     </nav>
     <nav class="side-nav" id="sideNav" aria-label="工具分類"></nav>
@@ -2104,7 +2104,7 @@
     </div>
 
     <section class="quick-section" id="quickSection" aria-labelledby="quickTitle">
-      <h2 id="quickTitle">常用快捷</h2>
+      <h2 id="quickTitle">快捷</h2>
       <div class="quick-grid" id="quickGrid"></div>
     </section>
 
@@ -2802,7 +2802,7 @@
   setInterval(renderTodayInfo, 60000);
   setInterval(loadWeather, 30 * 60 * 1000);
 
-  /* ---------------- 常用快捷順序（可拖曳排序） ----------------
+  /* ---------------- 快捷順序（可拖曳排序） ----------------
      順序存 localStorage，並納入下方 GitHub 同步（data.json 的 quickOrder）。
      滑鼠／觸控筆：按住移動超過門檻就開始拖；觸控：長按後開始拖，
      避免跟點按開連結、滑動頁面打架。拖曳放開後那一次 click 一律攔下，不誤開連結。 */
@@ -2842,10 +2842,10 @@
 
   /* ---------------- 所有工具卡順序（可拖曳排序） ----------------
      常用服務／AI／Google／檔案／研究分類大卡，以及教導／教學各區塊內的
-     連結列，都跟常用快捷一樣可以拖曳排序；每個分類（區塊）各自記順序，
+     連結列，都跟快捷一樣可以拖曳排序；每個分類（區塊）各自記順序，
      只在自己分類內換位。順序存 localStorage，並納入下方 GitHub 同步
      （data.json 的 toolOrders，鍵是「頁:分類」，值是名稱陣列）。
-     常用快捷是另外一份順序（quickOrder），兩邊互不影響。 */
+     快捷是另外一份順序（quickOrder），兩邊互不影響。 */
   var TOOL_ORDER_KEY = "personal-homepage-tool-order-v1";
   var TOOL_PAGES = ["home", "jiaodao", "jiaoxue"];
   function toolOrderKey(page, group) { return page + ":" + group; }
@@ -3046,7 +3046,7 @@
     }
     if (changed) scheduleSyncUpload();
   }
-  /* 拖曳引擎共用：常用快捷不帶 callbacks（存 quickOrder），
+  /* 拖曳引擎共用：快捷不帶 callbacks（存 quickOrder），
      其他工具卡帶 toolDragCallbacks（存該分類的 toolOrders） */
   function attachQuickDrag(container, selector, callbacks) {
     if (!container || container.dataset.quickDragBound) return;
@@ -3184,7 +3184,7 @@
     }
     return tile;
   }
-  /* 分類頁的大卡片：圖標置中、名稱在下；常用快捷與所有工具分類都可拖曳排序 */
+  /* 分類頁的大卡片：圖標置中、名稱在下；快捷與所有工具分類都可拖曳排序 */
   function makeBigCard(item, isQuick) {
     var a = document.createElement("a");
     a.className = "big-card " + (isQuick ? "quick-draggable" : "tool-draggable");
@@ -3285,7 +3285,7 @@
   }
   function renderSideNav() {
     sideNavEl.innerHTML = "";
-    /* 教導／教學：放在「常用快捷」正下方左右並排，點了出現全部工具（分類區塊卡、連結直列） */
+    /* 教導／教學：放在「快捷」正下方左右並排，點了出現全部工具（分類區塊卡、連結直列） */
     var pageEntryRow = document.createElement("div");
     pageEntryRow.className = "page-entry-row";
     [
@@ -3337,7 +3337,7 @@
     groupsEl.className = isPage ? "blocks" : "category";
     var items = isPage ? pages[currentView.page] : categoryItems();
     var title = isPage ? PAGE_NAMES[currentView.page]
-      : currentView.page === "quick" ? "常用快捷" : sideNavLabel(currentView.group);
+      : currentView.page === "quick" ? "快捷" : sideNavLabel(currentView.group);
     var head = document.createElement("div");
     head.className = "cat-head";
     var back = document.createElement("button");
@@ -3394,7 +3394,7 @@
   }
   render();
 
-  /* ---------------- 常用快捷圖標格（依 quickOrder 排序，可拖曳） ---------------- */
+  /* ---------------- 快捷圖標格（依 quickOrder 排序，可拖曳） ---------------- */
   function renderQuick() {
     var grid = document.getElementById("quickGrid");
     if (!grid) return;
@@ -3468,7 +3468,7 @@
   });
 
   /* ---------------- 首頁／分類頁／教導教學頁切換 ----------------
-     首頁：問候卡＋行事曆、常用快捷、照片、湖人股市，往下滑沒有工具區塊。
+     首頁：問候卡＋行事曆、快捷、照片、湖人股市，往下滑沒有工具區塊。
      分類頁：點左側欄常用入口分類才出現，大標題＋大圖標卡片格。
      教導／教學頁：點左側欄單一入口，全部工具以分類區塊卡出現。 */
   var homeTop = document.getElementById("homeTop");
@@ -3497,7 +3497,7 @@
     currentView = { kind: "category", page: page, group: group || null };
     setHomeSectionsVisible(false);
     quickNavBtn.classList.toggle("active", page === "quick");
-    var title = page === "quick" ? "常用快捷" : sideNavLabel(group);
+    var title = page === "quick" ? "快捷" : sideNavLabel(group);
     document.title = "個人首頁｜" + title;
     render();
     scrollTop();
@@ -4069,7 +4069,7 @@
     }
     setRing("nextHolidayRing", days, 60);
   }
-  /* 左欄「常用快捷」：直接回首頁、捲到首頁的快捷區，不另外開分類頁 */
+  /* 左欄「快捷」：直接回首頁、捲到首頁的快捷區，不另外開分類頁 */
   document.getElementById("quickNavBtn").addEventListener("click", function () {
     showHome(false);
     quickNavBtn.classList.add("active");
@@ -5495,7 +5495,7 @@
 
   /* ---------------- 跨電腦同步（GitHub 私人倉庫 pppchin3/homepage-data） ----------------
      token 由使用者在「同步設定」貼上，只存 localStorage，絕不寫進程式碼。
-     同步內容：手動行事曆行程＋股市自選股（watchlist）＋常用快捷順序（quickOrder）
+     同步內容：手動行事曆行程＋股市自選股（watchlist）＋快捷順序（quickOrder）
      ＋所有工具卡順序（toolOrders），存在該 repo 的 data.json。
      舊版 data.json 的 notes 欄位保留相容：讀到就原樣保留、寫回，不再有記事面板。 */
   var SYNC_TOKEN_KEY = "personal-homepage-github-token-v1";

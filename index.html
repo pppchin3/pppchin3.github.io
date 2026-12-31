@@ -1247,7 +1247,7 @@
   .count-card .count-value strong { color: var(--ink); font-size: 19px; font-weight: 800; }
 
   /* 常用快捷圖標格 */
-  .quick-section { margin-top: 30px; }
+  .quick-section { margin-top: 30px; scroll-margin-top: 16px; }
   .quick-section h2 { margin: 0; font-size: 21px; font-weight: 800; }
   .quick-grid {
     display: grid; gap: 16px 8px; margin-top: 16px;
@@ -2319,6 +2319,7 @@
     { group: "常用服務", name: "Gmail", url: "https://mail.google.com", icon: "mail", color: "#ea4335" },
     { group: "常用服務", name: "Facebook", url: "https://www.facebook.com", icon: "letter", glyph: "f", color: "#1877f2" },
     { group: "常用服務", name: "Instagram", url: "https://www.instagram.com", icon: "camera", color: "linear-gradient(45deg,#f9a825,#d62976 55%,#962fbf)" },
+    { group: "常用服務", name: "Threads", url: "https://www.threads.net", icon: "threads", color: "#000000" },
     { group: "常用服務", name: "YouTube", url: "https://www.youtube.com", icon: "play", color: "#e62117" },
     { group: "常用服務", name: "蝦皮", url: "https://shopee.tw", icon: "bag", color: "#ee4d2d" },
     { group: "常用服務", name: "momo", url: "https://www.momoshop.com.tw", icon: "letter", glyph: "m", color: "#d6006d" },
@@ -2357,6 +2358,7 @@
   var ICONS = {
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     camera: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>',
+    threads: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>',
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
     chat: '<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M12 8l.9 2.1L15 11l-2.1.9L12 14l-.9-2.1L9 11l2.1-.9z" fill="currentColor" stroke="none"/>',
     sparkle: '<path d="M12 3l2 6.5L20.5 12 14 14l-2 6.5L10 14 3.5 12 10 9.5z" fill="currentColor" stroke="none"/>',
@@ -2776,7 +2778,7 @@
      順序存 localStorage，並納入下方 GitHub 同步（data.json 的 quickOrder）。
      滑鼠／觸控筆：按住移動超過門檻就開始拖；觸控：長按後開始拖，
      避免跟點按開連結、滑動頁面打架。拖曳放開後那一次 click 一律攔下，不誤開連結。 */
-  var QUICK_DEFAULT_ORDER = ["ChatGPT", "Gemini", "Canva", "Gmail", "Facebook", "Instagram", "YouTube", "Muse"];
+  var QUICK_DEFAULT_ORDER = ["ChatGPT", "Gemini", "Canva", "Gmail", "Facebook", "Instagram", "Threads", "YouTube", "Muse"];
   var QUICK_ORDER_KEY = "personal-homepage-quick-order-v1";
   function cleanQuickOrder(list) {
     if (!Array.isArray(list)) return null;
@@ -4039,8 +4041,13 @@
     }
     setRing("nextHolidayRing", days, 60);
   }
+  /* 左欄「常用快捷」：直接回首頁、捲到首頁的快捷區，不另外開分類頁 */
   document.getElementById("quickNavBtn").addEventListener("click", function () {
-    showCategory("quick", null);
+    showHome(false);
+    quickNavBtn.classList.add("active");
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    quickSection.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   });
 
   function renderCalendar() {

@@ -771,6 +771,21 @@
   }
   .cal-foot .spacer { flex: 1; }
   .cal-foot:has(#calStatus:empty) { display: none; }
+  /* 行程編輯標題：日期可直接改，改了這天整批行程移到新日期 */
+  .modal h3.day-edit-title {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px;
+  }
+  .day-edit-date {
+    flex: 0 1 210px; min-width: 0; min-height: 48px; padding: 0 12px;
+    font-size: 19px; font-weight: 800; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); outline: none;
+  }
+  .day-edit-date:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #dayEditWeekday { font-size: 17px; font-weight: 800; }
+  .day-edit-date-status { margin: -4px 0 12px; font-size: 13.5px; color: var(--ink-soft); }
+  .day-edit-date-status:empty { display: none; }
+  .day-edit-date-status.error { color: var(--danger); font-weight: 600; }
   /* 單日行程：一筆一列，每筆各自選框框顏色，列底色即時預覽 */
   .day-event-list { display: flex; flex-direction: column; gap: 10px; }
   .day-event-row {
@@ -1231,13 +1246,15 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .quick-item:hover .tile { filter: brightness(1.06); }
-  /* 常用快捷拖曳排序：滑鼠直接拖、觸控長按後拖；拖曳中原位置留虛線框 */
-  .quick-item, .big-card.quick-draggable {
+  /* 拖曳排序（常用快捷＋所有工具卡共用）：滑鼠直接拖、觸控長按後拖；
+     拖曳中原位置留虛線框 */
+  .quick-item, .big-card.quick-draggable, .big-card.tool-draggable,
+  .card.tool-draggable, .card.tool-draggable a.main {
     cursor: grab;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none; -webkit-user-drag: none;
   }
-  .quick-item.drag-placeholder, .big-card.drag-placeholder {
+  .quick-item.drag-placeholder, .big-card.drag-placeholder, .card.drag-placeholder {
     opacity: .28; outline: 2px dashed var(--accent); outline-offset: -2px;
   }
   .quick-drag-clone {
@@ -1246,9 +1263,20 @@
     transform: scale(1.06) rotate(-1deg);
     filter: drop-shadow(0 12px 20px rgba(120, 80, 40, .28));
   }
-  .big-card.quick-drag-clone { background: var(--card); box-shadow: var(--shadow-hover); }
+  .big-card.quick-drag-clone, .card.quick-drag-clone {
+    background: var(--card); box-shadow: var(--shadow-hover);
+  }
+  /* 教導／教學連結列的拖曳影子掛在 body 下，不在區塊裡，
+     圖標與字級補回區塊內的尺寸，拖起來跟原列一樣大 */
+  .card.quick-drag-clone .tile { width: 40px; height: 40px; border-radius: 11px; }
+  .card.quick-drag-clone .tile svg { width: 22px; height: 22px; }
+  .card.quick-drag-clone .name { font-size: 15.5px; }
   body.quick-dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
-  body.quick-dragging .quick-item, body.quick-dragging .big-card.quick-draggable { cursor: grabbing; }
+  body.quick-dragging .quick-item, body.quick-dragging .big-card.quick-draggable,
+  body.quick-dragging .big-card.tool-draggable, body.quick-dragging .card.tool-draggable,
+  body.quick-dragging .card.tool-draggable a.main { cursor: grabbing; }
+  /* 拖曳中不要讓虛線框被 hover 抬起來 */
+  body.quick-dragging .big-card:hover, body.quick-dragging .card:hover { transform: none; }
   @media (prefers-reduced-motion: reduce) {
     .quick-drag-clone { transform: scale(1.03); }
   }
@@ -2145,7 +2173,11 @@
 <!-- 行程編輯 -->
 <div class="overlay" id="dayEditOverlay" role="dialog" aria-modal="true" aria-labelledby="dayEditTitle">
   <div class="modal">
-    <h3 id="dayEditTitle">行程</h3>
+    <h3 id="dayEditTitle" class="day-edit-title">
+      <input class="day-edit-date" id="dayEditDateInput" type="date" aria-label="行程日期，改了這天的行程整批移到新日期" />
+      <span id="dayEditWeekday"></span>
+    </h3>
+    <p class="day-edit-date-status" id="dayEditDateStatus" role="status"></p>
     <div class="day-event-list" id="dayEventList"></div>
     <button class="btn day-event-add" type="button" id="dayEventAddBtn">＋ 新增一筆行程</button>
     <div class="range-section">
@@ -2728,6 +2760,103 @@
     return true;
   }
 
+  /* ---------------- 所有工具卡順序（可拖曳排序） ----------------
+     常用服務／AI／Google／檔案／研究分類大卡，以及教導／教學各區塊內的
+     連結列，都跟常用快捷一樣可以拖曳排序；每個分類（區塊）各自記順序，
+     只在自己分類內換位。順序存 localStorage，並納入下方 GitHub 同步
+     （data.json 的 toolOrders，鍵是「頁:分類」，值是名稱陣列）。
+     常用快捷是另外一份順序（quickOrder），兩邊互不影響。 */
+  var TOOL_ORDER_KEY = "personal-homepage-tool-order-v1";
+  var TOOL_PAGES = ["home", "jiaodao", "jiaoxue"];
+  function toolOrderKey(page, group) { return page + ":" + group; }
+  function toolGroupItems(page, group) {
+    return (pages[page] || []).filter(function (l) { return l.group === group; });
+  }
+  function toolGroupNames(page, group) {
+    return toolGroupItems(page, group).map(function (l) { return l.name; });
+  }
+  function cleanToolOrderList(page, group, list) {
+    if (!Array.isArray(list)) return null;
+    var defaults = toolGroupNames(page, group);
+    var out = [];
+    list.forEach(function (name) {
+      name = String(name || "").trim();
+      if (defaults.indexOf(name) !== -1 && out.indexOf(name) === -1) out.push(name);
+    });
+    /* 之後新增的工具若不在存好的順序裡，補在最後面，不會消失 */
+    defaults.forEach(function (name) {
+      if (out.indexOf(name) === -1) out.push(name);
+    });
+    return out;
+  }
+  /* 整理成完整的一份：每個分類都有順序（沒存過的用預設），
+     不認識的鍵（例如之後改版的新分類）原樣保留，同步時不會被洗掉 */
+  function cleanToolOrders(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var out = {}, known = {};
+    TOOL_PAGES.forEach(function (page) {
+      var groups = [];
+      (pages[page] || []).forEach(function (l) {
+        if (groups.indexOf(l.group) === -1) groups.push(l.group);
+      });
+      groups.forEach(function (group) {
+        var key = toolOrderKey(page, group);
+        known[key] = true;
+        out[key] = cleanToolOrderList(page, group, raw[key]) || toolGroupNames(page, group);
+      });
+    });
+    Object.keys(raw).sort().forEach(function (key) {
+      if (known[key] || !Array.isArray(raw[key])) return;
+      var list = [];
+      raw[key].forEach(function (name) {
+        name = String(name || "").trim();
+        if (name && list.indexOf(name) === -1 && list.length < 200) list.push(name);
+      });
+      if (list.length) out[key] = list;
+    });
+    return out;
+  }
+  var toolOrders = cleanToolOrders({});
+  try {
+    var rawToolOrders = window.localStorage.getItem(TOOL_ORDER_KEY);
+    if (rawToolOrders !== null) {
+      var parsedToolOrders = cleanToolOrders(JSON.parse(rawToolOrders));
+      if (parsedToolOrders) toolOrders = parsedToolOrders;
+    }
+  } catch (e) { /* 讀不到就用預設順序 */ }
+  function saveToolOrders() {
+    try { window.localStorage.setItem(TOOL_ORDER_KEY, JSON.stringify(toolOrders)); } catch (e) { /* 存不了略過 */ }
+  }
+  function setToolOrder(page, group, order) {
+    var cleaned = cleanToolOrderList(page, group, order);
+    var key = toolOrderKey(page, group);
+    if (!cleaned || JSON.stringify(cleaned) === JSON.stringify(toolOrders[key])) return false;
+    toolOrders[key] = cleaned;
+    saveToolOrders();
+    return true;
+  }
+  /* 依存好的順序排該分類的工具；同名或不在順序裡的維持原相對位置 */
+  function sortedToolItems(page, group) {
+    var order = toolOrders[toolOrderKey(page, group)] || [];
+    return toolGroupItems(page, group).map(function (item, i) {
+      var pos = order.indexOf(item.name);
+      return { item: item, i: i, pos: pos === -1 ? order.length : pos };
+    }).sort(function (a, b) {
+      return a.pos !== b.pos ? a.pos - b.pos : a.i - b.i;
+    }).map(function (entry) { return entry.item; });
+  }
+  /* 拖曳放開／取消時各分類要做的事：存順序、重畫、回報有沒有變（要不要同步） */
+  function toolDragCallbacks(page, group) {
+    return {
+      onDrop: function (names) {
+        var changed = setToolOrder(page, group, names);
+        render();
+        return changed;
+      },
+      onCancel: function () { render(); }
+    };
+  }
+
   var quickDrag = null;
   var suppressQuickClickUntil = 0;
   function quickDragItemFromEvent(container, selector, e) {
@@ -2799,21 +2928,32 @@
     /* 放開後瀏覽器還會補送一次 click，攔下它，不要誤開連結 */
     suppressQuickClickUntil = Date.now() + 700;
     if (cancelled) {
-      renderQuick();
-      if (currentView.kind === "category" && currentView.page === "quick") render();
+      if (state.onCancel) state.onCancel();
+      else {
+        renderQuick();
+        if (currentView.kind === "category" && currentView.page === "quick") render();
+      }
       return;
     }
     var names = [];
     var items = state.container.querySelectorAll(state.selector);
     for (var i = 0; i < items.length; i++) {
-      if (items[i].dataset.quickName) names.push(items[i].dataset.quickName);
+      var dragName = items[i].dataset.dragName || items[i].dataset.quickName;
+      if (dragName) names.push(dragName);
     }
-    var changed = setQuickOrder(names);
-    renderQuick();
-    if (currentView.kind === "category" && currentView.page === "quick") render();
+    var changed;
+    if (state.onDrop) {
+      changed = state.onDrop(names);
+    } else {
+      changed = setQuickOrder(names);
+      renderQuick();
+      if (currentView.kind === "category" && currentView.page === "quick") render();
+    }
     if (changed) scheduleSyncUpload();
   }
-  function attachQuickDrag(container, selector) {
+  /* 拖曳引擎共用：常用快捷不帶 callbacks（存 quickOrder），
+     其他工具卡帶 toolDragCallbacks（存該分類的 toolOrders） */
+  function attachQuickDrag(container, selector, callbacks) {
     if (!container || container.dataset.quickDragBound) return;
     container.dataset.quickDragBound = "1";
     container.addEventListener("pointerdown", function (e) {
@@ -2823,6 +2963,7 @@
       if (!item) return;
       var state = {
         container: container, selector: selector, item: item,
+        onDrop: callbacks && callbacks.onDrop, onCancel: callbacks && callbacks.onCancel,
         pointerId: e.pointerId, pointerType: e.pointerType || "mouse",
         startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
         offsetX: 0, offsetY: 0, dragging: false, clone: null, longPressTimer: null
@@ -2877,7 +3018,8 @@
     var node = e.target;
     while (node && node !== document) {
       if (node.classList && (node.classList.contains("quick-item") ||
-          node.classList.contains("quick-draggable"))) {
+          node.classList.contains("quick-draggable") ||
+          node.classList.contains("tool-draggable"))) {
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -2890,7 +3032,8 @@
     var node = e.target;
     while (node && node !== document) {
       if (node.classList && (node.classList.contains("quick-item") ||
-          node.classList.contains("quick-draggable"))) {
+          node.classList.contains("quick-draggable") ||
+          node.classList.contains("tool-draggable"))) {
         e.preventDefault();
         return;
       }
@@ -2934,16 +3077,17 @@
     }
     return tile;
   }
-  /* 分類頁的大卡片：圖標置中、名稱在下 */
+  /* 分類頁的大卡片：圖標置中、名稱在下；常用快捷與所有工具分類都可拖曳排序 */
   function makeBigCard(item, isQuick) {
     var a = document.createElement("a");
-    a.className = "big-card" + (isQuick ? " quick-draggable" : "");
+    a.className = "big-card " + (isQuick ? "quick-draggable" : "tool-draggable");
     a.href = item.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.draggable = false;
+    a.dataset.dragName = item.name;
     if (isQuick) a.dataset.quickName = item.name;
-    a.title = item.name + (isQuick ? "（拖曳可排序，點一下在新分頁開啟）" : "（在新分頁開啟）");
+    a.title = item.name + "（拖曳可排序，點一下在新分頁開啟）";
     a.appendChild(makeTile(item));
     var name = document.createElement("span");
     name.className = "big-name";
@@ -2952,16 +3096,18 @@
     return a;
   }
 
-  /* 教導／教學區塊內的連結列：圖標在左、名稱在右，直式一列一個 */
+  /* 教導／教學區塊內的連結列：圖標在左、名稱在右，直式一列一個，可拖曳排序 */
   function makeCard(item) {
     var card = document.createElement("div");
-    card.className = "card";
+    card.className = "card tool-draggable";
+    card.dataset.dragName = item.name;
     var a = document.createElement("a");
     a.className = "main";
     a.href = item.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
-    a.title = item.name + "（在新分頁開啟）";
+    a.draggable = false;
+    a.title = item.name + "（拖曳可排序，點一下在新分頁開啟）";
     a.appendChild(makeTile(item));
     var text = document.createElement("span");
     text.className = "text";
@@ -3068,7 +3214,7 @@
       });
       return out;
     }
-    return pages[currentView.page].filter(function (l) { return l.group === currentView.group; });
+    return sortedToolItems(currentView.page, currentView.group);
   }
   function render() {
     groupsEl.innerHTML = "";
@@ -3121,8 +3267,9 @@
         section.appendChild(ghead);
         var grid = document.createElement("div");
         grid.className = "grid";
-        items.filter(function (l) { return l.group === group; })
+        sortedToolItems(currentView.page, group)
           .forEach(function (item) { grid.appendChild(makeCard(item)); });
+        attachQuickDrag(grid, ".card", toolDragCallbacks(currentView.page, group));
         section.appendChild(grid);
         groupsEl.appendChild(section);
       });
@@ -3133,6 +3280,8 @@
       items.forEach(function (item) { bigGrid.appendChild(makeBigCard(item, isQuickPage)); });
       groupsEl.appendChild(bigGrid);
       if (isQuickPage) attachQuickDrag(bigGrid, ".big-card");
+      else attachQuickDrag(bigGrid, ".big-card",
+        toolDragCallbacks(currentView.page, currentView.group));
     }
     renderSideNav();
   }
@@ -3266,6 +3415,9 @@
   var calStatus = document.getElementById("calStatus");
   var dayEditOverlay = document.getElementById("dayEditOverlay");
   var dayEditClearBtn = document.getElementById("dayEditClear");
+  var dayEditDateInput = document.getElementById("dayEditDateInput");
+  var dayEditWeekdayEl = document.getElementById("dayEditWeekday");
+  var dayEditDateStatusEl = document.getElementById("dayEditDateStatus");
   var calNow = new Date();
   var calViewYear = calNow.getFullYear();
   var calViewMonth = calNow.getMonth(); /* 0-11 */
@@ -4258,14 +4410,26 @@
     }
   });
 
-  function openDayEditor(key, date) {
-    editingKey = key;
-    calSelectedKey = key;
+  function fmtDayKey(key) {
+    var p = key.split("-");
+    return (+p[0]) + " 年 " + (+p[1]) + " 月 " + (+p[2]) + " 日";
+  }
+  /* 編輯視窗標題：日期欄位＋星期（＋假日標示），日期改了跟著更新 */
+  function updateDayEditHead(key) {
+    var p = key.split("-");
+    var date = new Date(+p[0], +p[1] - 1, +p[2]);
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     var marksText = calMarksText(key);
-    document.getElementById("dayEditTitle").textContent =
-      date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日・" + weekdays[date.getDay()] +
+    dayEditDateInput.value = key;
+    dayEditWeekdayEl.textContent = weekdays[date.getDay()] +
       (marksText ? "・" + marksText : "");
+  }
+  function setDayEditDateStatus(text, isError) {
+    dayEditDateStatusEl.textContent = text || "";
+    dayEditDateStatusEl.classList.toggle("error", !!isError);
+  }
+  /* 把某一天已存的行程載入編輯列 */
+  function loadDayEditorRows(key) {
     var lines = dayLines(calLoadEntry(key));
     var colors = loadDayColors()[key] || [];
     dayEditClearBtn.hidden = !lines.length;
@@ -4275,6 +4439,28 @@
     } else {
       addDayEventRow("", "white", false);
     }
+  }
+  /* 編輯視窗切到另一天：標題、行程列、區間行程區、月曆選取與月份一起跟上。
+     區間行程的新增日期若還停在原日期就跟著改，已手動改過的不動。 */
+  function switchDayEditorTo(newKey, oldKey) {
+    editingKey = newKey;
+    calSelectedKey = newKey;
+    var p = newKey.split("-");
+    calViewYear = +p[0];
+    calViewMonth = +p[1] - 1;
+    updateDayEditHead(newKey);
+    loadDayEditorRows(newKey);
+    if (rangeStartInput.value === oldKey) rangeStartInput.value = newKey;
+    if (rangeEndInput.value === oldKey) rangeEndInput.value = newKey;
+    renderRangeList();
+    renderCalendar();
+  }
+  function openDayEditor(key, date) {
+    editingKey = key;
+    calSelectedKey = key;
+    updateDayEditHead(key);
+    setDayEditDateStatus("");
+    loadDayEditorRows(key);
     rangeTitleInput.value = "";
     rangeStartInput.value = key;
     rangeEndInput.value = key;
@@ -4296,6 +4482,53 @@
       }
     }, 30);
   }
+  /* 改日期：這天的行程整批（連同還沒按儲存的編輯與顏色）立刻移到新日期，
+     跟新日期原有的行程合併在一起，原日期清空，並同步雲端；
+     編輯視窗跟著切到新日期，看到的就是合併後的整天。
+     編輯列是空的時不搬（也不清原日期），只把編輯視窗切到新日期。 */
+  dayEditDateInput.addEventListener("change", function () {
+    if (!editingKey) return;
+    var oldKey = editingKey;
+    var newKey = dayEditDateInput.value;
+    if (!isValidDateKey(newKey)) {
+      dayEditDateInput.value = oldKey;
+      setDayEditDateStatus("請選一個日期，這天的行程還在原日期。", true);
+      return;
+    }
+    if (newKey === oldKey) {
+      updateDayEditHead(oldKey);
+      setDayEditDateStatus("");
+      return;
+    }
+    var moved = collectDayEventRows();
+    if (!moved.length) {
+      switchDayEditorTo(newKey, oldKey);
+      setDayEditDateStatus("已切換到 " + fmtDayKey(newKey) + "。");
+      return;
+    }
+    var existingLines = dayLines(calLoadEntry(newKey));
+    var existingColors = loadDayColors()[newKey] || [];
+    var mergedText = existingLines.concat(moved.map(function (ev) { return ev.text; })).join("\n");
+    var mergedColors = existingLines.map(function (line, idx) {
+      return existingColors[idx] || "white";
+    }).concat(moved.map(function (ev) { return ev.color; }));
+    /* 先寫好新日期才清原日期，寫不進去就不動原行程 */
+    var savedText = calSaveEntry(newKey, mergedText);
+    var savedColor = savedText && saveDayEventColors(newKey, mergedColors);
+    if (!savedText || !savedColor) {
+      dayEditDateInput.value = oldKey;
+      setDayEditDateStatus("注意：這個瀏覽器目前無法儲存，行程還在原日期。", true);
+      return;
+    }
+    calSaveEntry(oldKey, "");
+    saveDayEventColors(oldKey, []);
+    switchDayEditorTo(newKey, oldKey);
+    setDayEditDateStatus(existingLines.length
+      ? "已移到 " + fmtDayKey(newKey) + "，跟那天原有的行程放在一起，原日期已清空。"
+      : "已移到 " + fmtDayKey(newKey) + "，原日期已清空。");
+    calStatus.textContent = "行程已移到 " + fmtDayKey(newKey) + "。";
+    scheduleSyncUpload();
+  });
   function closeDayEditor() {
     dayEditOverlay.classList.remove("open");
     editingKey = null;
@@ -4977,8 +5210,8 @@
 
   /* ---------------- 跨電腦同步（GitHub 私人倉庫 pppchin3/homepage-data） ----------------
      token 由使用者在「同步設定」貼上，只存 localStorage，絕不寫進程式碼。
-     同步內容：手動行事曆行程＋股市自選股（watchlist）＋常用快捷順序（quickOrder），
-     存在該 repo 的 data.json。
+     同步內容：手動行事曆行程＋股市自選股（watchlist）＋常用快捷順序（quickOrder）
+     ＋所有工具卡順序（toolOrders），存在該 repo 的 data.json。
      舊版 data.json 的 notes 欄位保留相容：讀到就原樣保留、寫回，不再有記事面板。 */
   var SYNC_TOKEN_KEY = "personal-homepage-github-token-v1";
   var SYNC_STATE_KEY = "personal-homepage-sync-state-v1";
@@ -5043,7 +5276,7 @@
       calendar: calendar,
       calendarColors: cleanDayColors(loadDayColors(), calendar),
       notes: storedNotes, watchlist: watchlist.slice(), ranges: loadRanges(),
-      quickOrder: quickOrder.slice()
+      quickOrder: quickOrder.slice(), toolOrders: cleanToolOrders(toolOrders)
     };
   }
   function normalizeData(data) {
@@ -5106,14 +5339,17 @@
       /* 舊資料沒有 ranges 欄位時同樣回傳 null，保留本機區間行程 */
       ranges: (data && Array.isArray(data.ranges)) ? cleanRanges(data.ranges) : null,
       /* 舊資料沒有 quickOrder 欄位時回傳 null，保留本機順序 */
-      quickOrder: (data && Array.isArray(data.quickOrder)) ? cleanQuickOrder(data.quickOrder) : null
+      quickOrder: (data && Array.isArray(data.quickOrder)) ? cleanQuickOrder(data.quickOrder) : null,
+      /* 舊資料沒有 toolOrders 欄位時同樣回傳 null，保留本機工具順序 */
+      toolOrders: (data && data.toolOrders && typeof data.toolOrders === "object" &&
+        !Array.isArray(data.toolOrders)) ? cleanToolOrders(data.toolOrders) : null
     };
   }
   function dataEquals(a, b) {
     return JSON.stringify(normalizeData(a)) === JSON.stringify(normalizeData(b));
   }
   /* 合併：同一天衝突以雲端為準；notes strict 時完全以雲端為準（相容保留）；
-     watchlist 雲端有欄位就以雲端為準，舊資料沒有就保留本機。
+     watchlist／quickOrder／toolOrders 雲端有欄位就以雲端為準，舊資料沒有就保留本機。
      ranges：第一次同步（非 strict）本機與雲端依 id 合併不遺失；
      之後雲端有較新資料（strict）以雲端為準，刪除才會同步過來。 */
   function mergeCloudWins(local, cloud, strictNotes) {
@@ -5162,7 +5398,8 @@
       notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes),
       watchlist: c.watchlist !== null ? c.watchlist : l.watchlist,
       ranges: ranges,
-      quickOrder: c.quickOrder !== null ? c.quickOrder : l.quickOrder
+      quickOrder: c.quickOrder !== null ? c.quickOrder : l.quickOrder,
+      toolOrders: c.toolOrders !== null ? c.toolOrders : l.toolOrders
     };
   }
   function applyData(data) {
@@ -5191,6 +5428,13 @@
       saveQuickOrder();
       renderQuick();
       if (currentView.kind === "category" && currentView.page === "quick") render();
+    }
+    if (normalized.toolOrders !== null &&
+        JSON.stringify(normalized.toolOrders) !== JSON.stringify(toolOrders)) {
+      toolOrders = cleanToolOrders(normalized.toolOrders);
+      saveToolOrders();
+      /* 正在看分類頁或教導／教學頁就立刻依新順序重畫；首頁沒有工具卡不用動 */
+      if (currentView.kind !== "home") render();
     }
     if (normalized.watchlist !== null &&
         JSON.stringify(normalized.watchlist) !== JSON.stringify(watchlist)) {
@@ -5278,7 +5522,9 @@
       notes: normalized.notes,
       watchlist: normalized.watchlist !== null ? normalized.watchlist : watchlist.slice(),
       ranges: normalized.ranges !== null ? normalized.ranges : loadRanges(),
-      quickOrder: normalized.quickOrder !== null ? normalized.quickOrder : quickOrder.slice()
+      quickOrder: normalized.quickOrder !== null ? normalized.quickOrder : quickOrder.slice(),
+      toolOrders: normalized.toolOrders !== null
+        ? normalized.toolOrders : cleanToolOrders(toolOrders)
     };
     var body = {
       message: "Update homepage data",
@@ -5448,7 +5694,7 @@
     pullSync();
   });
   syncRemoveBtn.addEventListener("click", function () {
-    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程、自選股和快捷順序會保留，只是不再同步。", "移除", function () {
+    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程、自選股、快捷和工具順序會保留，只是不再同步。", "移除", function () {
       try { window.localStorage.removeItem(SYNC_TOKEN_KEY); } catch (e) { /* 忽略 */ }
       updateSyncUI();
       setSyncStatus("本機模式（未設定同步）");

@@ -2088,6 +2088,60 @@
   /* 固定跑道的空位：同個區間行程跨週固定在同一列，
      上面那條結束後留一個看不見的空位占高，不讓它往上跳錯位 */
   .cal-grid .cal-day .cal-range.cal-range-empty { visibility: hidden; }
+
+  /* ============================================================
+     行事曆固定高度，不因行程多而拉長：
+     每格高度固定（--cal-row-h 由程式依視窗高度算，桌面並排時
+     以整個上方版面剛好一屏為優先，最高 76px、螢幕矮就跟著縮），
+     行程標籤一律單行省略；同一週行程多時整週一起縮小字與間距
+     （--cal-font / --cal-line-h / --cal-gap 由程式依該週最多
+     行數決定，色帶才不會同週不同高、跨天錯位），
+     還是放不下的收成右下角「+N」，點日期開編輯視窗看全部。
+     ============================================================ */
+  .home-top .cal-grid {
+    flex: none;
+    grid-auto-rows: var(--cal-row-h, 72px);
+  }
+  .home-top .cal-day {
+    height: var(--cal-row-h, 72px);
+    min-height: 0; max-height: var(--cal-row-h, 72px);
+    padding: 3px 4px; gap: 1.5px;
+    /* 左右讓區間色帶跨格相接，上下裁掉超出格子的內容不拉長 */
+    overflow-x: visible; overflow-y: clip;
+  }
+  .home-top .cal-day-head { height: 20px; }
+  .home-top .cal-day-num { min-width: 22px; height: 20px; font-size: 15px; }
+  .home-top .cal-events, .home-top .cal-day-tags { gap: var(--cal-gap, 2.5px); }
+  .home-top .cal-chip, .home-top .cal-day-tag {
+    height: var(--cal-line-h, 17px);
+    font-size: var(--cal-font, 11px);
+    line-height: calc(var(--cal-line-h, 17px) - 2px);
+    padding: 0 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    word-break: normal; overflow-wrap: normal;
+  }
+  /* 最後一行右邊留給 +N 膠囊，文字不被蓋住 */
+  .home-top .cal-chip.reserve-more,
+  .home-top .cal-day-tag.reserve-more { padding-right: 34px; }
+  .home-top .cal-range-spacer {
+    height: max(0px, calc(var(--band-rows, 1) * (var(--cal-line-h, 17px) + var(--cal-gap, 2.5px)) - var(--cal-gap, 2.5px)));
+  }
+  .home-top .cal-day-ranges { top: 24.5px; gap: var(--cal-gap, 2.5px); }
+  .home-top .cal-range {
+    height: var(--cal-line-h, 17px); min-height: var(--cal-line-h, 17px);
+    font-size: var(--cal-font, 11px);
+    line-height: calc(var(--cal-line-h, 17px) - 2px);
+  }
+  .cal-more-pill {
+    position: absolute; right: 3px; bottom: 3px; z-index: 6;
+    height: 15px; padding: 0 6px; border-radius: 999px;
+    display: inline-flex; align-items: center;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--range-line);
+    font-size: 9.5px; font-weight: 800; line-height: 1;
+    pointer-events: none;
+  }
+  @media (prefers-color-scheme: dark) { .cal-more-pill { color: #f0b285; } }
 </style>
 </head>
 <body>
@@ -4215,6 +4269,61 @@
       rangeLaneByWeek.push(laneById);
       prevLaneById = laneById;
     }
+    /* 固定格高：桌面並排（>1180px）依視窗高度算，上方版面剛好
+       一屏優先（最高 76px、螢幕矮就縮）；上下堆疊與手機用固定值。
+       同一週依最多行數選字級／行高／間距，整週一致，區間色帶
+       跨天才對齊；放不下的行數收成 +N，點日期看全部。 */
+    var calRowH;
+    if (window.innerWidth > 1180) {
+      calRowH = Math.max(58, Math.min(76, (window.innerHeight - 275) / 6));
+    } else if (window.innerWidth > 720) {
+      calRowH = 72;
+    } else {
+      calRowH = 62;
+    }
+    calGrid.style.setProperty("--cal-row-h", calRowH + "px");
+    /* 格內可用高度：扣上下內距、日期列與段落間距 */
+    var calAvailH = calRowH - 30.5;
+    var calTiers = [
+      { font: 11, lineH: 17, gap: 2.5 },
+      { font: 10.5, lineH: 15.5, gap: 2 },
+      { font: 10, lineH: 14.5, gap: 1.5 },
+      { font: 9.5, lineH: 13.5, gap: 1 },
+      { font: 9, lineH: 12.5, gap: 1 }
+    ];
+    function calTierFor(maxLines) {
+      for (var t = 0; t < calTiers.length; t++) {
+        var tier = calTiers[t];
+        if (maxLines <= 1 ||
+            maxLines * tier.lineH + (maxLines - 1) * tier.gap <= calAvailH) {
+          return tier;
+        }
+      }
+      return calTiers[calTiers.length - 1];
+    }
+    function calCapacity(tier) {
+      return Math.max(1,
+        Math.floor((calAvailH + tier.gap) / (tier.lineH + tier.gap)));
+    }
+    var weekMaxLines = [];
+    for (var pre = 0; pre < cellCount; pre++) {
+      var preDate = new Date(calViewYear, calViewMonth, pre - firstWeekday + 1);
+      var preKey = calDateKey(preDate.getFullYear(), preDate.getMonth(), preDate.getDate());
+      var preRanges = rangesOnDay(allRanges, preKey);
+      var preLaneById = rangeLaneByWeek[Math.floor(pre / 7)];
+      var preShown = preRanges.filter(function (r) { return preLaneById[r.id] < 3; });
+      var preBandRows = preShown.length
+        ? Math.max.apply(null, preShown.map(function (r) { return preLaneById[r.id]; })) + 1
+        : 0;
+      var preEntry = calLoadEntry(preKey);
+      var preLines = preEntry
+        ? preEntry.split("\n").filter(function (t) { return t.trim(); }).length
+        : 0;
+      var preTotal = preBandRows + calMarks(preKey).length + preLines;
+      var preWeek = Math.floor(pre / 7);
+      weekMaxLines[preWeek] = Math.max(weekMaxLines[preWeek] || 0, preTotal);
+    }
+    var weekTiers = weekMaxLines.map(calTierFor);
     var dayColors = loadDayColors();
     var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
     for (var i = 0; i < cellCount; i++) {
@@ -4248,18 +4357,28 @@
       num.textContent = d;
       head.appendChild(num);
       cell.appendChild(head);
+      var weekTier = weekTiers[Math.floor(i / 7)];
+      cell.style.setProperty("--cal-font", weekTier.font + "px");
+      cell.style.setProperty("--cal-line-h", weekTier.lineH + "px");
+      cell.style.setProperty("--cal-gap", weekTier.gap + "px");
+      /* 這格能放幾行（色帶→假日標籤→行程依序占），其餘收 +N */
+      var linesLeft = calCapacity(weekTier);
+      var hiddenTotal = 0;
+      var lastVisibleEl = null;
       if (dayRanges.length) {
-        /* 照固定跑道排：只顯示前三條跑道，其餘收進「還有 N 個」；
+        /* 照固定跑道排：只顯示前三條跑道（格高不夠再少），其餘收進 +N；
            跑道空著的那列留看不見的空位占高，同個行程跨週不錯位。
            先留出等高空間，下面的標籤與行程才不會被蓋住 */
         var weekLaneById = rangeLaneByWeek[Math.floor(i / 7)];
         var shownRanges = dayRanges.filter(function (r) {
-          return weekLaneById[r.id] < 3;
+          return weekLaneById[r.id] < Math.min(3, linesLeft);
         }).sort(function (a, b) { return weekLaneById[a.id] - weekLaneById[b.id]; });
         var hiddenRangeCount = dayRanges.length - shownRanges.length;
+        hiddenTotal += hiddenRangeCount;
         var lastLane = shownRanges.length
           ? weekLaneById[shownRanges[shownRanges.length - 1].id] : -1;
-        var bandRows = lastLane + 1 + (hiddenRangeCount ? 1 : 0);
+        var bandRows = lastLane + 1;
+        linesLeft -= bandRows;
         cell.style.setProperty("--band-rows", bandRows);
         var spacer = document.createElement("span");
         spacer.className = "cal-range-spacer";
@@ -4307,50 +4426,65 @@
           label.title = r.title + "（" + fmtRangeDates(r) + "）";
           rangeWrap.appendChild(label);
         }
-        if (hiddenRangeCount) {
-          var more = document.createElement("span");
-          more.className = "cal-range has-title";
-          more.style.setProperty("--title-cols", weekday === 0 ? 1 : 8 - weekday);
-          var moreSpan = document.createElement("span");
-          moreSpan.className = "cal-range-title";
-          moreSpan.textContent = "還有 " + hiddenRangeCount + " 個";
-          more.appendChild(moreSpan);
-          rangeWrap.appendChild(more);
-        }
         cell.appendChild(rangeWrap);
       }
       if (marks.length) {
-        var tags = document.createElement("span");
-        tags.className = "cal-day-tags";
-        marks.forEach(function (mk) {
-          var tag = document.createElement("span");
-          tag.className = "cal-day-tag off";
-          tag.textContent = mk[0];
-          tags.appendChild(tag);
-        });
-        cell.appendChild(tags);
+        var shownMarks = marks.slice(0, Math.max(0, linesLeft));
+        hiddenTotal += marks.length - shownMarks.length;
+        linesLeft -= shownMarks.length;
+        if (shownMarks.length) {
+          var tags = document.createElement("span");
+          tags.className = "cal-day-tags";
+          shownMarks.forEach(function (mk) {
+            var tag = document.createElement("span");
+            tag.className = "cal-day-tag off";
+            tag.textContent = mk[0];
+            tag.title = mk[0];
+            tags.appendChild(tag);
+            lastVisibleEl = tag;
+          });
+          cell.appendChild(tags);
+        }
       }
       if (entry) {
         var lines = entry.split("\n").map(function (t) { return t.trim(); })
           .filter(function (t) { return t; });
         if (lines.length) {
-          var evWrap = document.createElement("span");
-          evWrap.className = "cal-events";
-          lines.slice(0, 4).forEach(function (line, lineIdx) {
-            var chip = document.createElement("span");
-            chip.className = "cal-chip";
-            applyEventColor(chip, (dayColors[key] || [])[lineIdx], "white");
-            chip.textContent = line;
-            evWrap.appendChild(chip);
-          });
-          if (lines.length > 4) {
-            var moreChip = document.createElement("span");
-            moreChip.className = "cal-chip more";
-            moreChip.textContent = "還有 " + (lines.length - 4) + " 行…";
-            evWrap.appendChild(moreChip);
+          var shownLines = lines.slice(0, Math.max(0, linesLeft));
+          hiddenTotal += lines.length - shownLines.length;
+          linesLeft -= shownLines.length;
+          if (shownLines.length) {
+            var evWrap = document.createElement("span");
+            evWrap.className = "cal-events";
+            shownLines.forEach(function (line, lineIdx) {
+              var chip = document.createElement("span");
+              chip.className = "cal-chip";
+              applyEventColor(chip, (dayColors[key] || [])[lineIdx], "white");
+              chip.textContent = line;
+              chip.title = line;
+              evWrap.appendChild(chip);
+              lastVisibleEl = chip;
+            });
+            cell.appendChild(evWrap);
           }
-          cell.appendChild(evWrap);
         }
+      }
+      if (hiddenTotal > 0) {
+        /* 窄格（手機）+N 膠囊會把最後一行擠到只剩省略號，
+           改少顯示一行、併入 +N，剩下的字還看得懂 */
+        if (lastVisibleEl && calGrid.clientWidth > 0 &&
+            calGrid.clientWidth / 7 < 70) {
+          lastVisibleEl.style.display = "none";
+          hiddenTotal++;
+          lastVisibleEl = null;
+        }
+        if (lastVisibleEl) lastVisibleEl.classList.add("reserve-more");
+        var morePill = document.createElement("span");
+        morePill.className = "cal-more-pill";
+        morePill.textContent = "+" + hiddenTotal;
+        morePill.setAttribute("aria-hidden", "true");
+        cell.appendChild(morePill);
+        cell.title = "還有 " + hiddenTotal + " 個，點日期看全部";
       }
       (function (k, dt) {
         cell.addEventListener("click", function () { openDayEditor(k, dt); });
@@ -4373,12 +4507,18 @@
       });
     }
   }
-  /* 視窗寬度變了，名稱往左移的距離要重算（高度變不算，避免手機捲動時重畫） */
+  /* 視窗寬度變了，名稱往左移的距離要重算；桌面並排時格高跟著
+     視窗高度走，高度變也要重算（手機捲動的高度變化不算，避免重畫） */
   var calResizeTimer = null;
   var calLastWidth = window.innerWidth;
+  var calLastHeight = window.innerHeight;
   window.addEventListener("resize", function () {
-    if (window.innerWidth === calLastWidth) return;
+    var widthChanged = window.innerWidth !== calLastWidth;
+    var heightChanged = window.innerWidth > 1180 &&
+      window.innerHeight !== calLastHeight;
+    if (!widthChanged && !heightChanged) return;
     calLastWidth = window.innerWidth;
+    calLastHeight = window.innerHeight;
     if (calResizeTimer) window.clearTimeout(calResizeTimer);
     calResizeTimer = window.setTimeout(renderCalendar, 150);
   });

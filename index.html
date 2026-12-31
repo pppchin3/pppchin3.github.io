@@ -1961,6 +1961,34 @@
     white-space: normal; overflow: visible; text-overflow: clip;
     overflow-wrap: break-word;
   }
+
+  /* ============================================================
+     區間行程：一條連續長方形，中間不斷開。
+     之前每一天的色帶都被後面的 border-radius 覆蓋回圓角，
+     接縫處看起來像一顆顆分開的膠囊。這裡用更高權重壓回來：
+     只有真正的起訖端保留小圓角，中段一律直角、無左右邊框，
+     並向兩側多延伸蓋過格子間距與格線，上下邊框連成直線。
+     ============================================================ */
+  .cal-grid .cal-day .cal-range {
+    border-radius: 6px;
+  }
+  .cal-grid .cal-day .cal-range.cont-left {
+    margin-left: -14px; border-left: 0;
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+  }
+  .cal-grid .cal-day .cal-range.cont-right {
+    margin-right: -14px; border-right: 0;
+    border-top-right-radius: 0; border-bottom-right-radius: 0;
+  }
+  /* 跨週延續：齊格子外緣切齊，直角收尾 */
+  .cal-grid .cal-day .cal-range.cont-prev {
+    margin-left: -5px; border-left: 0;
+    border-top-left-radius: 0; border-bottom-left-radius: 0;
+  }
+  .cal-grid .cal-day .cal-range.cont-next {
+    margin-right: -5px; border-right: 0;
+    border-top-right-radius: 0; border-bottom-right-radius: 0;
+  }
 </style>
 </head>
 <body>
@@ -2368,7 +2396,7 @@
       subLink("🗂️教育處", "EIP", "https://it.ilc.edu.tw/", "grid", "#1a73e8"),
       subLink("🗂️教育處", "教育處", "https://ilcmain.ilc.edu.tw/default", "book", "#00695c"),
       subLink("🏫武淵", "校網", "https://www.waes.ilc.edu.tw/", "layout", "#e8710a"),
-      subLink("🏫武淵", "武淵FB", "https://www.facebook.com/?locale=zh_TW", "letter", "#1877f2"),
+      subLink("🏫武淵", "武淵FB", "https://www.facebook.com", "letter", "#1877f2"),
       subLink("🏫武淵", "校網控制台", "https://www.waes.ilc.edu.tw/wp-admin/", "shapes", "#5f6368"),
       subLink("🎒學校申請", "玉山文教", "https://www.esunfhc.com/zh-tw/foundation/volunteer/concern-child/school-application", "heart", "#9334e6"),
       subLink("🎒學校申請", "兒福聯盟", "https://www.children.org.tw/", "people", "#b03a5b"),

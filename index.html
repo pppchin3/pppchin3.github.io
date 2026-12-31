@@ -1483,6 +1483,100 @@
     .hero .greeter-dog { height: 80px; }
     .hero .today-info .info-value { font-size: 13px; }
   }
+
+  /* ---------- 課表：問候卡下一節／右欄今日時間軸／全週課表 ---------- */
+  .hero .hello #helloClassInfo { font-weight: 600; }
+  .hero-sub {
+    margin: -5px 0 11px; font-size: 14.5px; font-weight: 600; color: #8a6a52;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  @media (prefers-color-scheme: dark) { .hero-sub { color: #d8bfa8; } }
+  .hero.compact .hero-sub { margin-bottom: 7px; font-size: 13.5px; }
+  .hero-sub:empty { display: none; }
+
+  .timeline { margin-top: 16px; display: flex; flex-direction: column; }
+  .timeline:empty { display: none; }
+  .tl-row { display: flex; align-items: stretch; gap: 11px; padding: 3px 0; min-width: 0; }
+  .tl-time {
+    flex: 0 0 42px; padding-top: 9px; text-align: right;
+    font-size: 12.5px; font-weight: 700; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-block {
+    flex: 1; min-width: 0; border-radius: 11px; padding: 7px 13px;
+    background: var(--bg-soft); color: var(--ink-soft);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .tl-title { font-size: 14.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-sub { font-size: 12px; line-height: 1.4; opacity: .85; font-variant-numeric: tabular-nums; }
+  .tl-row.kind-class .tl-block { padding: 9px 13px; }
+  .tl-row.kind-class .tl-title { font-size: 15.5px; font-weight: 800; }
+  .tl-block.g4 { background: #e0f0e2; color: #256b3a; }
+  .tl-block.g5 { background: #ece4fb; color: #5b3a9e; }
+  .tl-block.g6 { background: #fde3ec; color: #9e2a55; }
+  .tl-block.study { background: #e6e2dc; color: #5c554c; }
+  @media (prefers-color-scheme: dark) {
+    .tl-block.g4 { background: #24382a; color: #a5d8b2; }
+    .tl-block.g5 { background: #342a4d; color: #cdbcf2; }
+    .tl-block.g6 { background: #472633; color: #f2b3cb; }
+    .tl-block.study { background: #3a352f; color: #cfc6ba; }
+  }
+  .tl-row.is-past { opacity: .48; }
+  .tl-row.is-current .tl-block { box-shadow: inset 0 0 0 2px var(--accent); }
+  .tl-row.is-current .tl-time { color: var(--accent); }
+  .tl-now { display: flex; align-items: center; gap: 11px; padding: 2px 0; }
+  .tl-now .tl-now-time {
+    flex: 0 0 42px; text-align: right; font-size: 12.5px; font-weight: 800;
+    color: var(--danger); font-variant-numeric: tabular-nums;
+  }
+  .tl-now .tl-now-line { flex: 1; height: 2px; border-radius: 2px; background: var(--danger); position: relative; }
+  .tl-now .tl-now-line::before {
+    content: ""; position: absolute; left: -1px; top: 50%; transform: translateY(-50%);
+    width: 8px; height: 8px; border-radius: 50%; background: var(--danger);
+  }
+  .tl-empty { color: var(--ink-soft); font-size: 14px; padding: 2px; margin: 0; }
+
+  /* 全週課表彈窗 */
+  .modal.schedule-modal { max-width: 680px; }
+  .schedule-table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+  .schedule-table th, .schedule-table td {
+    text-align: center; border-radius: 10px; padding: 8px 3px;
+    font-size: 14.5px; line-height: 1.35; word-break: keep-all;
+  }
+  .schedule-table thead th { font-weight: 800; color: var(--ink-soft); padding: 4px 3px; }
+  .schedule-table thead th.today { background: var(--accent); color: #fff; }
+  .schedule-table th.row-head {
+    width: 74px; font-weight: 700; color: var(--ink-soft); font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .schedule-table th.row-head .row-time { display: block; font-size: 12px; font-weight: 600; }
+  .schedule-table td { background: var(--bg); color: var(--ink-soft); font-weight: 600; }
+  .schedule-table td.empty { background: transparent; }
+  .schedule-table td.today { box-shadow: inset 0 0 0 2px var(--accent-soft); }
+  .schedule-table td.g4 { background: #e0f0e2; color: #256b3a; font-weight: 800; }
+  .schedule-table td.g5 { background: #ece4fb; color: #5b3a9e; font-weight: 800; }
+  .schedule-table td.g6 { background: #fde3ec; color: #9e2a55; font-weight: 800; }
+  .schedule-table td.study { background: #e6e2dc; color: #5c554c; font-weight: 800; }
+  .schedule-table td.is-now { box-shadow: inset 0 0 0 2.5px var(--accent); }
+  @media (prefers-color-scheme: dark) {
+    .schedule-table td.g4 { background: #24382a; color: #a5d8b2; }
+    .schedule-table td.g5 { background: #342a4d; color: #cdbcf2; }
+    .schedule-table td.g6 { background: #472633; color: #f2b3cb; }
+    .schedule-table td.study { background: #3a352f; color: #cfc6ba; }
+  }
+  @media (max-width: 560px) {
+    .schedule-table { border-spacing: 3px; }
+    .schedule-table th, .schedule-table td { font-size: 12.5px; padding: 7px 2px; border-radius: 8px; }
+    .schedule-table th.row-head { width: 56px; font-size: 12px; }
+    .schedule-table th.row-head .row-time { font-size: 11px; }
+    .modal.schedule-modal { padding: 20px 14px 16px; }
+  }
+  /* 手機左欄入口變五格 */
+  @media (max-width: 720px) {
+    .page-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tab, .nav-row { font-size: 12.5px; }
+    .tab .tab-label { font-size: 12.5px; }
+  }
 </style>
 </head>
 <body>
@@ -1507,6 +1601,11 @@
       <button class="tab active" type="button" role="tab" aria-selected="true" data-page="home" aria-label="今天">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
         <span class="tab-label" aria-hidden="true">今天</span>
+      </button>
+      <button class="nav-row" type="button" id="scheduleNavBtn" aria-label="看全週課表">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.3h17M9.2 9.3V20M14.8 9.3V20M3.5 14.7h17"/></svg>
+        <span class="tab-label" aria-hidden="true">全週課表</span>
+        <span class="nav-count" id="navCountClass" aria-hidden="true"></span>
       </button>
       <button class="nav-row" type="button" id="quickNavBtn" aria-label="跳到常用快捷">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>
@@ -1540,12 +1639,13 @@
 
     <header class="top hero" id="heroCard">
       <div class="greeting">
-        <p class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸</p>
+        <p class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸<span id="helloClassInfo"></span></p>
         <div class="today-info" aria-label="今日資訊">
           <div class="info-row" id="todayRow">
-            <span class="info-label"><span class="dot" style="background:#e86a33"></span>今日提醒</span>
+            <span class="info-label"><span class="dot" style="background:#e86a33"></span><span id="todayRowLabel">今日提醒</span></span>
             <span class="info-value" id="todayValue"><span class="info-sub">今天沒有行程</span></span>
           </div>
+          <div class="hero-sub" id="todaySubLine"></div>
           <div class="info-row" id="wxRow">
             <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
             <span class="info-value" id="wxValue"><span class="info-sub">天氣讀取中</span></span>
@@ -1742,7 +1842,7 @@
   <aside class="right-col">
     <section class="panel today-panel" aria-labelledby="todayPanelTitle">
       <div class="today-panel-head">
-        <h2 id="todayPanelTitle">今日行程</h2>
+        <h2 id="todayPanelTitle">今日時間軸</h2>
         <span class="spacer"></span>
         <button class="week-nav-btn" id="weekPrevBtn" type="button" aria-label="上一週" title="上一週">‹</button>
         <button class="week-nav-btn week-today" id="weekTodayBtn" type="button" aria-label="回本週" title="回本週">今天</button>
@@ -1750,6 +1850,7 @@
       </div>
       <div class="week-strip" id="weekStrip"></div>
       <div class="today-list" id="todayList"></div>
+      <div class="timeline" id="todayTimeline" aria-label="今天的課表時間軸"></div>
     </section>
 
     <section class="panel panel-cal" id="jump-calendar" aria-labelledby="calTitle">
@@ -1817,6 +1918,18 @@
 </div>
 
 <!-- 同步設定 -->
+<!-- 全週課表 -->
+<div class="overlay" id="scheduleOverlay" role="dialog" aria-modal="true" aria-labelledby="scheduleTitle">
+  <div class="modal schedule-modal">
+    <h3 id="scheduleTitle">全週課表</h3>
+    <p class="sub">115 學年</p>
+    <div id="scheduleTableWrap"></div>
+    <div class="modal-actions">
+      <button class="btn primary" type="button" id="scheduleCloseBtn">關閉</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="syncOverlay" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
   <div class="modal">
     <h3 id="syncTitle">跨電腦同步設定</h3>
@@ -3052,8 +3165,265 @@
     return names + (anyOff ? "（放假）" : "");
   }
 
-  /* 資訊框「今日」提醒：今天的區間行程（例如導護）＋單日行程，單行顯示。
-     renderCalendar 每次重畫（編輯行程、增刪區間、同步套用）都跟著更新。 */
+  /* ---------------- 課表（115 學年） ----------------
+     下午第 5–7 節：週一 六體／五體／四體、週二 四體、週三 教師學習、
+     週四 五體、週五 六體。早上固定行程每天一樣（週二學生朝會）。
+     問候卡顯示今天節數與下一節、右欄時間軸列今天、全週課表彈窗看整週。
+     週末、國定假日、寒暑假期間不排課。 */
+  var PERIOD_TIMES = { 5: ["13:30", "14:10"], 6: ["14:20", "15:00"], 7: ["15:10", "15:50"] };
+  var CLASS_SCHEDULE = {
+    1: { 5: "六體", 6: "五體", 7: "四體" },
+    2: { 5: "四體" },
+    3: { 5: "教師學習", 6: "教師學習", 7: "教師學習" },
+    4: { 7: "五體" },
+    5: { 7: "六體" }
+  };
+  function fixedDayItems(dow) {
+    return [
+      { start: "07:50", end: "08:00", title: "整潔活動", kind: "fixed" },
+      { start: "08:00", end: "08:20", title: dow === 2 ? "學生朝會" : "導師時間", kind: "fixed" },
+      { start: "10:00", end: "10:30", title: "課間活動", kind: "fixed" },
+      { start: "12:00", end: "12:40", title: "午餐時間", kind: "fixed" },
+      { start: "12:40", end: "13:20", title: "午間休息", kind: "fixed" },
+      { start: "15:50", end: "16:00", title: "整潔活動・放學", kind: "fixed" }
+    ];
+  }
+  function classesForDow(dow) {
+    var day = CLASS_SCHEDULE[dow] || {};
+    return [5, 6, 7].filter(function (p) { return day[p]; }).map(function (p) {
+      return { period: p, start: PERIOD_TIMES[p][0], end: PERIOD_TIMES[p][1],
+        title: day[p], kind: "class" };
+    });
+  }
+  function gradeClass(title) {
+    if (title === "四體") return "g4";
+    if (title === "五體") return "g5";
+    if (title === "六體") return "g6";
+    if (title === "教師學習") return "study";
+    return "";
+  }
+  /* 今天要不要上課：平日、非國定假日、非寒暑假 */
+  function schoolDayInfo(now) {
+    var dow = now.getDay();
+    var key = calDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    var marks = calMarks(key);
+    var today = dayNumber(now);
+    var inBreak = BREAKS.some(function (b) {
+      return today >= parseDay(b[0]) && today < parseDay(b[1]);
+    });
+    return {
+      dow: dow, key: key, marks: marks, inBreak: inBreak,
+      isSchool: dow >= 1 && dow <= 5 && !marks.length && !inBreak
+    };
+  }
+  function hmToMin(hm) {
+    var p = hm.split(":");
+    return (+p[0]) * 60 + (+p[1]);
+  }
+  function fmtWait(mins) {
+    if (mins < 60) return mins + " 分鐘";
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return h + " 小時" + (m ? " " + m + " 分" : "");
+  }
+
+  /* 問候卡：問候旁「今天 X 節課」、大字下一節（或上課中）、小字時間與今日行程 */
+  function renderScheduleHero(eventItems) {
+    var helloInfo = document.getElementById("helloClassInfo");
+    var labelEl = document.getElementById("todayRowLabel");
+    var subEl = document.getElementById("todaySubLine");
+    var navCount = document.getElementById("navCountClass");
+    if (!todayValueEl || !labelEl) return;
+    var now = new Date();
+    var info = schoolDayInfo(now);
+    var classes = info.isSchool ? classesForDow(info.dow) : [];
+    if (helloInfo) {
+      helloInfo.textContent = info.isSchool
+        ? "・今天 " + classes.length + " 節課"
+        : (info.dow === 0 || info.dow === 6) ? "・今天沒課" : "・今天放假";
+    }
+    if (navCount) navCount.textContent = info.isSchool ? classes.length : "";
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var current = null, next = null;
+    classes.forEach(function (c) {
+      if (hmToMin(c.start) <= nowMin && nowMin < hmToMin(c.end)) current = c;
+      else if (hmToMin(c.start) > nowMin && !next) next = c;
+    });
+    var eventText = eventItems.length ? "今日：" + eventItems.join("、") : "";
+    todayValueEl.innerHTML = "";
+    todayValueEl.removeAttribute("title");
+    if (current || next) {
+      var c = current || next;
+      labelEl.textContent = current
+        ? "上課中・還有 " + fmtWait(hmToMin(c.end) - nowMin) + "下課"
+        : "下一節・還有 " + fmtWait(hmToMin(c.start) - nowMin);
+      todayValueEl.textContent = "第" + c.period + "節 " + c.title;
+      if (subEl) {
+        subEl.textContent = c.start + "–" + c.end + (eventText ? "・" + eventText : "");
+        subEl.title = subEl.textContent;
+      }
+    } else if (classes.length) {
+      labelEl.textContent = "課表";
+      todayValueEl.textContent = "今天的課上完了";
+      if (subEl) {
+        subEl.textContent = (nowMin < hmToMin("16:00") ? "15:50 整潔活動・放學" : "") +
+          (eventText ? (nowMin < hmToMin("16:00") ? "・" : "") + eventText : "");
+        subEl.title = subEl.textContent;
+      }
+    } else {
+      labelEl.textContent = "今日提醒";
+      if (eventItems.length) {
+        var text = eventItems.join("、");
+        todayValueEl.textContent = text;
+        todayValueEl.title = text;
+      } else {
+        var sub = document.createElement("span");
+        sub.className = "info-sub";
+        sub.textContent = info.marks.length
+          ? info.marks.map(function (mk) { return mk[0]; }).join("、") + "（放假）"
+          : "今天沒有行程";
+        todayValueEl.appendChild(sub);
+      }
+      if (subEl) { subEl.textContent = ""; subEl.removeAttribute("title"); }
+    }
+  }
+
+  /* 右欄今日時間軸：固定行程＋今天的課，現在時刻紅線、過去變淡、上課中框起來 */
+  function renderTimeline() {
+    var el = document.getElementById("todayTimeline");
+    if (!el) return;
+    el.innerHTML = "";
+    var now = new Date();
+    var info = schoolDayInfo(now);
+    if (!info.isSchool) {
+      var empty = document.createElement("p");
+      empty.className = "tl-empty";
+      empty.textContent = info.marks.length
+        ? info.marks.map(function (mk) { return mk[0]; }).join("、") + "，今天放假"
+        : "今天沒課";
+      el.appendChild(empty);
+      return;
+    }
+    var items = fixedDayItems(info.dow).concat(classesForDow(info.dow))
+      .sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var nowInserted = false;
+    function nowLine() {
+      var row = document.createElement("div");
+      row.className = "tl-now";
+      row.setAttribute("aria-hidden", "true");
+      var t = document.createElement("span");
+      t.className = "tl-now-time";
+      t.textContent = calPad(now.getHours()) + ":" + calPad(now.getMinutes());
+      var line = document.createElement("span");
+      line.className = "tl-now-line";
+      row.appendChild(t);
+      row.appendChild(line);
+      return row;
+    }
+    items.forEach(function (it) {
+      if (!nowInserted && hmToMin(it.start) > nowMin) {
+        el.appendChild(nowLine());
+        nowInserted = true;
+      }
+      var row = document.createElement("div");
+      var state = nowMin >= hmToMin(it.end) ? " is-past"
+        : nowMin >= hmToMin(it.start) ? " is-current" : "";
+      row.className = "tl-row kind-" + it.kind + state;
+      var time = document.createElement("span");
+      time.className = "tl-time";
+      time.textContent = it.start;
+      var block = document.createElement("div");
+      block.className = "tl-block " + gradeClass(it.title);
+      var title = document.createElement("span");
+      title.className = "tl-title";
+      title.textContent = it.title;
+      block.appendChild(title);
+      if (it.kind === "class") {
+        var sub = document.createElement("span");
+        sub.className = "tl-sub";
+        sub.textContent = "第" + it.period + "節・" + it.start + "–" + it.end;
+        block.appendChild(sub);
+      }
+      row.appendChild(time);
+      row.appendChild(block);
+      el.appendChild(row);
+    });
+    if (!nowInserted) el.appendChild(nowLine());
+  }
+
+  /* 全週課表彈窗：固定行程合併一列，課依年級上色，今天欄與現在這節標出來 */
+  function renderScheduleTable() {
+    var wrap = document.getElementById("scheduleTableWrap");
+    if (!wrap) return;
+    var now = new Date();
+    var info = schoolDayInfo(now);
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var wdNames = ["一", "二", "三", "四", "五"];
+    var html = '<table class="schedule-table"><thead><tr><th class="row-head"></th>';
+    wdNames.forEach(function (wd, i) {
+      html += '<th' + (info.dow === i + 1 ? ' class="today"' : "") + ">週" + wd + "</th>";
+    });
+    html += "</tr></thead><tbody>";
+    function fixedRow(time, title) {
+      return '<tr><th class="row-head"><span class="row-time">' + time +
+        '</span></th><td colspan="5">' + title + "</td></tr>";
+    }
+    html += fixedRow("07:50", "整潔活動");
+    html += '<tr><th class="row-head"><span class="row-time">08:00</span></th>';
+    for (var d = 1; d <= 5; d++) {
+      html += '<td' + (info.dow === d ? ' class="today"' : "") + ">" +
+        (d === 2 ? "學生朝會" : "導師時間") + "</td>";
+    }
+    html += "</tr>";
+    html += fixedRow("10:00", "課間活動");
+    html += fixedRow("12:00", "午餐時間");
+    html += fixedRow("12:40", "午間休息");
+    [5, 6, 7].forEach(function (p) {
+      html += '<tr><th class="row-head">第' + p + '節<span class="row-time">' +
+        PERIOD_TIMES[p][0] + "</span></th>";
+      for (var dow = 1; dow <= 5; dow++) {
+        var title = (CLASS_SCHEDULE[dow] || {})[p] || "";
+        var cls = gradeClass(title);
+        if (!title) cls = "empty";
+        if (info.isSchool && info.dow === dow) {
+          cls += " today";
+          if (title && hmToMin(PERIOD_TIMES[p][0]) <= nowMin &&
+              nowMin < hmToMin(PERIOD_TIMES[p][1])) cls += " is-now";
+        }
+        html += '<td class="' + cls + '">' + title + "</td>";
+      }
+      html += "</tr>";
+    });
+    html += fixedRow("15:50", "整潔活動・放學");
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+  }
+  (function initScheduleModal() {
+    var overlay = document.getElementById("scheduleOverlay");
+    var openBtn = document.getElementById("scheduleNavBtn");
+    var closeBtn = document.getElementById("scheduleCloseBtn");
+    if (!overlay || !openBtn || !closeBtn) return;
+    var lastFocus = null;
+    function open() {
+      renderScheduleTable();
+      lastFocus = document.activeElement;
+      overlay.classList.add("open");
+      setTimeout(function () { closeBtn.focus(); }, 30);
+    }
+    function close() {
+      overlay.classList.remove("open");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    openBtn.addEventListener("click", open);
+    closeBtn.addEventListener("click", close);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.classList.contains("open")) close();
+    });
+  })();
+
+  /* 資訊框「今日」提醒：今天的區間行程（例如導護）＋單日行程，
+     併入問候卡的課表顯示。renderCalendar 每次重畫都跟著更新。 */
   var todayValueEl = document.getElementById("todayValue");
   function renderTodayReminder() {
     if (!todayValueEl) return;
@@ -3066,18 +3436,7 @@
     dayLines(calLoadEntry(key)).forEach(function (line) {
       if (items.indexOf(line) === -1) items.push(line);
     });
-    todayValueEl.innerHTML = "";
-    if (items.length) {
-      var text = items.join("、");
-      todayValueEl.textContent = text;
-      todayValueEl.title = text;
-    } else {
-      var sub = document.createElement("span");
-      sub.className = "info-sub";
-      sub.textContent = "今天沒有行程";
-      todayValueEl.appendChild(sub);
-      todayValueEl.removeAttribute("title");
-    }
+    renderScheduleHero(items);
   }
   /* 頁面開著跨午夜、或另一個分頁改了行程時，提醒也跟著變 */
   setInterval(function () {
@@ -3147,23 +3506,18 @@
     }
   }
   function renderTodayList() {
+    renderTimeline();
     var list = document.getElementById("todayList");
     if (!list) return;
     list.innerHTML = "";
     var key = todayKeyNow();
+    /* 全天行程列在時間軸上方；放假日與沒行程的狀態由時間軸說明，不重複 */
     var items = [];
-    calMarks(key).forEach(function (mk) { items.push({ text: mk[0] + "（放假）", cls: "holiday" }); });
     rangesOnDay(loadRanges(), key).forEach(function (r) {
       items.push({ text: r.title + "（" + fmtRangeDates(r) + "）", cls: "range" });
     });
     dayLines(calLoadEntry(key)).forEach(function (line) { items.push({ text: line, cls: "" }); });
-    if (!items.length) {
-      var empty = document.createElement("p");
-      empty.className = "today-empty";
-      empty.textContent = "今天沒有行程";
-      list.appendChild(empty);
-      return;
-    }
+    if (!items.length) return;
     items.forEach(function (it) {
       var btn = document.createElement("button");
       btn.type = "button";

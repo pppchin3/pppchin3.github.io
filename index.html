@@ -1854,6 +1854,41 @@
     .big-card .tile .glyph { font-size: 20px; }
     .big-card .big-name { font-size: 13.5px; }
   }
+
+  /* ============================================================
+     行事曆加寬加長、左邊問候卡縮窄：
+     左約 39%、行事曆約 61%，格子更寬也更高；
+     行程／假日標籤可換行完整顯示，不再單行截斷成「…」。
+     左卡資訊列字略縮，縮窄後天氣等長列仍單行放得下。
+     ============================================================ */
+  .home-top { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); }
+  .home-top .cal-grid { grid-auto-rows: minmax(78px, 1fr); }
+  .home-top .cal-chip, .home-top .cal-day-tag {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    word-break: break-word; overflow-wrap: anywhere;
+  }
+  .hero .today-info { padding: 6px 14px; }
+  .hero .today-info .info-row { gap: 10px; }
+  .hero .today-info .info-label, .hero #todayRow .info-label { flex-basis: 50px; }
+  .hero .today-info .info-value, .hero #todayRow .info-value { font-size: 14.5px; }
+  header.top.hero { padding: 22px 22px; }
+  @media (max-width: 1180px) and (min-width: 721px) {
+    /* 上下堆疊時行事曆整寬，格子再高一點，換行標籤放得下 */
+    .home-top { grid-template-columns: minmax(0, 1fr); }
+    .home-top .cal-day { min-height: 84px; }
+    .hero .today-info .info-value, .hero #todayRow .info-value { font-size: 15.5px; }
+  }
+  @media (max-width: 720px) {
+    .home-top { grid-template-columns: minmax(0, 1fr); }
+    .home-top .cal-day { min-height: 68px; }
+    .home-top .cal-chip, .home-top .cal-day-tag { font-size: 10.5px; }
+  }
+  /* 股市：資料時間常駐顯示；舊資料（非今日）那列在漲跌後標日期，不冒充即時價 */
+  .stock-change .stock-stale-date { color: var(--ink-soft); font-size: 11px; font-weight: 600; }
+  /* 區間行程：清單裡直接改開始／結束日期，改了月曆色帶立刻跟著移 */
+  .range-edit-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .range-edit-dates label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ev-ink, var(--range-ink)); opacity: .85; margin-bottom: 4px; }
+  .range-edit-dates .range-input { min-height: 44px; font-size: 14.5px; background: var(--card); }
 </style>
 </head>
 <body>
@@ -1931,7 +1966,7 @@
         <span class="spacer"></span>
       </div>
       <div class="cal-weekdays" aria-hidden="true">
-        <span class="sun">週日</span><span>週一</span><span>週二</span><span>週三</span><span>週四</span><span>週五</span><span class="sat">週六</span>
+        <span>週一</span><span>週二</span><span>週三</span><span>週四</span><span>週五</span><span class="sat">週六</span><span class="sun">週日</span>
       </div>
       <div class="cal-grid" id="calGrid"></div>
       <div class="cal-foot">
@@ -2047,7 +2082,7 @@
       <div class="panel-head">
         <h2 id="stockTitle">股市</h2>
         <span class="spacer"></span>
-        <span class="stock-updated" id="stockUpdated" hidden></span>
+        <span class="stock-updated" id="stockUpdated">讀取中</span>
         <button class="stock-refresh-btn" id="stockRefreshBtn" type="button" aria-label="立即更新股市" title="立即更新">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
         </button>
@@ -3764,7 +3799,8 @@
     calGrid.innerHTML = "";
     var today = new Date();
     var todayKey = calDateKey(today.getFullYear(), today.getMonth(), today.getDate());
-    var firstWeekday = new Date(calViewYear, calViewMonth, 1).getDay();
+    /* 週一到週日排列：1 號是週一時偏移 0、週日時偏移 6 */
+    var firstWeekday = (new Date(calViewYear, calViewMonth, 1).getDay() + 6) % 7;
     var daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
     var cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
     var allRanges = loadRanges();
@@ -3816,16 +3852,16 @@
           var isStart = key === r.start;
           var isEnd = key === r.end;
           /* 連續色帶：與相鄰天相接（cont-left/right 跨過格子間距），
-             跨週時週六齊右緣（cont-next）、週日齊左緣（cont-prev）；
-             名稱只寫在每週段落的第一天，其餘天只有色帶。 */
+             週一到週日排列下，跨週時週日齊右緣（cont-next）、週一齊左緣（cont-prev）；
+             名稱只寫在每週段落的第一天（起始日或週一），其餘天只有色帶。 */
           var classes = "cal-range";
-          if (!isStart && weekday !== 0) classes += " cont-left";
-          if (!isStart && weekday === 0) classes += " cont-prev";
-          if (!isEnd && weekday !== 6) classes += " cont-right";
-          if (!isEnd && weekday === 6) classes += " cont-next";
+          if (!isStart && weekday !== 1) classes += " cont-left";
+          if (!isStart && weekday === 1) classes += " cont-prev";
+          if (!isEnd && weekday !== 0) classes += " cont-right";
+          if (!isEnd && weekday === 0) classes += " cont-next";
           label.className = classes;
           applyEventColor(label, r.color, "orange");
-          label.textContent = (isStart || weekday === 0) ? r.title : "\u00a0";
+          label.textContent = (isStart || weekday === 1) ? r.title : "\u00a0";
           label.title = r.title + "（" + fmtRangeDates(r) + "）";
           rangeWrap.appendChild(label);
         });
@@ -4037,6 +4073,76 @@
       top.appendChild(text);
       top.appendChild(del);
       item.appendChild(top);
+      /* 直接改開始／結束日期：改了立刻存檔、月曆色帶跟著移、並同步雲端。
+         把開始日移到結束日之後（或結束日移到開始日之前）時，另一端跟著平移、
+         天數不變，整段行程一起搬過去，不用改兩次。 */
+      var editDates = document.createElement("div");
+      editDates.className = "range-edit-dates";
+      function makeDateField(labelText, value, ariaLabel) {
+        var wrap = document.createElement("div");
+        var lab = document.createElement("label");
+        lab.textContent = labelText;
+        var input = document.createElement("input");
+        input.type = "date";
+        input.className = "range-input";
+        input.value = value;
+        input.setAttribute("aria-label", ariaLabel);
+        wrap.appendChild(lab);
+        wrap.appendChild(input);
+        editDates.appendChild(wrap);
+        return input;
+      }
+      var startInput = makeDateField("開始日期", r.start, "「" + r.title + "」開始日期");
+      var endInput = makeDateField("結束日期", r.end, "「" + r.title + "」結束日期");
+      function shiftKey(key, days) {
+        var p = key.split("-");
+        var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + days));
+        return dt.getUTCFullYear() + "-" +
+          ("0" + (dt.getUTCMonth() + 1)).slice(-2) + "-" +
+          ("0" + dt.getUTCDate()).slice(-2);
+      }
+      function applyDateEdit(changed) {
+        var newStart = startInput.value, newEnd = endInput.value;
+        if (!isValidDateKey(newStart) || !isValidDateKey(newEnd)) {
+          setRangeStatus("請選完整的開始日期和結束日期。", true);
+          startInput.value = r.start; endInput.value = r.end;
+          return;
+        }
+        if (newEnd < newStart) {
+          if (changed === "start") {
+            newEnd = shiftKey(r.end, rangeDayCount(r.start, newStart) - 1);
+          } else {
+            newStart = shiftKey(r.start, -(rangeDayCount(newEnd, r.end) - 1));
+          }
+        }
+        if (rangeDayCount(newStart, newEnd) > 366) {
+          setRangeStatus("區間太長了，最多一年，請縮短一點。", true);
+          startInput.value = r.start; endInput.value = r.end;
+          return;
+        }
+        if (newStart === r.start && newEnd === r.end) return;
+        var ranges = loadRanges();
+        var found = false;
+        ranges.forEach(function (x) {
+          if (x.id === r.id) { x.start = newStart; x.end = newEnd; found = true; }
+        });
+        if (!found || !saveRanges(ranges)) {
+          setRangeStatus("注意：這個瀏覽器目前無法儲存，重新整理後會恢復。", true);
+          startInput.value = r.start; endInput.value = r.end;
+          return;
+        }
+        r.start = newStart; r.end = newEnd;
+        startInput.value = newStart; endInput.value = newEnd;
+        dates.textContent = fmtRangeDates(r);
+        del.setAttribute("aria-label", "刪除區間行程「" + r.title + "」" + fmtRangeDates(r));
+        setRangeStatus("「" + r.title + "」已改為 " + fmtRangeDates(r) + "，月曆已同步移動。");
+        calStatus.textContent = "區間行程已改日期：" + r.title + "（" + fmtRangeDates(r) + "）。";
+        renderCalendar();
+        scheduleSyncUpload();
+      }
+      startInput.addEventListener("change", function () { applyDateEdit("start"); });
+      endInput.addEventListener("change", function () { applyDateEdit("end"); });
+      item.appendChild(editDates);
       /* 已有的區間行程也能直接換框框顏色 */
       var pickerRow = document.createElement("div");
       pickerRow.className = "color-picker-row";
@@ -4227,8 +4333,13 @@
   renderCalendar();
 
   /* ---------------- 股市（加權指數＋自選股，紅漲綠跌） ----------------
-     資料：Yahoo Finance chart API（^TWII 與代號.TW，上櫃自動試 .TWO）；
-     瀏覽器被 CORS 擋時改走公開代理，再不行用 FinMind 最近收盤備援，不留空白。
+     資料：CNBC 報價 API（有 CORS、指數＋自選股一次抓完，約延遲 15–20 分鐘）；
+     漲跌一律用「現價 − 昨收（previous_day_closing）」重算，不直接抄來源的漲跌欄。
+     CNBC 抓不到的（例如上櫃股）改證交所公開 API 最近收盤，再不行 FinMind。
+     每筆報價都帶資料日期／時間，標題列顯示資料時間；
+     非今日的舊資料會標日期，不冒充盤中即時價。
+     （舊版走 allorigins 代理抓 Yahoo，代理已失效，盤中會默默掉回昨日收盤，
+       漲跌方向都可能相反——這就是「股市資料不對」的原因，已移除。）
      自選股存 localStorage，並納入下方 GitHub 同步（data.json 的 watchlist）。 */
   var WATCHLIST_KEY = "personal-homepage-watchlist-v1";
   var DEFAULT_WATCHLIST = ["0050", "2330", "0056"];
@@ -4279,6 +4390,53 @@
     if (quote && quote.name) return quote.name;
     return code;
   }
+  /* 台北今日日期（YYYY-MM-DD），用來判斷報價是不是今日的 */
+  function taipeiTodayIso() {
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = p.value; });
+      return map.year + "-" + map.month + "-" + map.day;
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) +
+        "-" + ("0" + d.getDate()).slice(-2);
+    }
+  }
+  /* 報價的資料日期（YYYY-MM-DD）：優先用來源給的日期，其次由時間戳換算台北日期 */
+  function quoteDateIso(q) {
+    if (!q || q.error) return "";
+    if (q.fallbackDate) return q.fallbackDate;
+    if (q.time) {
+      try {
+        var parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(new Date(q.time));
+        var map = {};
+        parts.forEach(function (p) { map[p.type] = p.value; });
+        return map.year + "-" + map.month + "-" + map.day;
+      } catch (e) { return ""; }
+    }
+    return "";
+  }
+  function quoteIsStale(q) {
+    var iso = quoteDateIso(q);
+    return !!iso && iso !== taipeiTodayIso();
+  }
+  function fmtMd(iso) { return iso ? (+iso.slice(5, 7)) + "/" + (+iso.slice(8, 10)) : ""; }
+  /* 漲跌文字；舊資料在後面標日期（例如「−30.00（−1.38%）·12/30」），不冒充今日 */
+  function fillChange(el, q) {
+    el.textContent = fmtSigned(q.change) + "（" + fmtSigned(q.pct) + "%）";
+    el.classList.add(trendClass(q.change));
+    if (quoteIsStale(q)) {
+      var tag = document.createElement("span");
+      tag.className = "stock-stale-date";
+      tag.textContent = " ·" + fmtMd(quoteDateIso(q)) + "收";
+      el.appendChild(tag);
+    }
+  }
 
   function renderStockIndex() {
     var priceEl = document.getElementById("stockIndexPrice");
@@ -4298,8 +4456,7 @@
     }
     priceEl.textContent = fmtPrice(q.price);
     priceEl.classList.add(trendClass(q.change));
-    changeEl.textContent = fmtSigned(q.change) + "（" + fmtSigned(q.pct) + "%）";
-    changeEl.classList.add(trendClass(q.change));
+    fillChange(changeEl, q);
   }
   function renderStockList() {
     stockListEl.innerHTML = "";
@@ -4333,8 +4490,7 @@
       } else {
         price.textContent = fmtPrice(q.price);
         price.classList.add(trendClass(q.change));
-        change.textContent = fmtSigned(q.change) + "（" + fmtSigned(q.pct) + "%）";
-        change.classList.add(trendClass(q.change));
+        fillChange(change, q);
       }
       var del = document.createElement("button");
       del.type = "button";
@@ -4359,31 +4515,52 @@
   }
   function renderStocks() { renderStockIndex(); renderStockList(); }
 
-  function parseYahoo(data) {
-    var result = data && data.chart && data.chart.result && data.chart.result[0];
-    var meta = result && result.meta;
-    if (!meta || typeof meta.regularMarketPrice !== "number") throw new Error("yahoo shape");
-    var price = meta.regularMarketPrice;
-    var prev = (typeof meta.chartPreviousClose === "number" && meta.chartPreviousClose > 0)
-      ? meta.chartPreviousClose : null;
-    var change = prev !== null ? price - prev
-      : (typeof meta.fulldayChange === "number" ? meta.fulldayChange : 0);
-    var pct = prev !== null ? (change / prev) * 100
-      : (typeof meta.regularMarketChangePercent === "number" ? meta.regularMarketChangePercent : 0);
-    return {
-      price: price, change: change, pct: pct,
-      name: meta.longName || meta.shortName || "",
-      time: meta.regularMarketTime ? meta.regularMarketTime * 1000 : null
-    };
+  /* CNBC 報價：指數 .TWII、上市股 代號-TW，一次請求全抓。
+     回傳的 last_time 是資料時間（約延遲 15–20 分鐘），previous_day_closing 是昨收；
+     漲跌與漲跌幅用現價與昨收重算，確保方向與數字一致。 */
+  function parseCnbcNumber(v) {
+    var n = parseFloat(String(v == null ? "" : v).replace(/,/g, ""));
+    return isNaN(n) ? null : n;
   }
-  function yahooChartUrl(host, symbol) {
-    return "https://" + host + ".finance.yahoo.com/v8/finance/chart/" +
-      encodeURIComponent(symbol) + "?interval=1d&range=1d";
-  }
-  function fetchYahooSymbol(symbol) {
-    /* Yahoo 直連沒有 CORS 一定失敗，只經 allorigins 試一次，4 秒逾時 */
-    return fetchJson("https://api.allorigins.win/raw?url=" +
-      encodeURIComponent(yahooChartUrl("query2", symbol)), 4000).then(parseYahoo);
+  var cnbcCache = { at: 0, key: "", promise: null };
+  function fetchCnbcAll(codes) {
+    var symbols = codes.map(function (code) {
+      return code === "^TWII" ? ".TWII" : code + "-TW";
+    });
+    var key = symbols.join("|");
+    /* 同一批代號 20 秒內不重抓（手動重新整理與自動更新撞在一起時共用） */
+    if (cnbcCache.promise && cnbcCache.key === key && Date.now() - cnbcCache.at < 20000) {
+      return cnbcCache.promise;
+    }
+    cnbcCache.at = Date.now();
+    cnbcCache.key = key;
+    var url = "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol" +
+      "?symbols=" + encodeURIComponent(key) +
+      "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json" +
+      "&_=" + Date.now(); /* 加時間戳避免瀏覽器／中繼快取到舊報價 */
+    cnbcCache.promise = fetchJson(url, 8000).then(function (data) {
+      var rows = data && data.FormattedQuoteResult && data.FormattedQuoteResult.FormattedQuote;
+      if (!Array.isArray(rows)) throw new Error("cnbc shape");
+      var map = {};
+      rows.forEach(function (r) {
+        if (!r || r.code !== 0) return; /* code 3 = 查無此代號（例如上櫃股） */
+        var price = parseCnbcNumber(r.last);
+        var prev = parseCnbcNumber(r.previous_day_closing);
+        if (price === null || price <= 0 || prev === null || prev <= 0) return;
+        var code = r.symbol === ".TWII" ? "^TWII" : String(r.symbol || "").replace(/-TW$/, "");
+        var change = price - prev;
+        var time = r.last_time ? Date.parse(r.last_time) : null;
+        map[code] = {
+          price: price, change: change, pct: (change / prev) * 100,
+          name: "", time: (time && !isNaN(time)) ? time : null,
+          fallbackDate: (time && !isNaN(time)) ? "" :
+            (r.last_time ? String(r.last_time).slice(0, 10) : "")
+        };
+      });
+      if (!Object.keys(map).length) throw new Error("cnbc empty");
+      return map;
+    }).catch(function (err) { cnbcCache.promise = null; throw err; });
+    return cnbcCache.promise;
   }
   /* 證交所公開 API：STOCK_DAY_ALL 全部上市股最近收盤＋MI_INDEX 加權指數 */
   var twseCache = { at: 0, promise: null };
@@ -4413,12 +4590,15 @@
         if (String(r["指數"] || "").indexOf("發行量加權") === -1) return;
         var price = parseFloat(String(r["收盤指數"]).replace(/,/g, ""));
         var pts = parseFloat(String(r["漲跌點數"]).replace(/,/g, ""));
-        var pct = parseFloat(r["漲跌百分比"]);
         if (isNaN(price)) return;
+        /* 漲跌點數是絕對值、方向看「漲跌」欄；漲跌百分比本身已帶正負號，
+           不能再乘一次方向（舊版下跌日時百分比會變正的）。漲跌幅改用昨收重算。 */
         var sign = r["漲跌"] === "-" ? -1 : 1;
+        var change = isNaN(pts) ? 0 : sign * Math.abs(pts);
+        var prev = price - change;
         map["^TWII"] = {
-          price: price, change: isNaN(pts) ? 0 : sign * pts,
-          pct: isNaN(pct) ? 0 : sign * pct,
+          price: price, change: change,
+          pct: prev > 0 ? (change / prev) * 100 : 0,
           name: "加權指數", time: null, fallbackDate: rocDateToIso(r["日期"])
         };
       });
@@ -4447,22 +4627,53 @@
       };
     });
   }
+  function fetchQuoteFallback(code) {
+    /* CNBC 沒有的（上櫃股等）：證交所最近收盤，再不行 FinMind；都帶日期 */
+    return fetchTwseAll().then(function (map) {
+      if (map[code]) return map[code];
+      throw new Error("not in twse");
+    }).catch(function () { return fetchFinMind(code); });
+  }
   function fetchQuote(code) {
-    function fromTwse() {
-      return fetchTwseAll().then(function (map) {
-        if (map[code]) return map[code];
-        throw new Error("not in twse");
-      });
+    return fetchCnbcAll([code]).then(function (map) {
+      if (map[code]) return map[code];
+      throw new Error("not in cnbc");
+    }).catch(function () { return fetchQuoteFallback(code); });
+  }
+  /* 資料時間標籤：以加權指數的資料時間為準（台北時間），
+     今日盤中顯示「12/31 10:21」，非今日顯示「12/30 收盤」；
+     有自選股是舊資料時再補「・部分舊資料」，該列漲跌後也有日期。 */
+  function updateStockTimeLabel(codes) {
+    var q = stockQuotes["^TWII"];
+    var anyOk = codes.some(function (c) { return stockQuotes[c] && !stockQuotes[c].error; });
+    if (!anyOk) { stockUpdatedEl.textContent = "無法取得"; return; }
+    if (!q || q.error) q = null;
+    if (!q) {
+      for (var i = 0; i < codes.length; i++) {
+        if (stockQuotes[codes[i]] && !stockQuotes[codes[i]].error) { q = stockQuotes[codes[i]]; break; }
+      }
     }
-    /* 盤中先試 Yahoo 即時價（快速逾時），失敗立刻改證交所最近收盤；
-       非盤中直接證交所，抓不到（上櫃）再 FinMind */
-    if (isMarketOpen()) {
-      var symbol = code === "^TWII" ? "^TWII" : code + ".TW";
-      return fetchYahooSymbol(symbol)
-        .catch(function () { return fromTwse(); })
-        .catch(function () { return fetchFinMind(code); });
+    var iso = quoteDateIso(q);
+    var label;
+    if (q && q.time && iso === taipeiTodayIso()) {
+      var hhmm = "";
+      try {
+        hhmm = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false
+        }).format(new Date(q.time));
+      } catch (e) { hhmm = ""; }
+      label = fmtMd(iso) + (hhmm ? " " + hhmm : "");
+    } else if (iso) {
+      label = fmtMd(iso) + " 收盤";
+    } else {
+      label = "資料時間不明";
     }
-    return fromTwse().catch(function () { return fetchFinMind(code); });
+    var hasStale = codes.some(function (c) {
+      return c !== "^TWII" && quoteIsStale(stockQuotes[c]);
+    });
+    if (hasStale && iso === taipeiTodayIso()) label += "・部分舊資料";
+    stockUpdatedEl.textContent = label;
+    stockUpdatedEl.title = "資料時間（台北）：" + label + "，約延遲 15–20 分鐘";
   }
 
   function loadStocks() {
@@ -4472,33 +4683,25 @@
     if (!stockQuotes["^TWII"]) stockUpdatedEl.textContent = "讀取中";
     renderStocks();
     var codes = ["^TWII"].concat(watchlist);
-    var anyOk = false, anyFallback = false, fallbackDate = "", latestTime = null;
-    var jobs = codes.map(function (code) {
-      return fetchQuote(code).then(function (quote) {
-        stockQuotes[code] = quote;
-        anyOk = true;
-        if (quote.fallbackDate) { anyFallback = true; fallbackDate = quote.fallbackDate; }
-        if (quote.time && (!latestTime || quote.time > latestTime)) latestTime = quote.time;
-      }).catch(function () {
-        if (!stockQuotes[code] || stockQuotes[code].error) stockQuotes[code] = { error: true };
-      }).then(renderStocks);
-    });
-    Promise.all(jobs).then(function () {
+    /* 先一次抓 CNBC 全部；沒抓到的代號才逐檔走證交所／FinMind 備援 */
+    fetchCnbcAll(codes).catch(function () { return {}; }).then(function (map) {
+      var missing = [];
+      codes.forEach(function (code) {
+        if (map[code]) stockQuotes[code] = map[code];
+        else missing.push(code);
+      });
+      renderStocks();
+      return Promise.all(missing.map(function (code) {
+        return fetchQuoteFallback(code).then(function (quote) {
+          stockQuotes[code] = quote;
+        }).catch(function () {
+          if (!stockQuotes[code] || stockQuotes[code].error) stockQuotes[code] = { error: true };
+        }).then(renderStocks);
+      }));
+    }).then(function () {
       stockLoading = false;
       stockRefreshBtn.disabled = false;
-      var when = latestTime ? new Date(latestTime) : new Date();
-      var hhmm = ("0" + when.getHours()).slice(-2) + ":" + ("0" + when.getMinutes()).slice(-2);
-      if (anyOk && anyFallback && !latestTime) {
-        var md = fallbackDate ? fallbackDate.slice(5).replace("-", "/") : "";
-        stockUpdatedEl.textContent = "最近收盤" + (md ? "（" + md + "）" : "");
-        stockStatusEl.textContent = "";
-      } else if (anyOk) {
-        stockUpdatedEl.textContent = "更新 " + hhmm;
-        if (!stockStatusEl.textContent) stockStatusEl.textContent = "";
-      } else {
-        stockUpdatedEl.textContent = "無法取得";
-        stockStatusEl.textContent = "";
-      }
+      updateStockTimeLabel(codes);
       renderStocks();
       /* 同步帶入新自選股時，補抓還沒報價的 */
       if (watchlist.some(function (c) { return !stockQuotes[c]; })) loadStocks();
@@ -4533,7 +4736,8 @@
       stockStatusEl.textContent = "已新增 " + code + "，但目前抓不到報價，請確認代號是否正確。";
     }).then(renderStockList);
   });
-  /* 盤中（台灣時間週一至週五 09:00–13:30）每分鐘自動更新 */
+  /* 交易日（台灣時間週一至週五）08:55–14:05 每分鐘自動更新：
+     開盤前先抓、收盤後延遲資料補齊到收盤價為止（來源約延遲 15–20 分鐘） */
   function taipeiNowParts() {
     try {
       var parts = new Intl.DateTimeFormat("en-US", {
@@ -4549,7 +4753,7 @@
     if (!p) return false;
     if (p.weekday === "Sat" || p.weekday === "Sun") return false;
     var mins = (+p.hour % 24) * 60 + (+p.minute);
-    return mins >= 9 * 60 && mins <= 13 * 60 + 30;
+    return mins >= 8 * 60 + 55 && mins <= 14 * 60 + 5;
   }
   renderStocks();
   loadStocks();

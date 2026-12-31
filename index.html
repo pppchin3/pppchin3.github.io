@@ -2028,7 +2028,11 @@
   .center-col { padding-top: 20px; }
   .home-top .panel-cal { padding: 14px 20px 12px; }
   .home-top .cal-head { gap: 8px; margin-bottom: 6px; }
-  .home-top .cal-toolbar { margin: 0 0 0 4px; }
+  .home-top .cal-toolbar { margin: 0 0 0 4px; gap: 5px; }
+  /* 年月切換整組小一點點：月份字 17→15.5px、按鈕 32→28px、準心 18→16px */
+  .home-top .cal-month { font-size: 15.5px; }
+  .home-top .cal-nav-btn { width: 28px; height: 28px; font-size: 16px; border-radius: 9px; }
+  .home-top .cal-today-btn svg { width: 16px; height: 16px; }
   .home-top .cal-grid { grid-auto-rows: minmax(72px, 1fr); }
   .hero .today-info .info-row { min-height: 44px; }
   .quick-section { margin-top: 18px; }
@@ -2045,9 +2049,9 @@
     .home-top .cal-head { gap: 6px; flex-wrap: nowrap; }
     .home-top .cal-head h2 { font-size: 16px; white-space: nowrap; }
     .home-top .cal-toolbar { margin-left: 2px; gap: 4px; }
-    .home-top .cal-month { font-size: 15px; margin: 0 1px; }
-    .home-top .cal-nav-btn { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
-    .home-top .cal-today-btn svg { width: 15px; height: 15px; }
+    .home-top .cal-month { font-size: 14px; margin: 0 1px; }
+    .home-top .cal-nav-btn { width: 26px; height: 26px; font-size: 15px; border-radius: 8px; }
+    .home-top .cal-today-btn svg { width: 14px; height: 14px; }
     .home-top .cal-legend { display: none; }
     .home-top .cal-day { min-height: 62px; }
     .hero .today-info .info-row { min-height: 40px; }

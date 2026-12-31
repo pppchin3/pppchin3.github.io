@@ -2310,7 +2310,7 @@
     { group: "檔案工具", name: "影音下載", url: "https://vd6s.me/zh-tw/", icon: "download", color: "#5b5bd6" },
     { group: "檔案工具", name: "圖片分割", url: "https://products.aspose.app/imaging/image-split", icon: "split", color: "#00838f" },
     { group: "檔案工具", name: "Flaticon", url: "https://www.flaticon.com", icon: "shapes", color: "linear-gradient(135deg,#00c2a8,#1273eb)" },
-    { group: "檔案工具", name: "Canva QR Code 產生器", url: "https://www.canva.com/qr-code-generator/", icon: "qr", color: "linear-gradient(135deg,#00c4cc,#7d2ae8)" },
+    { group: "檔案工具", name: "QRCode", url: "https://www.canva.com/qr-code-generator/", icon: "qr", color: "linear-gradient(135deg,#00c4cc,#7d2ae8)" },
 
     { group: "研究資源", name: "臺灣博碩士論文", url: "https://ndltd.ncl.edu.tw", icon: "book", color: "#00695c" },
     { group: "研究資源", name: "華藝線上圖書館", url: "https://www.airitilibrary.com", icon: "books", color: "#b03a5b" }
@@ -2366,8 +2366,8 @@
     jiaodao: [
       subLink("🗂️教育處", "宜蘭縣登入", "https://eip.e-land.gov.tw/company/eland_dashboard/eland_dashboard.php", "layout", "#3a7bd5"),
       subLink("🗂️教育處", "EIP", "https://it.ilc.edu.tw/", "grid", "#1a73e8"),
-      subLink("🗂️教育處", "教育處", "https://ilc.edu.tw/", "book", "#00695c"),
-      subLink("🏫武淵", "校網", "https://waes.ilc.edu.tw/", "layout", "#e8710a"),
+      subLink("🗂️教育處", "教育處", "https://ilcmain.ilc.edu.tw/default", "book", "#00695c"),
+      subLink("🏫武淵", "校網", "https://www.waes.ilc.edu.tw/", "layout", "#e8710a"),
       subLink("🏫武淵", "武淵FB", "https://www.facebook.com/?locale=zh_TW", "letter", "#1877f2"),
       subLink("🏫武淵", "校網控制台", "https://www.waes.ilc.edu.tw/wp-admin/", "shapes", "#5f6368"),
       subLink("🎒學校申請", "玉山文教", "https://www.esunfhc.com/zh-tw/foundation/volunteer/concern-child/school-application", "heart", "#9334e6"),
@@ -2797,12 +2797,15 @@
   function toolGroupNames(page, group) {
     return toolGroupItems(page, group).map(function (l) { return l.name; });
   }
+  /* 改過名的工具：舊順序裡的舊名對到新名，拖好的位置不會跑掉 */
+  var TOOL_NAME_ALIASES = { "Canva QR Code 產生器": "QRCode" };
   function cleanToolOrderList(page, group, list) {
     if (!Array.isArray(list)) return null;
     var defaults = toolGroupNames(page, group);
     var out = [];
     list.forEach(function (name) {
       name = String(name || "").trim();
+      if (TOOL_NAME_ALIASES[name]) name = TOOL_NAME_ALIASES[name];
       if (defaults.indexOf(name) !== -1 && out.indexOf(name) === -1) out.push(name);
     });
     /* 之後新增的工具若不在存好的順序裡，補在最後面，不會消失 */

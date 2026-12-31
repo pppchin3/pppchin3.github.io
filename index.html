@@ -1745,6 +1745,85 @@
     .home-top .cal-weekdays span { font-size: 12px; }
     .home-top .cal-month { font-size: 16px; }
   }
+
+  /* ============================================================
+     分類頁／教導／教學：三欄縮小版
+     分類頁大圖標卡改三欄、卡片接近方形且不滿版（格寬上限 1020px），
+     圖標與名稱依參考圖比例（圖標約卡寬三分之一、名稱在下）；
+     教導／教學分類區塊改三欄並排、等寬等高
+     ============================================================ */
+  .cat-head { margin-bottom: 18px; }
+  .cat-head h2 { font-size: 32px; }
+  .big-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px; max-width: 1020px;
+  }
+  .big-card {
+    aspect-ratio: 1.12 / 1; min-height: 0;
+    gap: 16px; padding: 26px 14px 22px; border-radius: 22px;
+  }
+  .big-card .tile { width: 104px; height: 104px; border-radius: 28px; font-size: 42px; }
+  .big-card .tile svg { width: 54px; height: 54px; }
+  .big-card .tile .glyph { font-size: 42px; }
+  .big-card .big-name { font-size: 21px; font-weight: 800; }
+
+  #groups.blocks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #groups.blocks .cat-head { margin: 0 2px 2px; }
+  #groups.blocks section.group { padding: 15px; border-radius: 19px; }
+  #groups.blocks .group-head { margin-bottom: 11px; }
+  #groups.blocks .group-head h2 { font-size: 17px; }
+  #groups.blocks .grid { gap: 9px; }
+  #groups.blocks .card a.main { gap: 11px; padding: 10px 12px; }
+  #groups.blocks .tile { width: 40px; height: 40px; border-radius: 11px; }
+  #groups.blocks .tile svg { width: 22px; height: 22px; }
+  #groups.blocks .card .name { font-size: 15.5px; }
+
+  /* 中等寬度：仍三欄，圖標與字跟著縮，區塊內名稱不被擠掉 */
+  @media (max-width: 1180px) {
+    .big-grid { gap: 16px; }
+    .big-card { gap: 13px; padding: 22px 10px 18px; border-radius: 20px; }
+    .big-card .tile { width: 88px; height: 88px; border-radius: 24px; font-size: 36px; }
+    .big-card .tile svg { width: 46px; height: 46px; }
+    .big-card .tile .glyph { font-size: 36px; }
+    .big-card .big-name { font-size: 19px; }
+    #groups.blocks { gap: 13px; }
+    #groups.blocks section.group { padding: 13px; }
+    #groups.blocks .card a.main { gap: 9px; padding: 9px 10px; }
+    #groups.blocks .tile { width: 37px; height: 37px; border-radius: 10px; }
+    #groups.blocks .tile svg { width: 20px; height: 20px; }
+    #groups.blocks .card .name { font-size: 14.5px; }
+  }
+  /* 窄桌面／平板：分類卡維持三欄再縮一號；教導／教學寬度不夠三欄才改兩欄 */
+  @media (max-width: 900px) {
+    .big-card .tile { width: 72px; height: 72px; border-radius: 20px; font-size: 30px; }
+    .big-card .tile svg { width: 38px; height: 38px; }
+    .big-card .tile .glyph { font-size: 30px; }
+    .big-card .big-name { font-size: 17px; }
+  }
+  @media (max-width: 860px) and (min-width: 721px) {
+    #groups.blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* 手機：分類卡三欄小卡；教導／教學單欄直排、依內容高度 */
+  @media (max-width: 720px) {
+    .cat-head { margin-bottom: 14px; }
+    .cat-head h2 { font-size: 26px; }
+    .big-grid { gap: 10px; }
+    .big-card {
+      aspect-ratio: auto; min-height: 118px;
+      gap: 10px; padding: 17px 5px 14px; border-radius: 17px;
+    }
+    .big-card .tile { width: 54px; height: 54px; border-radius: 16px; font-size: 24px; }
+    .big-card .tile svg { width: 29px; height: 29px; }
+    .big-card .tile .glyph { font-size: 24px; }
+    .big-card .big-name { font-size: 13.5px; }
+    #groups.blocks { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 12px; }
+    #groups.blocks section.group { padding: 14px; }
+    #groups.blocks .tile { width: 40px; height: 40px; }
+    #groups.blocks .card .name { font-size: 15.5px; }
+  }
 </style>
 </head>
 <body>

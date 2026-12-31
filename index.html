@@ -1429,12 +1429,14 @@
   .schedule-table td.g5 { background: #ece4fb; color: #5b3a9e; font-weight: 800; }
   .schedule-table td.g6 { background: #fde3ec; color: #9e2a55; font-weight: 800; }
   .schedule-table td.study { background: #e6e2dc; color: #5c554c; font-weight: 800; }
+  .schedule-table td.club { background: #fbeadd; color: #9a4a12; font-weight: 800; }
   .schedule-table td.is-now { box-shadow: inset 0 0 0 2.5px var(--accent); }
   @media (prefers-color-scheme: dark) {
     .schedule-table td.g4 { background: #24382a; color: #a5d8b2; }
     .schedule-table td.g5 { background: #342a4d; color: #cdbcf2; }
     .schedule-table td.g6 { background: #472633; color: #f2b3cb; }
     .schedule-table td.study { background: #3a352f; color: #cfc6ba; }
+    .schedule-table td.club { background: #45301d; color: #f5c79b; }
   }
   @media (max-width: 560px) {
     .schedule-table { border-spacing: 3px; }
@@ -3273,10 +3275,13 @@
 
   /* ---------------- 課表（115 學年） ----------------
      下午第 5–7 節：週一 六體／五體／四體、週二 四體、週三 教師學習、
-     週四 五體、週五 六體。早上固定行程每天一樣（週二學生朝會）。
+     週四 五體、週五 六體。放學後週二、週四 16:00–17:20 社團。
+     早上固定行程每天一樣（週二學生朝會）。
      全週課表彈窗看整週；問候卡與右欄都不提醒課表。
      週末、國定假日、寒暑假期間不排課。 */
   var PERIOD_TIMES = { 5: ["13:30", "14:10"], 6: ["14:20", "15:00"], 7: ["15:10", "15:50"] };
+  var CLUB_TIME = ["16:00", "17:20"];
+  var CLUB_DAYS = { 2: true, 4: true };
   var CLASS_SCHEDULE = {
     1: { 5: "六體", 6: "五體", 7: "四體" },
     2: { 5: "四體" },
@@ -3377,6 +3382,19 @@
       html += "</tr>";
     });
     html += fixedRow("15:50", "整潔活動・放學");
+    html += '<tr><th class="row-head"><span class="row-time">' + CLUB_TIME[0] +
+      '</span><span class="row-time">–' + CLUB_TIME[1] + "</span></th>";
+    for (var cdow = 1; cdow <= 5; cdow++) {
+      var isClub = !!CLUB_DAYS[cdow];
+      var ccls = isClub ? "club" : "empty";
+      if (info.isSchool && info.dow === cdow) {
+        ccls += " today";
+        if (isClub && hmToMin(CLUB_TIME[0]) <= nowMin &&
+            nowMin < hmToMin(CLUB_TIME[1])) ccls += " is-now";
+      }
+      html += '<td class="' + ccls + '">' + (isClub ? "社團" : "") + "</td>";
+    }
+    html += "</tr>";
     html += "</tbody></table>";
     wrap.innerHTML = html;
   }

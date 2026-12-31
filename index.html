@@ -2017,6 +2017,42 @@
     .hero .today-info .info-label, .hero #todayRow .info-label { flex-basis: 52px; font-size: 14px; }
     .hero .today-info .info-value, .hero #todayRow .info-value { font-size: 15.5px; }
   }
+
+  /* ============================================================
+     年月切換（‹ 2027 年 1 月 › 回今天）併到「行事曆」標題同一列，
+     不再自己占一列；省下的高度讓上方兩張卡一起變矮：
+     左邊今日資訊四列的間距跟著縮小（列高是被行事曆高度撐開的），
+     下面的快捷也整體往上移。格子最低高度 78→72px 再擠一點，
+     行程多時仍會依內容長高、不截斷。
+     ============================================================ */
+  .center-col { padding-top: 20px; }
+  .home-top .panel-cal { padding: 14px 20px 12px; }
+  .home-top .cal-head { gap: 8px; margin-bottom: 6px; }
+  .home-top .cal-toolbar { margin: 0 0 0 4px; }
+  .home-top .cal-grid { grid-auto-rows: minmax(72px, 1fr); }
+  .hero .today-info .info-row { min-height: 44px; }
+  .quick-section { margin-top: 18px; }
+  @media (max-width: 1180px) and (min-width: 721px) {
+    /* 上下堆疊時同樣擠一點：格子 84→76px、資訊列 48→44px */
+    .home-top .cal-day { min-height: 76px; }
+    .hero .today-info .info-row { min-height: 44px; }
+  }
+  @media (max-width: 720px) {
+    /* 手機寬度有限：標題列元件縮一號、藏起放假圖例（格子裡仍有標籤），
+       年月切換維持跟「行事曆」同一列不換行 */
+    .center-col { padding-top: 14px; }
+    .home-top .panel-cal { padding: 12px 12px 10px; }
+    .home-top .cal-head { gap: 6px; flex-wrap: nowrap; }
+    .home-top .cal-head h2 { font-size: 16px; white-space: nowrap; }
+    .home-top .cal-toolbar { margin-left: 2px; gap: 4px; }
+    .home-top .cal-month { font-size: 15px; margin: 0 1px; }
+    .home-top .cal-nav-btn { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
+    .home-top .cal-today-btn svg { width: 15px; height: 15px; }
+    .home-top .cal-legend { display: none; }
+    .home-top .cal-day { min-height: 62px; }
+    .hero .today-info .info-row { min-height: 40px; }
+    .quick-section { margin-top: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -2081,17 +2117,16 @@
       <div class="panel-head cal-head">
         <span class="dot" style="background:#dd7434"></span>
         <h2 id="calTitle">行事曆</h2>
+        <div class="cal-toolbar">
+          <button class="cal-nav-btn" id="calPrevBtn" type="button" aria-label="上個月" title="上個月">‹</button>
+          <h3 class="cal-month" id="calMonthTitle"></h3>
+          <button class="cal-nav-btn" id="calNextBtn" type="button" aria-label="下個月" title="下個月">›</button>
+          <button class="cal-nav-btn cal-today-btn" id="calTodayBtn" type="button" aria-label="回今天" title="回今天">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
+          </button>
+        </div>
         <span class="spacer"></span>
         <span class="cal-legend"><span class="cal-day-tag off">放假</span></span>
-      </div>
-      <div class="cal-toolbar">
-        <button class="cal-nav-btn" id="calPrevBtn" type="button" aria-label="上個月" title="上個月">‹</button>
-        <h3 class="cal-month" id="calMonthTitle"></h3>
-        <button class="cal-nav-btn" id="calNextBtn" type="button" aria-label="下個月" title="下個月">›</button>
-        <button class="cal-nav-btn cal-today-btn" id="calTodayBtn" type="button" aria-label="回今天" title="回今天">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>
-        </button>
-        <span class="spacer"></span>
       </div>
       <div class="cal-weekdays" aria-hidden="true">
         <span>週一</span><span>週二</span><span>週三</span><span>週四</span><span>週五</span><span class="sat">週六</span><span class="sun">週日</span>

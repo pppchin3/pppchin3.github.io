@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%233a7bd5'%3E%3Cellipse cx='50' cy='66' rx='24' ry='19'/%3E%3Cellipse cx='20' cy='44' rx='10' ry='14'/%3E%3Cellipse cx='40' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='62' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='82' cy='44' rx='10' ry='14'/%3E%3C/g%3E%3C/svg%3E" />
-<title>個人首頁｜朱姷綺</title>
+<title>個人首頁</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -94,6 +94,39 @@
     margin: 0; font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.25;
   }
   .greeting .hello .wave { color: var(--amber); }
+  /* 問候旁的小狗：黑狗／黃狗輪流揮手打招呼，點一下換另一隻 */
+  .hello-row { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+  .greeter-dog {
+    --fur: #2b2b30; --muzzle: #4a4a55; --eye: #ffffff; --nose: #141416;
+    flex: 0 0 auto; width: 66px; padding: 0; border: 0; background: transparent;
+    line-height: 0; border-radius: 16px;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .greeter-dog.is-yellow { --fur: #f2b33d; --muzzle: #ffe3a8; --eye: #2b2b30; --nose: #5a3a14; }
+  .greeter-dog.swapping { opacity: 0; transform: translateY(4px) scale(.92); }
+  .greeter-dog svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .greeter-dog .fur { fill: var(--fur); }
+  .greeter-dog .muzzle { fill: var(--muzzle); }
+  .greeter-dog .eye { fill: var(--eye); }
+  .greeter-dog .nose { fill: var(--nose); }
+  .greeter-dog .fur-stroke { stroke: var(--fur); }
+  .greeter-dog .dog-bob { animation: dog-bob 1.8s ease-in-out infinite; }
+  .greeter-dog .wave-paw {
+    transform-box: view-box; transform-origin: 70px 64px;
+    animation: dog-wave .9s ease-in-out infinite alternate;
+  }
+  .greeter-dog .dog-tail {
+    transform-box: view-box; transform-origin: 76px 74px;
+    animation: dog-tail .55s ease-in-out infinite alternate;
+  }
+  @keyframes dog-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  @keyframes dog-wave { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+  @keyframes dog-tail { from { transform: rotate(-11deg); } to { transform: rotate(13deg); } }
+  @media (max-width: 640px) { .greeter-dog { width: 54px; } .hello-row { gap: 6px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .greeter-dog { transition: none; }
+    .greeter-dog .dog-bob, .greeter-dog .wave-paw, .greeter-dog .dog-tail { animation: none; }
+  }
   .greeting .today {
     display: inline-flex; align-items: center; gap: 7px;
     margin-top: 12px; padding: 4px 12px;
@@ -330,8 +363,11 @@
      每個分類是一個區塊卡片，區塊三欄並排填滿寬度，
      區塊內連結直式一列一個，不再整頁一列列橫排、右邊留白 */
   #groups.blocks {
-    display: grid; gap: 16px; margin-top: 22px; align-items: start;
+    /* 全部區塊一樣大：同寬（1fr）、同列等高且各列同高，
+       連結少的區塊也撐到跟連結最多的一樣高 */
+    display: grid; gap: 16px; margin-top: 22px; align-items: stretch;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
   }
   #groups.blocks section.group {
     margin-top: 0; padding: 16px;
@@ -361,7 +397,8 @@
     #groups.blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
   }
   @media (max-width: 600px) {
-    #groups.blocks { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+    /* 手機單欄直排：各區塊依內容高度，不硬撐成一樣高留大片空白 */
+    #groups.blocks { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; margin-top: 16px; }
     #groups.blocks section.group { padding: 14px; border-radius: 17px; }
   }
 
@@ -920,7 +957,42 @@
   <div class="top-split" id="topSplit">
   <header class="top">
     <div class="greeting">
-      <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸</h1>
+      <div class="hello-row">
+        <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸</h1>
+        <button class="greeter-dog" id="greeterDog" type="button" aria-label="小狗跟你打招呼，點一下換另一隻" title="換一隻">
+          <svg viewBox="0 0 100 94" aria-hidden="true">
+            <g class="dog-bob">
+              <path class="dog-tail fur-stroke" d="M76 74 Q93 70 91 53" fill="none" stroke-width="9" stroke-linecap="round"/>
+              <ellipse class="fur" cx="50" cy="75" rx="24" ry="17"/>
+              <ellipse class="muzzle" cx="50" cy="79" rx="13" ry="11"/>
+              <ellipse class="fur" cx="35" cy="90" rx="9" ry="4.5"/>
+              <ellipse class="fur" cx="65" cy="90" rx="9" ry="4.5"/>
+              <ellipse class="fur" cx="28" cy="72" rx="7" ry="11" transform="rotate(14 28 72)"/>
+              <path class="fur" d="M28 35 Q15 10 30 8 Q43 7 43 27 Z"/>
+              <path class="fur" d="M72 35 Q85 10 70 8 Q57 7 57 27 Z"/>
+              <path d="M30 29 Q24 15 31 14 Q38 14 38 25 Z" fill="#f28ba8" opacity="0.85"/>
+              <path d="M70 29 Q76 15 69 14 Q62 14 62 25 Z" fill="#f28ba8" opacity="0.85"/>
+              <circle class="fur" cx="50" cy="41" r="27"/>
+              <ellipse class="muzzle" cx="50" cy="53" rx="15" ry="11"/>
+              <ellipse class="nose" cx="50" cy="48" rx="6" ry="4.2"/>
+              <rect x="45" y="57" width="10" height="9" rx="5" fill="#f28ba8"/>
+              <path d="M50 52v3M50 55q-4 4-8 1M50 55q4 4 8 1" fill="none" stroke="#8a5a44" stroke-width="1.8" stroke-linecap="round"/>
+              <circle class="eye" cx="39" cy="39" r="3.2"/>
+              <circle class="eye" cx="61" cy="39" r="3.2"/>
+              <ellipse cx="31" cy="50" rx="5.5" ry="3.6" fill="#f28ba8" opacity="0.55"/>
+              <ellipse cx="69" cy="50" rx="5.5" ry="3.6" fill="#f28ba8" opacity="0.55"/>
+              <g class="wave-paw">
+                <path class="fur-stroke" d="M70 64 Q82 52 85 39" fill="none" stroke-width="11" stroke-linecap="round"/>
+                <ellipse class="fur" cx="86" cy="33" rx="9" ry="10"/>
+                <ellipse cx="86" cy="36" rx="4.6" ry="3.8" fill="#f28ba8"/>
+                <circle cx="80.5" cy="28.5" r="2.1" fill="#f28ba8"/>
+                <circle cx="86" cy="26.5" r="2.1" fill="#f28ba8"/>
+                <circle cx="91.5" cy="28.5" r="2.1" fill="#f28ba8"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+      </div>
       <span class="today" id="todayText"></span>
     </div>
     <div class="today-info" aria-label="今日資訊">
@@ -1335,6 +1407,28 @@
   }
   updateHeader();
   setInterval(updateHeader, 60000);
+
+  /* 問候小狗：黑狗／黃狗輪流（每天換一隻開場，之後每 12 秒輪替，點一下馬上換） */
+  (function () {
+    var dog = document.getElementById("greeterDog");
+    if (!dog) return;
+    var now = new Date();
+    var dayNum = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    if (dayNum % 2 === 1) dog.classList.add("is-yellow");
+    var swapping = false;
+    function swapDog() {
+      if (swapping) return;
+      swapping = true;
+      dog.classList.add("swapping");
+      setTimeout(function () {
+        dog.classList.toggle("is-yellow");
+        dog.classList.remove("swapping");
+        swapping = false;
+      }, 260);
+    }
+    dog.addEventListener("click", swapDog);
+    setInterval(function () { if (!document.hidden) swapDog(); }, 12000);
+  })();
 
   /* ---------------- 今日資訊：天氣／假期倒數／今日提醒（在行事曆段）／英文單字 ---------------- */
   function dayNumber(d) {

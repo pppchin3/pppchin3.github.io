@@ -110,7 +110,7 @@
     padding: 10px 20px; box-shadow: var(--shadow);
   }
   .today-info .info-row {
-    /* 四列等高：固定列高＋置中，分隔線間距一致（有按鈕的列也不會比較高） */
+    /* 三列等高：固定列高＋置中，分隔線間距一致（有按鈕的列也不會比較高） */
     display: flex; align-items: center; gap: 12px;
     min-height: 44px; padding: 0;
   }
@@ -126,8 +126,7 @@
   .today-info .info-value strong { font-weight: 800; }
   .today-info .info-sub { color: var(--ink-soft); font-size: inherit; }
   .today-info .wx-temp { font-size: inherit; font-weight: 800; }
-  .today-info .word-en, .today-info .travel-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
-  .today-info .travel-zh { font-size: .82em; }
+  .today-info .word-en { font-size: inherit; font-weight: 800; letter-spacing: .01em; }
   .today-info .word-pos { color: var(--ink-soft); font-size: inherit; font-style: italic; }
   .word-next {
     flex: 0 0 auto; align-self: center;
@@ -141,7 +140,7 @@
   .word-next:active { transform: translateY(1px); }
   @media (prefers-color-scheme: dark) { .word-next { color: #a9cbf2; } }
   @media (prefers-reduced-motion: reduce) { .word-next { transition: none; } .word-next:active { transform: none; } }
-  /* 窄一點就上下排，資訊框拿整寬，四列維持單行 */
+  /* 窄一點就上下排，資訊框拿整寬，三列維持單行 */
   @media (max-width: 900px) {
     header.top { flex-direction: column; align-items: stretch; }
     .greeting { flex: none; }
@@ -157,27 +156,27 @@
   /* 其他分頁沒有行事曆：左欄撐滿整寬 */
   .top-split.no-cal .panel-cal { display: none; }
   @media (min-width: 1024px) {
+    /* 左欄加寬到資訊列在 100% 縮放下單行放得下最長的天氣列，行事曆仍夠寬 */
     .top-split:not(.no-cal) {
-      grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr);
+      grid-template-columns: minmax(440px, 11.5fr) minmax(0, 13.5fr);
     }
     .top-split:not(.no-cal) header.top {
       flex-direction: column; align-items: stretch; justify-content: flex-start;
-      gap: 18px; padding: 22px;
+      gap: 18px; padding: 20px;
     }
     .top-split:not(.no-cal) .greeting { flex: none; padding-left: 4px; }
-    /* 資訊框填滿左欄剩餘高度，四列平均分配，和右邊行事曆等高 */
+    /* 資訊框填滿左欄剩餘高度，三列平均分配，和右邊行事曆等高 */
     .top-split:not(.no-cal) .today-info {
       flex: 1; width: 100%; max-width: none;
-      display: flex; flex-direction: column; padding: 6px 18px;
+      display: flex; flex-direction: column; padding: 6px 16px;
     }
-    .top-split:not(.no-cal) .today-info .info-row { flex: 1; }
-    /* 左欄較窄：資訊文字允許換行完整顯示，不截斷 */
+    .top-split:not(.no-cal) .today-info .info-row { flex: 1; gap: 10px; }
+    .top-split:not(.no-cal) .today-info .info-label { flex-basis: 52px; }
+    /* 每列固定單行、不跳行：字體略縮，真的塞不下才以省略號收尾 */
     .top-split:not(.no-cal) .today-info .info-value {
-      white-space: normal; overflow: visible; text-overflow: clip;
-      font-size: 15px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 14.5px;
     }
-    /* 換行時中文整段一起換，不拆字 */
-    .top-split:not(.no-cal) .today-info .travel-zh { white-space: nowrap; }
   }
   /* 手機／窄螢幕：上下堆疊，行事曆在資訊下方整寬 */
   @media (max-width: 1023px) {
@@ -561,8 +560,8 @@
   .cal-day-tags { display: flex; flex-direction: column; gap: 2px; width: 100%; }
   .cal-day-tag {
     display: block; text-align: left; word-break: break-word;
-    font-size: 11px; font-weight: 700; line-height: 1.3;
-    padding: 0 4px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 700; line-height: 1.3;
+    padding: 0 3px; border-radius: 4px;
   }
   .cal-day-tag.off { background: var(--holiday-soft); color: var(--holiday-ink); }
   .cal-legend .cal-day-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; }
@@ -822,11 +821,11 @@
 
   @media (max-width: 640px) {
     .wrap { padding: 16px 14px 32px; }
-    header.top { flex-direction: column; align-items: stretch; padding: 18px 18px; border-radius: 18px; }
-    .today-info { flex: none; min-width: 0; width: 100%; padding: 8px 16px; }
-    .today-info .info-row { gap: 8px; min-height: 42px; }
-    .today-info .info-label { flex-basis: 46px; }
-    .today-info .info-value { font-size: clamp(13px, 3.7vw, 15px); }
+    header.top { flex-direction: column; align-items: stretch; padding: 16px; border-radius: 18px; }
+    .today-info { flex: none; min-width: 0; width: 100%; padding: 8px 12px; }
+    .today-info .info-row { gap: 6px; min-height: 42px; }
+    .today-info .info-label { flex-basis: 44px; }
+    .today-info .info-value { font-size: clamp(12px, 3.2vw, 15px); }
     .greeting { padding-left: 8px; }
     .greeting .who { font-size: 14.5px; }
     .greeting .today { font-size: 13px; padding: 4px 10px; }
@@ -896,13 +895,6 @@
       <div class="info-row" id="holidayRow" hidden>
         <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
         <span class="info-value" id="holidayValue"></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label"><span class="dot" style="background:#10a37f"></span>旅遊</span>
-        <span class="info-value" id="travelValue"></span>
-        <button class="word-next" id="travelNextBtn" type="button" aria-label="換下一句旅遊短句" title="下一句旅遊短句">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3v4h-4"/></svg>
-        </button>
       </div>
       <div class="info-row">
         <span class="info-label"><span class="dot" style="background:#f2b33d"></span>單字</span>
@@ -1304,7 +1296,7 @@
   updateHeader();
   setInterval(updateHeader, 60000);
 
-  /* ---------------- 今日資訊：天氣／假期倒數／旅遊短句／英文單字 ---------------- */
+  /* ---------------- 今日資訊：天氣／假期倒數／英文單字 ---------------- */
   function dayNumber(d) {
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   }
@@ -1354,92 +1346,6 @@
     }
     row.hidden = true;
   }
-
-  /* 每日旅遊常用短句：機場／點餐／咖啡／入住／問路交通／購物退稅（依日期輪替；短句維持單行） */
-  var TRAVEL_PHRASES = [
-    /* 機場：報到、安檢、登機門、行李 */
-    ["Where can I check in?", "報到櫃檯在哪？"], ["I'd like a window seat.", "我要靠窗座位。"],
-    ["An aisle seat, please.", "我要靠走道座位。"], ["How many bags can I check?", "可托運幾件行李？"],
-    ["Is my bag overweight?", "我的行李超重嗎？"], ["Where is security?", "安檢在哪？"],
-    ["Do I need to remove my shoes?", "需要脫鞋嗎？"], ["Where is my gate?", "我的登機門在哪？"],
-    ["When does boarding start?", "何時開始登機？"], ["Is the flight on time?", "班機準時嗎？"],
-    ["Where is baggage claim?", "行李提領在哪？"], ["My luggage hasn't arrived.", "我的行李還沒到。"],
-    /* 點餐：菜單、推薦、口味、打包、結帳 */
-    ["A table for two, please.", "兩位，謝謝。"], ["May I see the menu?", "可以看菜單嗎？"],
-    ["What do you recommend?", "你推薦什麼？"], ["What's today's special?", "今日特餐是什麼？"],
-    ["I'll have this one.", "我要這個。"], ["Not spicy, please.", "不要辣，謝謝。"],
-    ["Less salt, please.", "少鹽，謝謝。"], ["No peanuts, please.", "不要花生。"],
-    ["Water, please.", "請給我水。"], ["Please pack this to go.", "請幫我打包。"],
-    ["The check, please.", "請結帳。"], ["Can I pay by card?", "可以刷卡嗎？"],
-    /* 咖啡：冰美式、少冰、無糖、外帶 */
-    ["An iced Americano, please.", "一杯冰美式。"], ["A hot latte, please.", "一杯熱拿鐵。"],
-    ["Less ice, please.", "少冰，謝謝。"], ["No ice, please.", "去冰，謝謝。"],
-    ["No sugar, please.", "無糖，謝謝。"], ["Half sugar, please.", "半糖，謝謝。"],
-    ["Oat milk, please.", "換燕麥奶。"], ["Extra shot, please.", "加一份濃縮。"],
-    ["Small size, please.", "小杯就好。"], ["To go, please.", "外帶，謝謝。"],
-    ["For here, please.", "內用，謝謝。"], ["Do you have decaf?", "有低咖啡因嗎？"],
-    /* 入住：訂房、提早入住、延遲退房、寄放行李、Wi-Fi */
-    ["I have a reservation.", "我有訂房。"], ["Check-in, please.", "我要辦理入住。"],
-    ["Can I check in early?", "可以提早入住嗎？"], ["What time is checkout?", "退房時間幾點？"],
-    ["Can I check out late?", "可以延遲退房嗎？"], ["Can I store my luggage?", "可以寄放行李嗎？"],
-    ["Is breakfast included?", "有含早餐嗎？"], ["What's the Wi-Fi password?", "Wi-Fi 密碼是什麼？"],
-    ["May I have an extra towel?", "可以多一條毛巾嗎？"], ["The AC isn't working.", "冷氣壞了。"],
-    ["Could you call a taxi?", "可以幫我叫車嗎？"], ["I lost my key card.", "我的房卡不見了。"],
-    /* 問路交通 */
-    ["How do I get there?", "要怎麼去那裡？"], ["Where is the nearest station?", "最近的車站在哪？"],
-    ["Can I walk there?", "走路到得了嗎？"], ["Which bus goes downtown?", "哪班公車到市中心？"],
-    ["One ticket, please.", "一張票，謝謝。"], ["Where do I transfer?", "在哪裡轉車？"],
-    ["Please stop here.", "請在這裡停。"], ["To the airport, please.", "請載我去機場。"],
-    ["How much is the fare?", "車資多少？"], ["Is this the right platform?", "這是對的月台嗎？"],
-    ["I'm lost.", "我迷路了。"], ["Show me on the map, please.", "請在地圖上指給我。"],
-    /* 購物退稅 */
-    ["How much is this?", "這個多少錢？"], ["Can I try this on?", "可以試穿嗎？"],
-    ["Do you have a smaller size?", "有小一號嗎？"], ["Do you have another color?", "有其他顏色嗎？"],
-    ["I'm just looking.", "我只是看看。"], ["Is this on sale?", "這個有特價嗎？"],
-    ["Can I get tax-free?", "可以退稅嗎？"], ["Where is the tax refund desk?", "退稅櫃檯在哪？"],
-    ["I need the receipt, please.", "請給我收據。"], ["A bag, please.", "請給我袋子。"],
-    ["Can I return this?", "可以退貨嗎？"], ["I'll take it.", "我買這個。"]
-  ];
-  var travelOffset = 0;
-  function renderTravelPhrase() {
-    var el = document.getElementById("travelValue");
-    var idx = (((dayNumber(new Date()) + travelOffset) % TRAVEL_PHRASES.length) + TRAVEL_PHRASES.length) % TRAVEL_PHRASES.length;
-    var phrase = TRAVEL_PHRASES[idx];
-    el.innerHTML = "";
-    var en = document.createElement("span");
-    en.className = "travel-en";
-    en.textContent = phrase[0];
-    el.appendChild(en);
-    var zh = document.createElement("span");
-    zh.className = "travel-zh";
-    zh.textContent = " " + phrase[1];
-    el.appendChild(zh);
-    el.title = phrase[0] + " " + phrase[1];
-    fitTravelPhrase();
-  }
-  /* 窄螢幕自動縮放：整句（英文＋中文）塞不下單行就逐步縮小字體，確保中文不被截斷 */
-  function fitTravelPhrase() {
-    var el = document.getElementById("travelValue");
-    if (!el || !el.clientWidth) return;
-    el.style.fontSize = "";
-    var size = parseFloat(window.getComputedStyle(el).fontSize) || 15;
-    var guard = 0;
-    while (el.scrollWidth > el.clientWidth + 1 && size > 9 && guard < 40) {
-      size -= 0.5;
-      el.style.fontSize = size + "px";
-      guard += 1;
-    }
-  }
-  var travelFitTimer = null;
-  window.addEventListener("resize", function () {
-    window.clearTimeout(travelFitTimer);
-    travelFitTimer = window.setTimeout(fitTravelPhrase, 120);
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTravelPhrase);
-  document.getElementById("travelNextBtn").addEventListener("click", function () {
-    travelOffset += 1;
-    renderTravelPhrase();
-  });
 
   /* 每日英文單字：進階／學術常用字（依日期輪替，同一天固定） */
   var DAILY_WORDS = [
@@ -1668,7 +1574,6 @@
 
   function renderTodayInfo() {
     renderHoliday();
-    renderTravelPhrase();
     renderDailyWord();
   }
   renderTodayInfo();

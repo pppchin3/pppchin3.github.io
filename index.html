@@ -148,6 +148,42 @@
     .today-info { flex: none; width: 100%; max-width: none; min-width: 0; }
   }
 
+  /* ---------- 上半部左右分欄：左問候＋資訊、右行事曆 ---------- */
+  .top-split {
+    display: grid; gap: 16px; align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top-split .panel-cal { min-width: 0; }
+  /* 其他分頁沒有行事曆：左欄撐滿整寬 */
+  .top-split.no-cal .panel-cal { display: none; }
+  @media (min-width: 1024px) {
+    .top-split:not(.no-cal) {
+      grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr);
+    }
+    .top-split:not(.no-cal) header.top {
+      flex-direction: column; align-items: stretch; justify-content: flex-start;
+      gap: 18px; padding: 22px;
+    }
+    .top-split:not(.no-cal) .greeting { flex: none; padding-left: 4px; }
+    /* 資訊框填滿左欄剩餘高度，四列平均分配，和右邊行事曆等高 */
+    .top-split:not(.no-cal) .today-info {
+      flex: 1; width: 100%; max-width: none;
+      display: flex; flex-direction: column; padding: 6px 18px;
+    }
+    .top-split:not(.no-cal) .today-info .info-row { flex: 1; }
+    /* 左欄較窄：資訊文字允許換行完整顯示，不截斷 */
+    .top-split:not(.no-cal) .today-info .info-value {
+      white-space: normal; overflow: visible; text-overflow: clip;
+      font-size: 15px;
+    }
+    /* 換行時中文整段一起換，不拆字 */
+    .top-split:not(.no-cal) .today-info .travel-zh { white-space: nowrap; }
+  }
+  /* 手機／窄螢幕：上下堆疊，行事曆在資訊下方整寬 */
+  @media (max-width: 1023px) {
+    .top-split { gap: 14px; }
+  }
+
   /* ---------- 按鈕 ---------- */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -260,7 +296,6 @@
   .group-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 13px; }
   .group-head .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gcolor, var(--accent)); flex: 0 0 auto; }
   .group-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
-  .group-head .count { color: var(--ink-soft); font-size: 13px; }
   .grid {
     display: grid; gap: 13px;
     grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
@@ -404,13 +439,13 @@
   .home-panels {
     display: grid; gap: 16px; margin-top: 18px; align-items: stretch;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-    grid-template-areas: "cal cal" "photo stock";
+    grid-template-areas: "photo stock";
   }
   .panel {
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     box-shadow: var(--shadow); padding: 18px 20px;
   }
-  .panel-cal { grid-area: cal; padding: 14px 18px 12px; }
+  .panel-cal { padding: 14px 16px 12px; }
   .panel-photo { grid-area: photo; padding: 14px 18px; display: flex; flex-direction: column; }
   .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 14px 18px; }
   /* NBA 與股市是兩個獨立區塊，上下各占一半，中間有分隔線 */
@@ -804,7 +839,7 @@
     .card .name { white-space: normal; }
     .home-panels {
       grid-template-columns: minmax(0, 1fr); gap: 13px; margin-top: 14px;
-      grid-template-areas: "cal" "photo" "stock";
+      grid-template-areas: "photo" "stock";
     }
     .panel { padding: 15px 16px; border-radius: 17px; min-width: 0; }
     .panel-cal { padding: 12px 8px 10px; }
@@ -850,6 +885,7 @@
 <body>
 <div class="wrap">
 
+  <div class="top-split" id="topSplit">
   <header class="top">
     <div class="greeting">
       <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸</h1>
@@ -859,7 +895,7 @@
     <div class="today-info" aria-label="今日資訊">
       <div class="info-row" id="wxRow">
         <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
-        <span class="info-value" id="wxValue"><span class="info-sub">冬山天氣讀取中</span></span>
+        <span class="info-value" id="wxValue"><span class="info-sub">天氣讀取中</span></span>
       </div>
       <div class="info-row" id="holidayRow" hidden>
         <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
@@ -882,9 +918,6 @@
     </div>
   </header>
 
-  <p class="page-hint" id="pageHint" hidden></p>
-
-  <div class="home-panels" id="homePanels">
     <section class="panel panel-cal" id="jump-calendar" aria-labelledby="calTitle">
       <div class="cal-head">
         <div class="cal-title-row">
@@ -911,7 +944,11 @@
         <span>行程存在這台電腦的瀏覽器裡；設定同步後可跨電腦使用。</span>
       </div>
     </section>
+  </div>
 
+  <p class="page-hint" id="pageHint" hidden></p>
+
+  <div class="home-panels" id="homePanels">
     <section class="panel panel-photo" id="jump-photo" aria-labelledby="photoTitle">
       <div class="panel-head">
         <span class="dot" style="background:#f2b33d"></span>
@@ -1492,7 +1529,7 @@
     renderDailyWord();
   });
 
-  /* 冬山天氣基本資訊直接顯示（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗也保留整列） */
+  /* 天氣基本資訊直接顯示（Open-Meteo，免金鑰；失敗重試並改用備援來源，全部失敗也保留整列） */
   var WMO_TEXT = {
     0: "晴朗", 1: "晴朗", 2: "多雲", 3: "陰天", 45: "有霧", 48: "有霧",
     51: "毛毛雨", 53: "毛毛雨", 55: "毛毛雨", 56: "凍毛毛雨", 57: "凍毛毛雨",
@@ -1516,10 +1553,10 @@
       throw err;
     });
   }
-  /* 格式：冬山 晴朗 26°・18–26°・體感 28°・降雨 0% */
+  /* 格式：晴朗 26°・18–26°・體感 28°・降雨 0%（不寫地名） */
   function renderWeather(el, tempC, cond, minC, maxC, apparentC, rainPct) {
     el.innerHTML = "";
-    el.appendChild(document.createTextNode("冬山" + (cond ? " " + cond + " " : " ")));
+    if (cond) el.appendChild(document.createTextNode(cond + " "));
     var temp = document.createElement("span");
     temp.className = "wx-temp";
     temp.textContent = Math.round(tempC) + "°";
@@ -1615,7 +1652,7 @@
     /* 讀取中先把整列顯示出來，不要消失；已有資料時保留舊資料等更新 */
     row.hidden = false;
     if (!weatherLoaded) {
-      el.innerHTML = '<span class="info-sub">冬山天氣讀取中</span>';
+      el.innerHTML = '<span class="info-sub">天氣讀取中</span>';
     }
     fetchOpenMeteo(el).catch(function () {
       /* 第一次失敗先隔一下重試一次，再換備援來源 */
@@ -1630,7 +1667,7 @@
       /* 全部來源都失敗也不隱藏：顯示讀取中並稍後重試（已有舊資料就保留顯示） */
       row.hidden = false;
       if (!weatherLoaded) {
-        el.innerHTML = '<span class="info-sub">冬山天氣讀取中</span>';
+        el.innerHTML = '<span class="info-sub">天氣讀取中</span>';
       }
       if (!weatherRetryTimer) {
         weatherRetryTimer = setTimeout(function () {
@@ -1852,12 +1889,8 @@
       dot.style.background = GROUP_COLORS[group] || "#3a7bd5";
       var h2 = document.createElement("h2");
       h2.textContent = group;
-      var count = document.createElement("span");
-      count.className = "count";
-      count.textContent = items.length + " 個連結";
       head.appendChild(dot);
       head.appendChild(h2);
-      head.appendChild(count);
       section.appendChild(head);
       var grid = document.createElement("div");
       grid.className = "grid";
@@ -1909,6 +1942,7 @@
   /* ---------------- 頁籤切換 ---------------- */
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab"));
   var homePanels = document.getElementById("homePanels");
+  var topSplit = document.getElementById("topSplit");
   var pageHint = document.getElementById("pageHint");
   function switchPage(page) {
     if (!PAGE_NAMES[page]) return;
@@ -1920,6 +1954,7 @@
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
     homePanels.hidden = page !== "home";
+    topSplit.classList.toggle("no-cal", page !== "home");
     if (page === "home") {
       pageHint.hidden = true;
     } else {

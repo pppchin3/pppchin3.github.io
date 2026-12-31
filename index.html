@@ -1231,6 +1231,27 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .quick-item:hover .tile { filter: brightness(1.06); }
+  /* 常用快捷拖曳排序：滑鼠直接拖、觸控長按後拖；拖曳中原位置留虛線框 */
+  .quick-item, .big-card.quick-draggable {
+    cursor: grab;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-user-drag: none;
+  }
+  .quick-item.drag-placeholder, .big-card.drag-placeholder {
+    opacity: .28; outline: 2px dashed var(--accent); outline-offset: -2px;
+  }
+  .quick-drag-clone {
+    position: fixed; z-index: 1000; margin: 0; pointer-events: none;
+    cursor: grabbing; opacity: .97;
+    transform: scale(1.06) rotate(-1deg);
+    filter: drop-shadow(0 12px 20px rgba(120, 80, 40, .28));
+  }
+  .big-card.quick-drag-clone { background: var(--card); box-shadow: var(--shadow-hover); }
+  body.quick-dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+  body.quick-dragging .quick-item, body.quick-dragging .big-card.quick-draggable { cursor: grabbing; }
+  @media (prefers-reduced-motion: reduce) {
+    .quick-drag-clone { transform: scale(1.03); }
+  }
 
 
   /* 中間欄下方區塊 */
@@ -1576,12 +1597,19 @@
   .tab:focus-visible, .nav-row:focus-visible, .side-nav-btn:focus-visible {
     background: rgba(221, 116, 52, .10);
   }
-  /* 教導／教學移到「常用快捷」正下方，教學下方再留一點間距接分類 */
+  /* 教導／教學在「常用快捷」正下方左右並排，各占一半，下方留間距接分類 */
   .side-nav { margin-top: 3px; }
-  .side-nav .page-entry-last { margin-bottom: 14px; }
+  .page-entry-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px; margin-bottom: 14px;
+  }
+  .page-entry-row .side-nav-btn {
+    width: auto; justify-content: center; gap: 7px; padding: 9px 6px;
+  }
+  .page-entry-row .side-nav-btn .side-nav-label { flex: none; }
   @media (max-width: 720px) {
     .side-nav { margin-top: 10px; }
-    .side-nav .page-entry-last { margin-bottom: 0; }
+    .page-entry-row { flex: 1 1 100%; margin-bottom: 2px; }
   }
   /* 照片與 NBA／股市左右並排：左照片、右湖人上股市下，照片填滿高度 */
   .home-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-areas: "photo stock"; }
@@ -2150,6 +2178,8 @@
     { group: "常用服務", name: "Facebook", url: "https://www.facebook.com", icon: "letter", glyph: "f", color: "#1877f2" },
     { group: "常用服務", name: "Instagram", url: "https://www.instagram.com", icon: "camera", color: "linear-gradient(45deg,#f9a825,#d62976 55%,#962fbf)" },
     { group: "常用服務", name: "YouTube", url: "https://www.youtube.com", icon: "play", color: "#e62117" },
+    { group: "常用服務", name: "蝦皮", url: "https://shopee.tw", icon: "bag", color: "#ee4d2d" },
+    { group: "常用服務", name: "momo", url: "https://www.momoshop.com.tw", icon: "letter", glyph: "m", color: "#d6006d" },
 
     { group: "AI 工具", name: "ChatGPT", url: "https://chatgpt.com", icon: "chat", color: "#10a37f" },
     { group: "AI 工具", name: "Gemini", url: "https://gemini.google.com", icon: "sparkle", color: "linear-gradient(135deg,#4285f4,#9b72cb)" },
@@ -2166,6 +2196,7 @@
     { group: "檔案工具", name: "影音下載", url: "https://vd6s.me/zh-tw/", icon: "download", color: "#5b5bd6" },
     { group: "檔案工具", name: "圖片分割", url: "https://products.aspose.app/imaging/image-split", icon: "split", color: "#00838f" },
     { group: "檔案工具", name: "Flaticon", url: "https://www.flaticon.com", icon: "shapes", color: "linear-gradient(135deg,#00c2a8,#1273eb)" },
+    { group: "檔案工具", name: "Canva QR Code 產生器", url: "https://www.canva.com/qr-code-generator/", icon: "qr", color: "linear-gradient(135deg,#00c4cc,#7d2ae8)" },
 
     { group: "研究資源", name: "臺灣博碩士論文", url: "https://ndltd.ncl.edu.tw", icon: "book", color: "#00695c" },
     { group: "研究資源", name: "華藝線上圖書館", url: "https://www.airitilibrary.com", icon: "books", color: "#b03a5b" }
@@ -2203,7 +2234,9 @@
     calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/><path d="M7.5 14h3M7.5 17.5h6"/>',
     link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
     pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
-    trash: '<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13.5h9L17.5 7M10 11v6M14 11v6"/>'
+    trash: '<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13.5h9L17.5 7M10 11v6M14 11v6"/>',
+    bag: '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>',
+    qr: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M13.5 13.5h3v3h-3zM20.5 13.5v.01M13.5 20.5v.01M17.5 17.5h3v3h-3z"/>'
   };
   function svgIcon(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.link) + "</svg>";
@@ -2597,6 +2630,214 @@
   setInterval(renderTodayInfo, 60000);
   setInterval(loadWeather, 30 * 60 * 1000);
 
+  /* ---------------- 常用快捷順序（可拖曳排序） ----------------
+     順序存 localStorage，並納入下方 GitHub 同步（data.json 的 quickOrder）。
+     滑鼠／觸控筆：按住移動超過門檻就開始拖；觸控：長按後開始拖，
+     避免跟點按開連結、滑動頁面打架。拖曳放開後那一次 click 一律攔下，不誤開連結。 */
+  var QUICK_DEFAULT_ORDER = ["ChatGPT", "Gemini", "Canva", "Gmail", "Facebook", "Instagram", "YouTube", "Muse"];
+  var QUICK_ORDER_KEY = "personal-homepage-quick-order-v1";
+  function cleanQuickOrder(list) {
+    if (!Array.isArray(list)) return null;
+    var out = [];
+    list.forEach(function (name) {
+      name = String(name || "").trim();
+      if (QUICK_DEFAULT_ORDER.indexOf(name) !== -1 && out.indexOf(name) === -1) out.push(name);
+    });
+    /* 之後新增的快捷若不在存好的順序裡，補在最後面，不會消失 */
+    QUICK_DEFAULT_ORDER.forEach(function (name) {
+      if (out.indexOf(name) === -1) out.push(name);
+    });
+    return out;
+  }
+  var quickOrder = QUICK_DEFAULT_ORDER.slice();
+  try {
+    var rawQuickOrder = window.localStorage.getItem(QUICK_ORDER_KEY);
+    if (rawQuickOrder !== null) {
+      var parsedQuickOrder = cleanQuickOrder(JSON.parse(rawQuickOrder));
+      if (parsedQuickOrder) quickOrder = parsedQuickOrder;
+    }
+  } catch (e) { /* 讀不到就用預設順序 */ }
+  function saveQuickOrder() {
+    try { window.localStorage.setItem(QUICK_ORDER_KEY, JSON.stringify(quickOrder)); } catch (e) { /* 存不了略過 */ }
+  }
+  function setQuickOrder(order) {
+    var cleaned = cleanQuickOrder(order);
+    if (!cleaned || JSON.stringify(cleaned) === JSON.stringify(quickOrder)) return false;
+    quickOrder = cleaned;
+    saveQuickOrder();
+    return true;
+  }
+
+  var quickDrag = null;
+  var suppressQuickClickUntil = 0;
+  function quickDragItemFromEvent(container, selector, e) {
+    var node = e.target;
+    while (node && node !== container) {
+      if (node.matches && node.matches(selector)) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+  function beginQuickDrag(state) {
+    if (!state || state.dragging || quickDrag !== state) return;
+    var rect = state.item.getBoundingClientRect();
+    state.dragging = true;
+    state.offsetX = state.startX - rect.left;
+    state.offsetY = state.startY - rect.top;
+    var clone = state.item.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.classList.remove("drag-placeholder");
+    clone.classList.add("quick-drag-clone");
+    clone.setAttribute("aria-hidden", "true");
+    clone.setAttribute("tabindex", "-1");
+    clone.style.width = rect.width + "px";
+    clone.style.height = rect.height + "px";
+    clone.style.left = (state.lastX - state.offsetX) + "px";
+    clone.style.top = (state.lastY - state.offsetY) + "px";
+    document.body.appendChild(clone);
+    state.clone = clone;
+    state.item.classList.add("drag-placeholder");
+    document.body.classList.add("quick-dragging");
+    suppressQuickClickUntil = Date.now() + 1000;
+    if (state.pointerType === "touch" && navigator.vibrate) {
+      try { navigator.vibrate(15); } catch (e) { /* 不支援就略過 */ }
+    }
+  }
+  function moveQuickDrag(state, x, y) {
+    state.clone.style.left = (x - state.offsetX) + "px";
+    state.clone.style.top = (y - state.offsetY) + "px";
+    /* 找中心點離指標最近的項目，決定虛線框插在它前面或後面（多列也適用） */
+    var items = state.container.querySelectorAll(state.selector);
+    var nearest = null, nearestRect = null, nearestDist = Infinity;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i] === state.item) continue;
+      var rect = items[i].getBoundingClientRect();
+      var dx = x - (rect.left + rect.width / 2);
+      var dy = y - (rect.top + rect.height / 2);
+      var dist = dx * dx + dy * dy;
+      if (dist < nearestDist) { nearestDist = dist; nearest = items[i]; nearestRect = rect; }
+    }
+    if (!nearest) return;
+    var cx = nearestRect.left + nearestRect.width / 2;
+    var cy = nearestRect.top + nearestRect.height / 2;
+    var before = Math.abs(y - cy) <= nearestRect.height / 2 ? x < cx : y < cy;
+    if (before) {
+      if (state.item.nextSibling !== nearest) state.container.insertBefore(state.item, nearest);
+    } else if (nearest.nextSibling !== state.item) {
+      state.container.insertBefore(state.item, nearest.nextSibling);
+    }
+  }
+  function finishQuickDrag(cancelled) {
+    var state = quickDrag;
+    if (!state) return;
+    quickDrag = null;
+    if (state.longPressTimer) clearTimeout(state.longPressTimer);
+    if (!state.dragging) return;
+    if (state.clone && state.clone.parentNode) state.clone.parentNode.removeChild(state.clone);
+    state.item.classList.remove("drag-placeholder");
+    document.body.classList.remove("quick-dragging");
+    /* 放開後瀏覽器還會補送一次 click，攔下它，不要誤開連結 */
+    suppressQuickClickUntil = Date.now() + 700;
+    if (cancelled) {
+      renderQuick();
+      if (currentView.kind === "category" && currentView.page === "quick") render();
+      return;
+    }
+    var names = [];
+    var items = state.container.querySelectorAll(state.selector);
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].dataset.quickName) names.push(items[i].dataset.quickName);
+    }
+    var changed = setQuickOrder(names);
+    renderQuick();
+    if (currentView.kind === "category" && currentView.page === "quick") render();
+    if (changed) scheduleSyncUpload();
+  }
+  function attachQuickDrag(container, selector) {
+    if (!container || container.dataset.quickDragBound) return;
+    container.dataset.quickDragBound = "1";
+    container.addEventListener("pointerdown", function (e) {
+      if (quickDrag || e.isPrimary === false) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      var item = quickDragItemFromEvent(container, selector, e);
+      if (!item) return;
+      var state = {
+        container: container, selector: selector, item: item,
+        pointerId: e.pointerId, pointerType: e.pointerType || "mouse",
+        startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
+        offsetX: 0, offsetY: 0, dragging: false, clone: null, longPressTimer: null
+      };
+      quickDrag = state;
+      try { item.setPointerCapture(e.pointerId); } catch (err) { /* 抓不到也靠 window 事件 */ }
+      if (state.pointerType === "touch") {
+        state.longPressTimer = setTimeout(function () {
+          state.longPressTimer = null;
+          beginQuickDrag(state);
+        }, 380);
+      }
+    });
+    container.addEventListener("dragstart", function (e) {
+      if (quickDragItemFromEvent(container, selector, e)) e.preventDefault();
+    });
+  }
+  window.addEventListener("pointermove", function (e) {
+    var state = quickDrag;
+    if (!state || e.pointerId !== state.pointerId) return;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    var dx = e.clientX - state.startX, dy = e.clientY - state.startY;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    if (!state.dragging) {
+      if (state.pointerType === "touch") {
+        /* 長按前就滑動：當作滑頁面／取消，不啟動拖曳，也不要誤開連結 */
+        if (dist > 12) {
+          if (state.longPressTimer) clearTimeout(state.longPressTimer);
+          suppressQuickClickUntil = Date.now() + 500;
+          quickDrag = null;
+        }
+        return;
+      }
+      if (dist < 7) return;
+      beginQuickDrag(state);
+    }
+    e.preventDefault();
+    moveQuickDrag(state, e.clientX, e.clientY);
+  }, { passive: false });
+  window.addEventListener("touchmove", function (e) {
+    if (quickDrag && quickDrag.dragging && quickDrag.pointerType === "touch") e.preventDefault();
+  }, { passive: false });
+  window.addEventListener("pointerup", function (e) {
+    if (quickDrag && e.pointerId === quickDrag.pointerId) finishQuickDrag(false);
+  });
+  window.addEventListener("pointercancel", function (e) {
+    if (quickDrag && e.pointerId === quickDrag.pointerId) finishQuickDrag(true);
+  });
+  document.addEventListener("click", function (e) {
+    if (Date.now() >= suppressQuickClickUntil) return;
+    var node = e.target;
+    while (node && node !== document) {
+      if (node.classList && (node.classList.contains("quick-item") ||
+          node.classList.contains("quick-draggable"))) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      node = node.parentNode;
+    }
+  }, true);
+  document.addEventListener("contextmenu", function (e) {
+    if (!quickDrag && Date.now() >= suppressQuickClickUntil) return;
+    var node = e.target;
+    while (node && node !== document) {
+      if (node.classList && (node.classList.contains("quick-item") ||
+          node.classList.contains("quick-draggable"))) {
+        e.preventDefault();
+        return;
+      }
+      node = node.parentNode;
+    }
+  });
+
   /* ---------------- 渲染 ---------------- */
   var groupsEl = document.getElementById("groups");
 
@@ -2634,13 +2875,15 @@
     return tile;
   }
   /* 分類頁的大卡片：圖標置中、名稱在下 */
-  function makeBigCard(item) {
+  function makeBigCard(item, isQuick) {
     var a = document.createElement("a");
-    a.className = "big-card";
+    a.className = "big-card" + (isQuick ? " quick-draggable" : "");
     a.href = item.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
-    a.title = item.name + "（在新分頁開啟）";
+    a.draggable = false;
+    if (isQuick) a.dataset.quickName = item.name;
+    a.title = item.name + (isQuick ? "（拖曳可排序，點一下在新分頁開啟）" : "（在新分頁開啟）");
     a.appendChild(makeTile(item));
     var name = document.createElement("span");
     name.className = "big-name";
@@ -2729,21 +2972,22 @@
   }
   function renderSideNav() {
     sideNavEl.innerHTML = "";
-    /* 教導／教學：放在「常用快捷」正下方，單一入口，
-       點了出現全部工具（分類區塊卡、連結直列） */
+    /* 教導／教學：放在「常用快捷」正下方左右並排，點了出現全部工具（分類區塊卡、連結直列） */
+    var pageEntryRow = document.createElement("div");
+    pageEntryRow.className = "page-entry-row";
     [
       { label: "教導", page: "jiaodao", icon: "building" },
       { label: "教學", page: "jiaoxue", icon: "book" }
-    ].forEach(function (entry, idx) {
+    ].forEach(function (entry) {
       var isActive = currentView.kind === "page" && currentView.page === entry.page;
       var btn = makeSideBtn(entry.label, entry.icon, isActive,
         "看" + entry.label + "全部工具",
         (function (page) {
           return function () { showPage(page); };
         })(entry.page));
-      if (idx === 1) btn.classList.add("page-entry-last");
-      sideNavEl.appendChild(btn);
+      pageEntryRow.appendChild(btn);
     });
+    sideNavEl.appendChild(pageEntryRow);
     groupOrder(pages.home).forEach(function (group) {
       var label = sideNavLabel(group);
       var isActive = currentView.kind === "category" &&
@@ -2759,7 +3003,7 @@
   function categoryItems() {
     if (currentView.page === "quick") {
       var out = [];
-      QUICK_NAMES.forEach(function (name) {
+      quickOrder.forEach(function (name) {
         pages.home.forEach(function (l) { if (l.name === name) out.push(l); });
       });
       return out;
@@ -2825,20 +3069,21 @@
     } else {
       var bigGrid = document.createElement("div");
       bigGrid.className = "big-grid";
-      items.forEach(function (item) { bigGrid.appendChild(makeBigCard(item)); });
+      var isQuickPage = currentView.page === "quick";
+      items.forEach(function (item) { bigGrid.appendChild(makeBigCard(item, isQuickPage)); });
       groupsEl.appendChild(bigGrid);
+      if (isQuickPage) attachQuickDrag(bigGrid, ".big-card");
     }
     renderSideNav();
   }
   render();
 
-  /* ---------------- 常用快捷圖標格 ---------------- */
-  var QUICK_NAMES = ["ChatGPT", "Gemini", "Canva", "Gmail", "Facebook", "Instagram", "YouTube", "Muse"];
+  /* ---------------- 常用快捷圖標格（依 quickOrder 排序，可拖曳） ---------------- */
   function renderQuick() {
     var grid = document.getElementById("quickGrid");
     if (!grid) return;
     grid.innerHTML = "";
-    QUICK_NAMES.forEach(function (name) {
+    quickOrder.forEach(function (name) {
       var item = null;
       pages.home.forEach(function (l) { if (l.name === name) item = l; });
       if (!item) return;
@@ -2847,7 +3092,9 @@
       a.href = item.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.title = item.name + "（在新分頁開啟）";
+      a.draggable = false;
+      a.dataset.quickName = item.name;
+      a.title = item.name + "（拖曳可排序，點一下在新分頁開啟）";
       var tile = document.createElement("span");
       tile.className = "tile";
       tile.style.background = tileColor(item);
@@ -2872,6 +3119,7 @@
       a.appendChild(label);
       grid.appendChild(a);
     });
+    attachQuickDrag(grid, ".quick-item");
   }
   renderQuick();
 
@@ -4500,7 +4748,8 @@
 
   /* ---------------- 跨電腦同步（GitHub 私人倉庫 pppchin3/homepage-data） ----------------
      token 由使用者在「同步設定」貼上，只存 localStorage，絕不寫進程式碼。
-     同步內容：手動行事曆行程＋股市自選股（watchlist），存在該 repo 的 data.json。
+     同步內容：手動行事曆行程＋股市自選股（watchlist）＋常用快捷順序（quickOrder），
+     存在該 repo 的 data.json。
      舊版 data.json 的 notes 欄位保留相容：讀到就原樣保留、寫回，不再有記事面板。 */
   var SYNC_TOKEN_KEY = "personal-homepage-github-token-v1";
   var SYNC_STATE_KEY = "personal-homepage-sync-state-v1";
@@ -4564,7 +4813,8 @@
     return {
       calendar: calendar,
       calendarColors: cleanDayColors(loadDayColors(), calendar),
-      notes: storedNotes, watchlist: watchlist.slice(), ranges: loadRanges()
+      notes: storedNotes, watchlist: watchlist.slice(), ranges: loadRanges(),
+      quickOrder: quickOrder.slice()
     };
   }
   function normalizeData(data) {
@@ -4625,7 +4875,9 @@
       /* 舊資料沒有 watchlist 欄位時回傳 null，代表「未知」，合併時保留本機自選 */
       watchlist: (data && Array.isArray(data.watchlist)) ? cleanWatchlist(data.watchlist) : null,
       /* 舊資料沒有 ranges 欄位時同樣回傳 null，保留本機區間行程 */
-      ranges: (data && Array.isArray(data.ranges)) ? cleanRanges(data.ranges) : null
+      ranges: (data && Array.isArray(data.ranges)) ? cleanRanges(data.ranges) : null,
+      /* 舊資料沒有 quickOrder 欄位時回傳 null，保留本機順序 */
+      quickOrder: (data && Array.isArray(data.quickOrder)) ? cleanQuickOrder(data.quickOrder) : null
     };
   }
   function dataEquals(a, b) {
@@ -4680,7 +4932,8 @@
       calendarColors: calendarColors,
       notes: strictNotes ? c.notes : (c.notes !== "" ? c.notes : l.notes),
       watchlist: c.watchlist !== null ? c.watchlist : l.watchlist,
-      ranges: ranges
+      ranges: ranges,
+      quickOrder: c.quickOrder !== null ? c.quickOrder : l.quickOrder
     };
   }
   function applyData(data) {
@@ -4703,6 +4956,13 @@
         window.localStorage.setItem(RANGES_KEY, JSON.stringify(normalized.ranges));
       }
     } catch (e) { /* 本機存不了，畫面仍更新 */ }
+    if (normalized.quickOrder !== null &&
+        JSON.stringify(normalized.quickOrder) !== JSON.stringify(quickOrder)) {
+      quickOrder = normalized.quickOrder.slice();
+      saveQuickOrder();
+      renderQuick();
+      if (currentView.kind === "category" && currentView.page === "quick") render();
+    }
     if (normalized.watchlist !== null &&
         JSON.stringify(normalized.watchlist) !== JSON.stringify(watchlist)) {
       watchlist = normalized.watchlist.slice();
@@ -4788,7 +5048,8 @@
         : cleanDayColors(loadDayColors(), normalized.calendar),
       notes: normalized.notes,
       watchlist: normalized.watchlist !== null ? normalized.watchlist : watchlist.slice(),
-      ranges: normalized.ranges !== null ? normalized.ranges : loadRanges()
+      ranges: normalized.ranges !== null ? normalized.ranges : loadRanges(),
+      quickOrder: normalized.quickOrder !== null ? normalized.quickOrder : quickOrder.slice()
     };
     var body = {
       message: "Update homepage data",
@@ -4958,7 +5219,7 @@
     pullSync();
   });
   syncRemoveBtn.addEventListener("click", function () {
-    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程和自選股會保留，只是不再同步。", "移除", function () {
+    askConfirm("移除 token", "確定要移除這台電腦的同步 token 嗎？本機行程、自選股和快捷順序會保留，只是不再同步。", "移除", function () {
       try { window.localStorage.removeItem(SYNC_TOKEN_KEY); } catch (e) { /* 忽略 */ }
       updateSyncUI();
       setSyncStatus("本機模式（未設定同步）");

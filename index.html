@@ -94,8 +94,6 @@
     margin: 0; font-size: clamp(26px, 4.5vw, 36px); font-weight: 800; letter-spacing: .01em; line-height: 1.25;
   }
   .greeting .hello .wave { color: var(--amber); }
-  .greeting .who { margin: 6px 0 0; font-size: 16px; color: var(--ink-soft); }
-  .greeting .who strong { color: var(--ink); font-weight: 700; }
   .greeting .today {
     display: inline-flex; align-items: center; gap: 7px;
     margin-top: 12px; padding: 4px 12px;
@@ -326,6 +324,45 @@
   .card .name {
     display: block; font-size: 16px; font-weight: 700; line-height: 1.35;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ---------- 教導／教學：區塊式 ----------
+     每個分類是一個區塊卡片，區塊三欄並排填滿寬度，
+     區塊內連結直式一列一個，不再整頁一列列橫排、右邊留白 */
+  #groups.blocks {
+    display: grid; gap: 16px; margin-top: 22px; align-items: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #groups.blocks section.group {
+    margin-top: 0; padding: 16px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 20px; box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  #groups.blocks .group-head { margin: 0 2px 12px; }
+  #groups.blocks .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* 區塊內的連結：淺底色列，跟白色區塊分得開 */
+  #groups.blocks .card {
+    background: var(--bg); border-color: transparent; box-shadow: none;
+    border-radius: 14px;
+  }
+  #groups.blocks .card:hover {
+    background: var(--accent-soft); box-shadow: none;
+  }
+  #groups.blocks .card a.main {
+    flex-direction: row; align-items: center; gap: 12px;
+    padding: 11px 13px; border-radius: 14px;
+  }
+  #groups.blocks .tile { width: 42px; height: 42px; border-radius: 12px; }
+  #groups.blocks .tile svg { width: 23px; height: 23px; }
+  #groups.blocks .card .name { white-space: nowrap; }
+  #groups.blocks .empty { grid-column: 1 / -1; margin-top: 0; }
+  @media (max-width: 900px) {
+    #groups.blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  }
+  @media (max-width: 600px) {
+    #groups.blocks { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
+    #groups.blocks section.group { padding: 14px; border-radius: 17px; }
   }
 
   .empty {
@@ -884,10 +921,13 @@
   <header class="top">
     <div class="greeting">
       <h1 class="hello"><span id="helloText">早安</span><span class="wave">，</span>阿丸</h1>
-      <p class="who"><strong>朱姷綺</strong></p>
       <span class="today" id="todayText"></span>
     </div>
     <div class="today-info" aria-label="今日資訊">
+      <div class="info-row" id="todayRow">
+        <span class="info-label"><span class="dot" style="background:#10a37f"></span>今日</span>
+        <span class="info-value" id="todayValue"><span class="info-sub">今天沒有行程</span></span>
+      </div>
       <div class="info-row" id="wxRow">
         <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
         <span class="info-value" id="wxValue"><span class="info-sub">天氣讀取中</span></span>
@@ -895,10 +935,6 @@
       <div class="info-row" id="holidayRow" hidden>
         <span class="info-label"><span class="dot" style="background:#e4574d"></span>假期</span>
         <span class="info-value" id="holidayValue"></span>
-      </div>
-      <div class="info-row" id="todayRow">
-        <span class="info-label"><span class="dot" style="background:#10a37f"></span>今日</span>
-        <span class="info-value" id="todayValue"><span class="info-sub">今天沒有行程</span></span>
       </div>
       <div class="info-row">
         <span class="info-label"><span class="dot" style="background:#f2b33d"></span>單字</span>
@@ -1768,6 +1804,8 @@
   }, { passive: true });
 
   function render() {
+    /* 教導／教學用區塊式排版，首頁維持原本的橫排卡片 */
+    groupsEl.classList.toggle("blocks", currentPage !== "home");
     groupsEl.innerHTML = "";
     var anyShown = false;
     groupOrder().forEach(function (group, groupIdx) {

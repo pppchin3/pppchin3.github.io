@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="robots" content="noindex, nofollow" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%233a7bd5'%3E%3Cellipse cx='50' cy='66' rx='24' ry='19'/%3E%3Cellipse cx='20' cy='44' rx='10' ry='14'/%3E%3Cellipse cx='40' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='62' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='82' cy='44' rx='10' ry='14'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23dd7434'%3E%3Cellipse cx='50' cy='66' rx='24' ry='19'/%3E%3Cellipse cx='20' cy='44' rx='10' ry='14'/%3E%3Cellipse cx='40' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='62' cy='30' rx='10' ry='15'/%3E%3Cellipse cx='82' cy='44' rx='10' ry='14'/%3E%3C/g%3E%3C/svg%3E" />
 <title>個人首頁</title>
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #eef3f8;
-    --bg-soft: #e2ecf6;
-    --card: #ffffff;
-    --card-hover: #fbfdff;
-    --ink: #1e2a36;
-    --ink-soft: #5b6b7a;
-    --line: #dce6ef;
-    --accent: #3a7bd5;
+    --bg: #fbf7f0;
+    --bg-soft: #f7ecdd;
+    --card: #fffefb;
+    --card-hover: #fffaf2;
+    --ink: #38291d;
+    --ink-soft: #8d7762;
+    --line: #efe3d3;
+    --accent: #dd7434;
     --accent-ink: #ffffff;
-    --accent-soft: #e3eefb;
+    --accent-soft: #fbeadd;
     --amber: #f2b33d;
     --danger: #d64545;
     --up: #d64545;
@@ -31,24 +31,24 @@
     --range-ink: #7a4413;
     --range-line: #eda75c;
     --sat: #4c9455;
-    --today-bg: #1c2733;
+    --today-bg: #38291d;
     --today-ink: #ffffff;
-    --shadow: 0 1px 2px rgba(30, 60, 90, .05), 0 6px 18px rgba(30, 60, 90, .06);
-    --shadow-hover: 0 2px 4px rgba(30, 60, 90, .07), 0 12px 26px rgba(30, 60, 90, .12);
+    --shadow: 0 1px 2px rgba(120, 80, 40, .05), 0 6px 18px rgba(120, 80, 40, .06);
+    --shadow-hover: 0 2px 4px rgba(120, 80, 40, .07), 0 12px 26px rgba(120, 80, 40, .12);
     --radius: 16px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141a21;
-      --bg-soft: #1a232e;
-      --card: #1f2935;
-      --card-hover: #243140;
-      --ink: #e8eef4;
-      --ink-soft: #9db0c1;
-      --line: #2e3d4e;
-      --accent: #5b9be6;
-      --accent-ink: #0d1622;
-      --accent-soft: #24394f;
+      --bg: #211912;
+      --bg-soft: #2a2016;
+      --card: #2c2218;
+      --card-hover: #33281c;
+      --ink: #f4eadd;
+      --ink-soft: #c2ab93;
+      --line: #463627;
+      --accent: #f09a5f;
+      --accent-ink: #2b1c10;
+      --accent-soft: #45301d;
       --up: #ff9d94;
       --down: #3ecf8e;
       --holiday-bg: #2e2429;
@@ -58,8 +58,8 @@
       --range-ink: #f5c48d;
       --range-line: #8a5f2a;
       --sat: #82c98d;
-      --today-bg: #e8eef4;
-      --today-ink: #141a21;
+      --today-bg: #f4eadd;
+      --today-ink: #2b2119;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
       --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.4);
     }
@@ -105,7 +105,7 @@
   .greeter-dog img {
     display: block; width: 100%; height: 100%; object-fit: contain;
     pointer-events: none;
-    filter: drop-shadow(0 3px 5px rgba(30, 60, 90, .18));
+    filter: drop-shadow(0 3px 5px rgba(120, 80, 40, .18));
     transition: opacity .28s ease;
     animation: greeter-bob 2.6s ease-in-out infinite;
     transform-origin: 50% 92%;
@@ -125,7 +125,7 @@
     background: var(--accent-soft); color: var(--accent);
     border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap;
   }
-  @media (prefers-color-scheme: dark) { .greeting .today { color: #a9cbf2; } }
+  @media (prefers-color-scheme: dark) { .greeting .today { color: #f0b285; } }
   .today-info {
     /* 寬度貼合最長一列（天氣列約 300px + 標籤 + 內距），不留多餘空白 */
     flex: 0 1 auto; width: fit-content; max-width: 535px; min-width: 0;
@@ -143,7 +143,7 @@
     font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent);
     white-space: nowrap;
   }
-  @media (prefers-color-scheme: dark) { .today-info .info-label { color: #a9cbf2; } }
+  @media (prefers-color-scheme: dark) { .today-info .info-label { color: #f0b285; } }
   .today-info .info-label .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; align-self: center; }
   .today-info .info-value { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .today-info .info-value strong { font-weight: 800; }
@@ -161,7 +161,7 @@
   .word-next svg { width: 15px; height: 15px; }
   .word-next:hover { border-color: var(--accent); }
   .word-next:active { transform: translateY(1px); }
-  @media (prefers-color-scheme: dark) { .word-next { color: #a9cbf2; } }
+  @media (prefers-color-scheme: dark) { .word-next { color: #f0b285; } }
   @media (prefers-reduced-motion: reduce) { .word-next { transition: none; } .word-next:active { transform: none; } }
   /* 窄一點就上下排，資訊框拿整寬，各列維持單行 */
   @media (max-width: 900px) {
@@ -328,7 +328,7 @@
     background: var(--accent); border: 2px solid var(--bg);
   }
   @media (prefers-color-scheme: dark) {
-    .side-nav-btn:hover, .side-nav-btn:focus-visible, .side-nav-btn.active { color: #a9cbf2; }
+    .side-nav-btn:hover, .side-nav-btn:focus-visible, .side-nav-btn.active { color: #f0b285; }
   }
   @media (prefers-reduced-motion: reduce) {
     .side-nav-btn, .side-nav-btn .side-nav-label { transition: none; }
@@ -489,7 +489,7 @@
   .overlay {
     position: fixed; inset: 0; z-index: 50; display: none;
     align-items: center; justify-content: center; padding: 18px;
-    background: rgba(18, 30, 44, .48);
+    background: rgba(56, 41, 29, .45);
   }
   .overlay.open { display: flex; }
   .modal {
@@ -553,7 +553,7 @@
     background: var(--accent); border: 2px solid var(--bg);
   }
   @media (prefers-color-scheme: dark) {
-    .tab:hover, .tab:focus-visible, .tab.active { color: #a9cbf2; }
+    .tab:hover, .tab:focus-visible, .tab.active { color: #f0b285; }
   }
   @media (prefers-reduced-motion: reduce) {
     .tab, .tab .tab-label { transition: none; }
@@ -615,7 +615,7 @@
     background: var(--accent-soft); color: var(--accent);
   }
   .nba-status-pill.live { background: var(--holiday-soft); color: var(--holiday-ink); }
-  @media (prefers-color-scheme: dark) { .nba-status-pill { color: #a9cbf2; } }
+  @media (prefers-color-scheme: dark) { .nba-status-pill { color: #f0b285; } }
   .nba-score-row {
     display: flex; align-items: center; justify-content: center; gap: 10px;
   }
@@ -915,7 +915,7 @@
   .photo-icon-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-color-scheme: dark) {
     .photo-icon-btn:hover:not(:disabled), .photo-icon-btn:focus-visible,
-    .photo-icon-btn.primary { color: #a9cbf2; }
+    .photo-icon-btn.primary { color: #f0b285; }
     .photo-icon-btn.danger:hover:not(:disabled), .photo-icon-btn.danger:focus-visible { color: #ffaba2; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -938,7 +938,7 @@
   .stock-refresh-btn svg { width: 16px; height: 16px; }
   .stock-refresh-btn:hover { border-color: var(--accent); }
   .stock-refresh-btn:disabled { opacity: .5; cursor: default; }
-  @media (prefers-color-scheme: dark) { .stock-refresh-btn { color: #a9cbf2; } }
+  @media (prefers-color-scheme: dark) { .stock-refresh-btn { color: #f0b285; } }
   @media (prefers-reduced-motion: reduce) { .stock-refresh-btn { transition: none; } }
   .stock-index {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -1229,7 +1229,7 @@
     fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round;
     stroke-dasharray: 150.8; stroke-dashoffset: 150.8;
   }
-  .count-ring.blue .ring-prog { stroke: #4a7fc9; }
+  .count-ring.blue .ring-prog { stroke: #e8a04c; }
   .count-card .count-text { min-width: 0; }
   .count-card h3 {
     margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap;
@@ -1560,10 +1560,6 @@
     .count-card .count-value strong { font-size: 16px; }
     .big-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (min-width: 1240px) and (max-width: 1350px) {
-    /* 最窄的三欄：照片與股市改上下排，名稱與價格都完整顯示 */
-    .home-panels { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "stock"; }
-  }
   @media (max-width: 1239px) and (min-width: 721px) {
     .wrap.app {
       grid-template-columns: 208px minmax(0, 1fr);
@@ -1580,30 +1576,52 @@
   }
 
   /* ============================================================
-     首頁上方改回之前的感覺：藍白清爽、左問候卡＋右行事曆差不多大
-     左側欄與分類頁保留，只換回藍白色系
+     首頁上方維持之前的版面：左問候卡＋右行事曆差不多大；
+     配色用暖米色系再淺一點，不要藍色
      ============================================================ */
   :root {
-    --bg: #eef3f8; --bg-soft: #e2ecf6; --card: #ffffff; --card-hover: #fbfdff;
-    --ink: #1e2a36; --ink-soft: #5b6b7a; --line: #dce6ef;
-    --accent: #3a7bd5; --accent-ink: #ffffff; --accent-soft: #e3eefb;
-    --shadow: 0 1px 2px rgba(30, 60, 90, .05), 0 6px 18px rgba(30, 60, 90, .06);
-    --shadow-hover: 0 2px 4px rgba(30, 60, 90, .07), 0 12px 26px rgba(30, 60, 90, .12);
+    --bg: #fbf7f0; --bg-soft: #f7ecdd; --card: #fffefb; --card-hover: #fffaf2;
+    --ink: #38291d; --ink-soft: #8d7762; --line: #efe3d3;
+    --accent: #dd7434; --accent-ink: #ffffff; --accent-soft: #fbeadd;
+    --shadow: 0 1px 2px rgba(120, 80, 40, .05), 0 6px 18px rgba(120, 80, 40, .06);
+    --shadow-hover: 0 2px 4px rgba(120, 80, 40, .07), 0 12px 26px rgba(120, 80, 40, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141a21; --bg-soft: #1a232e; --card: #1f2935; --card-hover: #243140;
-      --ink: #e8eef4; --ink-soft: #9db0c1; --line: #2e3d4e;
-      --accent: #5b9be6; --accent-ink: #0d1622; --accent-soft: #24394f;
+      --bg: #211912; --bg-soft: #2a2016; --card: #2c2218; --card-hover: #33281c;
+      --ink: #f4eadd; --ink-soft: #c2ab93; --line: #463627;
+      --accent: #f09a5f; --accent-ink: #2b1c10; --accent-soft: #45301d;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
       --shadow-hover: 0 2px 4px rgba(0,0,0,.35), 0 12px 26px rgba(0,0,0,.4);
     }
   }
-  .sidebar { background: #e9f0f7; }
-  @media (prefers-color-scheme: dark) { .sidebar { background: #1a232e; } }
+  .sidebar { background: #f6eee2; }
+  @media (prefers-color-scheme: dark) { .sidebar { background: #2a2016; } }
   .tab:hover, .nav-row:hover, .side-nav-btn:hover,
   .tab:focus-visible, .nav-row:focus-visible, .side-nav-btn:focus-visible {
-    background: rgba(58, 123, 213, .10);
+    background: rgba(221, 116, 52, .10);
+  }
+  /* 教導／教學移到「常用快捷」正下方，教學下方再留一點間距接分類 */
+  .side-nav { margin-top: 3px; }
+  .side-nav .page-entry-last { margin-bottom: 14px; }
+  @media (max-width: 720px) {
+    .side-nav { margin-top: 10px; }
+    .side-nav .page-entry-last { margin-bottom: 0; }
+  }
+  /* 照片與 NBA／股市左右並排：左照片、右湖人上股市下，照片填滿高度 */
+  .home-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-areas: "photo stock"; }
+  .home-panels .photo-frame { max-height: none; min-height: 200px; }
+  @media (min-width: 1240px) and (max-width: 1500px) {
+    .home-panels { grid-template-columns: minmax(0, .82fr) minmax(0, 1.5fr); }
+  }
+  @media (max-width: 900px) and (min-width: 641px) {
+    .home-panels { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); }
+    .stock-row { gap: 7px; }
+    .stock-row .stock-change { min-width: 82px; font-size: 11.5px; }
+  }
+  @media (max-width: 640px) {
+    /* 手機寬度不夠並排：照片在上、湖人股市在下 */
+    .home-panels { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "stock"; }
   }
 
   /* 兩欄：左側欄＋主欄（行事曆回到主欄上方，不再占右欄） */
@@ -1653,7 +1671,7 @@
     flex: 0 0 58px; color: var(--accent); font-size: 13.5px; letter-spacing: .08em;
   }
   @media (prefers-color-scheme: dark) {
-    .hero .today-info .info-label, .hero #todayRow .info-label { color: #a9cbf2; }
+    .hero .today-info .info-label, .hero #todayRow .info-label { color: #f0b285; }
   }
   .hero .today-info .info-value,
   .hero #todayRow .info-value {
@@ -1775,7 +1793,7 @@
             <span class="info-value" id="todayValue"><span class="info-sub">今天沒有行程</span></span>
           </div>
           <div class="info-row" id="wxRow">
-            <span class="info-label"><span class="dot" style="background:#3a7bd5"></span>天氣</span>
+            <span class="info-label"><span class="dot" style="background:#dd7434"></span>天氣</span>
             <span class="info-value" id="wxValue"><span class="info-sub">天氣讀取中</span></span>
           </div>
           <div class="info-row" id="holidayRow" hidden>
@@ -1795,7 +1813,7 @@
 
     <section class="panel panel-cal" id="jump-calendar" aria-labelledby="calTitle">
       <div class="panel-head cal-head">
-        <span class="dot" style="background:#3a7bd5"></span>
+        <span class="dot" style="background:#dd7434"></span>
         <h2 id="calTitle">行事曆</h2>
         <span class="spacer"></span>
         <span class="cal-legend"><span class="cal-day-tag off">放假</span></span>
@@ -1833,10 +1851,10 @@
       <div class="photo-frame" id="photoFrame" title="拖曳照片可調整位置">
         <div id="photoDefault" aria-hidden="true">
           <svg viewBox="0 0 230 146" role="img" aria-label="黑狗和黃狗">
-        <ellipse cx="115" cy="137" rx="100" ry="7" fill="#1e2a36" opacity="0.08"/>
+        <ellipse cx="115" cy="137" rx="100" ry="7" fill="#38291d" opacity="0.08"/>
         <!-- 星星點綴 -->
         <path d="M112 18l2.4 6.2L121 26l-6.6 1.8L112 34l-2.4-6.2L103 26l6.6-1.8z" fill="#f2b33d"/>
-        <path d="M206 40l1.8 4.6 4.9 1.4-4.9 1.4L206 52l-1.8-4.6-4.9-1.4 4.9-1.4z" fill="#3a7bd5" opacity="0.75"/>
+        <path d="M206 40l1.8 4.6 4.9 1.4-4.9 1.4L206 52l-1.8-4.6-4.9-1.4 4.9-1.4z" fill="#e8a04c" opacity="0.85"/>
         <path d="M16 52l1.6 4.2 4.4 1.2-4.4 1.2L16 63l-1.6-4.4L10 57.4l4.4-1.2z" fill="#f28ba8"/>
 
         <!-- 黑狗 -->
@@ -2079,9 +2097,9 @@
   ];
 
   var GROUP_COLORS = {
-    "常用服務": "#3a7bd5", "AI 工具": "#10a37f", "Google 工具": "#f2b33d",
+    "常用服務": "#dd7434", "AI 工具": "#10a37f", "Google 工具": "#f2b33d",
     "研究資源": "#00695c", "檔案工具": "#5b5bd6",
-    "🗂️教育處": "#3a7bd5", "🏫武淵": "#e8710a", "🎒學校申請": "#9334e6",
+    "🗂️教育處": "#dd7434", "🏫武淵": "#e8710a", "🎒學校申請": "#9334e6",
     "🎓教育部": "#00695c", "📝填報": "#d93025", "📖研習": "#00838f",
     "📖電子書": "#5b5bd6", "📝出題": "#e8a00c",
     "🧩教學平台": "#9334e6"
@@ -2636,17 +2654,8 @@
   }
   function renderSideNav() {
     sideNavEl.innerHTML = "";
-    groupOrder(pages.home).forEach(function (group) {
-      var label = sideNavLabel(group);
-      var isActive = currentView.kind === "category" &&
-        currentView.page === "home" && currentView.group === group;
-      sideNavEl.appendChild(makeSideBtn(label, sideNavIconFor(label), isActive,
-        "看「" + label + "」分類",
-        (function (grp) {
-          return function () { showCategory("home", grp); };
-        })(group)));
-    });
-    /* 教導／教學：單一入口，點了出現全部工具（分類區塊卡、連結直列） */
+    /* 教導／教學：放在「常用快捷」正下方，單一入口，
+       點了出現全部工具（分類區塊卡、連結直列） */
     [
       { label: "教導", page: "jiaodao", icon: "building" },
       { label: "教學", page: "jiaoxue", icon: "book" }
@@ -2657,8 +2666,18 @@
         (function (page) {
           return function () { showPage(page); };
         })(entry.page));
-      if (idx === 0) btn.classList.add("page-entry-first");
+      if (idx === 1) btn.classList.add("page-entry-last");
       sideNavEl.appendChild(btn);
+    });
+    groupOrder(pages.home).forEach(function (group) {
+      var label = sideNavLabel(group);
+      var isActive = currentView.kind === "category" &&
+        currentView.page === "home" && currentView.group === group;
+      sideNavEl.appendChild(makeSideBtn(label, sideNavIconFor(label), isActive,
+        "看「" + label + "」分類",
+        (function (grp) {
+          return function () { showCategory("home", grp); };
+        })(group)));
     });
   }
 
@@ -2714,7 +2733,7 @@
         ghead.className = "group-head";
         var dot = document.createElement("span");
         dot.className = "dot";
-        dot.style.setProperty("--gcolor", GROUP_COLORS[group] || "#3a7bd5");
+        dot.style.setProperty("--gcolor", GROUP_COLORS[group] || "#dd7434");
         dot.setAttribute("aria-hidden", "true");
         ghead.appendChild(dot);
         var gh = document.createElement("h2");

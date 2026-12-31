@@ -589,7 +589,7 @@
 
   /* ---------- 首頁面板：行事曆／照片／股市 ---------- */
   .home-panels {
-    display: grid; gap: 16px; margin-top: 18px; align-items: stretch;
+    display: grid; gap: 12px; margin-top: 12px; align-items: stretch;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     grid-template-areas: "photo stock";
   }
@@ -598,41 +598,42 @@
     box-shadow: var(--shadow); padding: 18px 20px;
   }
   .panel-cal { padding: 14px 16px 12px; }
-  .panel-photo { grid-area: photo; padding: 14px 18px; display: flex; flex-direction: column; }
-  .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 14px 18px; }
+  .panel-photo { grid-area: photo; padding: 10px 14px; display: flex; flex-direction: column; }
+  .panel-stock { grid-area: stock; display: flex; flex-direction: column; padding: 10px 14px; }
   /* NBA 與股市是兩個獨立區塊，上下各占一半，中間有分隔線 */
-  .nba-section { flex: 1 0 auto; display: flex; flex-direction: column; min-height: 196px; }
+  .nba-section { flex: 0 0 auto; display: flex; flex-direction: column; }
   .stock-section {
     flex: 1 0 auto; display: flex; flex-direction: column;
-    border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px;
   }
-  .nba-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .nba-body { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
   .nba-pending { margin: 0; text-align: center; color: var(--ink-soft); font-size: 14px; }
   .nba-status-row { display: flex; justify-content: center; }
   .nba-status-pill {
-    font-size: 12px; font-weight: 800; letter-spacing: .04em;
-    padding: 2px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: .04em;
+    padding: 1px 9px; border-radius: 999px;
     background: var(--accent-soft); color: var(--accent);
   }
   .nba-status-pill.live { background: var(--holiday-soft); color: var(--holiday-ink); }
   @media (prefers-color-scheme: dark) { .nba-status-pill { color: #a9cbf2; } }
   .nba-score-row {
-    display: flex; align-items: center; justify-content: center; gap: 14px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
   }
   .nba-team { flex: 1; min-width: 0; text-align: center; }
-  .nba-team .nba-team-name { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nba-team .nba-team-abbr { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; color: var(--ink-soft); }
+  .nba-team .nba-team-name { display: block; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nba-team .nba-team-abbr { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: var(--ink-soft); }
   .nba-team.lakers .nba-team-name { color: #552583; }
   @media (prefers-color-scheme: dark) { .nba-team.lakers .nba-team-name { color: #c9a7eb; } }
-  .nba-score { font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .nba-score { font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .nba-score .nba-colon { color: var(--ink-soft); margin: 0 4px; font-weight: 600; }
   .nba-score .win { color: var(--ink); }
   .nba-score .lose { color: var(--ink-soft); }
-  .nba-sub { margin: 0; text-align: center; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+  .nba-sub { margin: 0; text-align: center; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
   .nba-sub strong { color: var(--ink); }
-  .panel-photo .panel-head { margin-bottom: 10px; }
-  .panel-stock .panel-head { margin-bottom: 8px; }
-  .panel-stock .panel-head h2 { font-size: 16.5px; }
+  .panel-photo .panel-head { margin-bottom: 6px; }
+  .panel-photo .panel-head h2 { font-size: 15px; }
+  .panel-stock .panel-head { margin-bottom: 5px; }
+  .panel-stock .panel-head h2 { font-size: 15px; }
   /* 行事曆上方只留一列小字工具列（月份＋左右箭頭＋回今天圖標＋放假圖例），
      高度讓給中間的行程格子；「行事曆」標題只給螢幕閱讀器 */
   .sr-only {
@@ -860,11 +861,11 @@
   .panel-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
   .panel-head .spacer { flex: 1; }
   .photo-frame {
-    position: relative; flex: 1; min-height: 190px; border-radius: 14px; overflow: hidden;
+    position: relative; flex: 1; min-height: 160px; max-height: 300px; border-radius: 14px; overflow: hidden;
     background: linear-gradient(140deg, var(--accent-soft), var(--bg-soft));
     display: flex; align-items: center; justify-content: center;
   }
-  #photoDefault { width: 56%; max-width: 232px; }
+  #photoDefault { width: 50%; max-width: 180px; }
   #photoDefault svg { display: block; width: 100%; height: auto; }
   .photo-frame.has-photo { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
   .photo-frame.has-photo.dragging { cursor: grabbing; }
@@ -880,7 +881,7 @@
   @media (prefers-reduced-motion: reduce) { #photoImg { transition: none; } }
   /* 照片控制：一小列小圖示，滑過／聚焦浮出文字提示，不占版面 */
   .photo-controls {
-    display: flex; align-items: center; gap: 4px; margin-top: 8px;
+    display: flex; align-items: center; gap: 4px; margin-top: 5px;
   }
   .photo-controls .spacer { flex: 1; }
   .photo-icon-btn {
@@ -931,7 +932,7 @@
   .stock-updated { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
   .stock-refresh-btn {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
-    width: 32px; height: 32px; padding: 0; border-radius: 50%;
+    width: 27px; height: 27px; padding: 0; border-radius: 50%;
     border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent);
     transition: background .15s ease, border-color .15s ease;
   }
@@ -943,21 +944,21 @@
   .stock-index {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
-    padding: 7px 13px; margin-bottom: 2px;
+    padding: 4px 11px; margin-bottom: 1px;
   }
-  .stock-index .stock-name { font-size: 14.5px; font-weight: 800; }
-  .stock-index .stock-price { margin-left: auto; font-size: 20px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .stock-index .stock-change { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stock-index .stock-name { font-size: 13.5px; font-weight: 800; }
+  .stock-index .stock-price { margin-left: auto; font-size: 16.5px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .stock-index .stock-change { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stock-list { display: flex; flex-direction: column; }
   .stock-row {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto 26px;
-    align-items: center; gap: 10px; padding: 6px 2px;
+    align-items: center; gap: 10px; padding: 3.5px 2px;
   }
   .stock-row + .stock-row { border-top: 1px dashed var(--line); }
-  .stock-row .stock-name { min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stock-row .stock-code { color: var(--ink-soft); font-size: 13px; font-weight: 600; margin-left: 6px; }
-  .stock-row .stock-price { font-size: 15px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .stock-row .stock-change { font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 112px; }
+  .stock-row .stock-name { min-width: 0; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stock-row .stock-code { color: var(--ink-soft); font-size: 12px; font-weight: 600; margin-left: 6px; }
+  .stock-row .stock-price { font-size: 13.5px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stock-row .stock-change { font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 104px; }
   .stock-change.up, .stock-price.up { color: var(--up); }
   .stock-change.down, .stock-price.down { color: var(--down); }
   .stock-change.flat, .stock-price.flat { color: var(--ink-soft); }
@@ -969,15 +970,15 @@
   }
   .stock-delete-btn:hover { background: var(--holiday-soft); color: var(--danger); border-color: var(--line); }
   .stock-empty { color: var(--ink-soft); font-size: 14.5px; padding: 14px 2px; }
-  .stock-add { display: flex; gap: 8px; margin-top: auto; padding-top: 9px; }
+  .stock-add { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
   .stock-add-input {
-    flex: 1; min-width: 0; min-height: 38px; padding: 0 12px;
-    font-size: 14px; border: 1px solid var(--line); border-radius: 12px;
+    flex: 1; min-width: 0; min-height: 32px; padding: 0 11px;
+    font-size: 13px; border: 1px solid var(--line); border-radius: 12px;
     background: var(--bg); outline: none;
   }
   .stock-add-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .stock-add-input::placeholder { color: var(--ink-soft); }
-  .stock-add .btn.small { min-height: 38px; }
+  .stock-add .btn.small { min-height: 32px; }
   .stock-status { margin: 6px 2px 0; font-size: 12.5px; color: var(--ink-soft); }
   .stock-status:empty { display: none; }
 
@@ -1024,11 +1025,12 @@
     .range-input { font-size: 14.5px; padding: 0 9px; }
     .cal-legend { font-size: 11.5px; }
     .cal-legend .cal-day-tag { font-size: 10.5px; padding: 0 5px; }
-    .stock-row { gap: 8px; padding: 9px 0; }
+    .stock-row { gap: 8px; padding: 5px 0; }
     .stock-row .stock-change { min-width: 0; font-size: 13px; }
-    .stock-row .stock-price { font-size: 16px; }
-    .stock-index .stock-price { font-size: 19px; }
-    .nba-score { font-size: 27px; }
+    .stock-row .stock-price { font-size: 14.5px; }
+    .stock-index .stock-price { font-size: 17px; }
+    .nba-score { font-size: 23px; }
+    .photo-frame { min-height: 150px; max-height: 240px; }
     .photo-icon-btn { width: 34px; height: 34px; }
   }
   @media (max-width: 380px) {
